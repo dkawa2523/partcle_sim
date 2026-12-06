@@ -1,0 +1,249 @@
+{
+  "boundary_events": 90582,
+  "boundary_events_svg": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\views\\caseP_xyz\\boundary_events.svg",
+  "context": {
+    "content_hash": "sha256:b32e72c746ae934af826bffed85997f4efd92fafd7e411e271848c64fbf7624c",
+    "file_sha256": "sha256:3ab14ae1372116f32fae9254d5cb86fa3e31f24f6dba6f56032cfd6a2d11795f",
+    "path": "context.h5",
+    "state_dimension": 3
+  },
+  "event_selection": {
+    "boundary_map": "smallest BLAKE2b-128 ranks of time_s/particle_id/event_ordinal",
+    "display_order": "time_s/particle_id/event_ordinal",
+    "max_points_per_view": 10000,
+    "trajectory": "first physical events by time_s/particle_id/event_ordinal"
+  },
+  "focus_particle_id": 1,
+  "index_html": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\views\\caseP_xyz\\index.html",
+  "labels": {
+    "axis_policy": "none",
+    "boundaries": [
+      {
+        "boundary_id": 6,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 8,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 28,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 29,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 32,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 33,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 34,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 35,
+        "group_name": "outlet",
+        "material_id": 1
+      },
+      {
+        "boundary_id": 36,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 37,
+        "group_name": "inlet_adhesion",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 38,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 40,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 41,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 45,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 46,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 47,
+        "group_name": "wall",
+        "material_id": 0
+      }
+    ],
+    "boundary_conditions": [
+      {
+        "contact_geometry": "particle_center",
+        "group_name": "wall",
+        "law": "probabilistic_stick",
+        "parameters": {
+          "otherwise": {
+            "law": "isotropic_hemisphere"
+          },
+          "probability": 0.5
+        },
+        "priority": 10
+      },
+      {
+        "contact_geometry": "particle_center",
+        "group_name": "outlet",
+        "law": "escape",
+        "parameters": {},
+        "priority": 20
+      },
+      {
+        "contact_geometry": "particle_center",
+        "group_name": "inlet_adhesion",
+        "law": "stick",
+        "parameters": {},
+        "priority": 10
+      }
+    ],
+    "motion_mode": "axisymmetric_rz_xyz",
+    "sources": [
+      {
+        "kind": "table",
+        "name": "release",
+        "particle_count": 50000,
+        "source_id": 0,
+        "table": "particles",
+        "weight_meaning": "model"
+      }
+    ],
+    "state_basis": "cartesian_xyz",
+    "state_components": [
+      "x",
+      "y",
+      "z"
+    ]
+  },
+  "metadata_json": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\views\\caseP_xyz\\visualization.json",
+  "parameters": {
+    "detail": true,
+    "event_batch_rows": 4096,
+    "max_event_points": 10000,
+    "max_particle_points": 50000,
+    "max_surface_triangles": 100000,
+    "max_trajectory_points": 5000,
+    "particle_ids": null,
+    "particle_ids_file": null,
+    "requested_focus_particle_id": null,
+    "revolution_angles_rad": null,
+    "source_ids": null,
+    "source_names": null,
+    "surface_angular_sectors": 24
+  },
+  "population": {
+    "binned_positions": 43269,
+    "cells_per_axis": 223,
+    "finite_valid_positions": 43269,
+    "meaning": "all finite active/stuck/held final positions binned; dominant lifecycle color; computational counts, not concentration",
+    "omitted_nonspatial_or_pending": 6731,
+    "outside_geometry_bounds": 0,
+    "rendered_cells": 644,
+    "selected_particles": 50000
+  },
+  "population_svg": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\views\\caseP_xyz\\population.svg",
+  "projection_basis": "cylindrical_rz",
+  "rendered_boundary_points": 10000,
+  "source_manifest_sha256": "sha256:3a057a0693f94a42c1d9489e305d02e54a8eea0927070054151b777716079662",
+  "surface_mesh_json": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\views\\caseP_xyz\\surface_mesh.json",
+  "trajectory_meaning": "saved positions only; gaps and recorded interactions break chords; no reconstructed Brownian path",
+  "trajectory_points": 54,
+  "trajectory_source": "frames",
+  "trajectory_svg": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\views\\caseP_xyz\\trajectory.svg",
+  "trajectory_truncated": false,
+  "verification": {
+    "content_files": {
+      "context.h5": "sha256:3ab14ae1372116f32fae9254d5cb86fa3e31f24f6dba6f56032cfd6a2d11795f",
+      "final.h5": "sha256:fd51697042c40146297ff39fab3348318ad80c96700b0a1761fbb75c252127d7",
+      "segments/epoch-000000.h5": "sha256:29f4fda595fc63d2c2630b23609ff0c2130593e18b62393ac838619e268c2e96",
+      "segments/epoch-000001.h5": "sha256:f22f022948a59f5c381732fe53a23cd7dc19353b7fed2d94c45f1c9dce555327",
+      "segments/epoch-000002.h5": "sha256:6511d0c65312e3796e8407f1fca867ff29aa88f6021989a038132f0e831f21a7",
+      "segments/epoch-000003.h5": "sha256:4ae33a0bf5bbbb6681e59da55b9a12b5e4f2cb6af1e55286fd4687cdf614ea1a",
+      "segments/epoch-000004.h5": "sha256:b66a4b0522f1421b872638fa93451b6c577d59242311a60f7b36674ceb312a14",
+      "segments/epoch-000005.h5": "sha256:b0bc9c76ec54ea50253b7a64076a491f17e09d3594f67fa4f81a22664d093c78",
+      "segments/epoch-000006.h5": "sha256:b43cc4e9cdbe579eb7c0b2baf5d766913ef184b159e0d5d2471a8c1d2dcc78e8",
+      "segments/epoch-000007.h5": "sha256:f1c1b36c789785225a83b05c3e1d1e32a5074174367068433f84083c3aa7ec5b",
+      "segments/epoch-000008.h5": "sha256:a828658fe1430e7888242fffb397fe7ca836aab67163c5f84546ceac2634e9d7",
+      "segments/epoch-000009.h5": "sha256:7b26a0fcef98a20a94b167fb28e73313a104835453d8fd0cd8ccd9e653eb315c",
+      "segments/epoch-000010.h5": "sha256:811300efc10f25989c91427a34caedbdace8b27caa05f7c9a67bd499067f9f4a",
+      "segments/epoch-000011.h5": "sha256:e899740259d162e187234b03ece7b88e24bec3210ccd9e582b649956c79a60f1",
+      "segments/epoch-000012.h5": "sha256:376dfb5be0683a03ec1f54d87e5a1747687c876ec293a326d86f70ab2b89f431",
+      "segments/epoch-000013.h5": "sha256:dfb5aa131af2ae15f55cd890cd449b3db7d89ad1432df98e89d017d6a3f8fb13",
+      "segments/epoch-000014.h5": "sha256:773f9ed62facb1510d98fca92b5bfe9ec0a66db08260e0f293782629d3ab2a8c",
+      "segments/epoch-000015.h5": "sha256:b2897d8ff89541e05332d6fde2bea8b8b35f17f9e85ba6be81f92316d1663e87",
+      "segments/epoch-000016.h5": "sha256:adbba208fcaabc50192707f4cf5291eae790cec2394857a5d62e19f80a576226",
+      "segments/epoch-000017.h5": "sha256:f1536641aaa91385ef85976e9248ee829689a1165a022ed726c8f6497293eee3",
+      "segments/epoch-000018.h5": "sha256:38e694e63243b83d6fe8a270c0156c56c2f9914f21165641a3697c2292d3093c",
+      "segments/epoch-000019.h5": "sha256:9140f414b2d3b6ca69c194bdc2c8cac6b6a227c2632d36de837bcca64e8810d2",
+      "segments/epoch-000020.h5": "sha256:bd326b6f32ff8878a08dbe867de5b069298c2e9c7495bdab39e6f9877eb63504",
+      "segments/epoch-000021.h5": "sha256:d97818d341eb2ce442e65cf1cc4aa9c9260648482008087aa75443fc569f85be",
+      "segments/epoch-000022.h5": "sha256:b1ca7c05b727e5caed1053e68d5dc9118b231098511a60ff3150c921e99e94de",
+      "segments/epoch-000023.h5": "sha256:3c010b8756cb68b01adf2b8d6185be3e809838ba89958dc6e6b833ef263ecf6c",
+      "segments/epoch-000024.h5": "sha256:0282b18e0860286a647d02e02f938d348937ff4bf56b63fd7faa3d78d285d938",
+      "segments/epoch-000025.h5": "sha256:7cf02e492ba4f386ffa59046c2cd8ee27407b0ff85b21b92bc84cfaa600402eb",
+      "segments/epoch-000026.h5": "sha256:d7f4f5749782125113ad9f06c40c1f93881cb226fa4703b7840c42814facadac",
+      "segments/epoch-000027.h5": "sha256:b0032b07115acfd9a1eabb73a6a4d59a6bbcfded16a3bfafa751201d56ab7b2d",
+      "segments/epoch-000028.h5": "sha256:d5fbd36c33d82c5a1806efb0b232cfed07719e0b9e161b9c3a76dc2d3ed38ed7",
+      "segments/epoch-000029.h5": "sha256:b977b03efddfc83dad8d1d9dfbae59f9a21bf7fa3e9b412b6c9aab5e29fbeadc",
+      "segments/epoch-000030.h5": "sha256:67ab71eb352e4f47193b77f4e093793bf589bf6220d5efc6a4df5a106d67f725",
+      "segments/epoch-000031.h5": "sha256:9f5823ba60e277e6c426fa5df99358683302acc15c5222d5ebdd3fad0df07411",
+      "segments/epoch-000032.h5": "sha256:992aba8139347d6662c631889294e7528d69404ab2933d0a5a92ca875e7a24ce",
+      "segments/epoch-000033.h5": "sha256:2a4dd3a3e857d9dad4558423d3e31c0f38a4cffaf5d126b85e9147492de6e5ca"
+    },
+    "scope": "all_payload_file_bytes",
+    "semantics": "SHA-256 checked on the same open handle as each read; no guarantee against concurrent in-place writes."
+  },
+  "visualization_revision": "result_xyz_revolved_population_v6",
+  "xyz_view": {
+    "angles_rad": null,
+    "angular_copies": 1,
+    "display_kind": "saved_xyz",
+    "displayed_parent_particles": 43269,
+    "displayed_points": 43269,
+    "eligible_particles": 43269,
+    "invalid_spatial_state_particles": 0,
+    "max_chord_deviation_m": 0.002138784656547397,
+    "selected_lifecycle_counts": {
+      "active": 0,
+      "escaped": 6731,
+      "failed": 0,
+      "held": 0,
+      "pending": 0,
+      "stuck": 43269
+    },
+    "selection": "evenly spaced parents in canonical particle-ID order; display copies do not change counts or weights",
+    "surface_triangles": 15312,
+    "surface_vertices": 7658,
+    "trajectory_meaning": "Actual saved XYZ states; display sampling preserves the selected computational population."
+  }
+}

@@ -273,8 +273,10 @@ def _parse_motion(value: object) -> MotionSpec:
     section = _mapping(value, "motion")
     _exact_keys(section, {"mode"}, "motion")
     mode = _text(section["mode"], "motion.mode")
-    if mode not in ("cartesian_xy", "axisymmetric_rz_meridional"):
-        raise ValueError("motion.mode must be 'cartesian_xy' or 'axisymmetric_rz_meridional'")
+    if mode not in ("cartesian_xy", "axisymmetric_rz_meridional", "axisymmetric_rz_xyz"):
+        raise ValueError(
+            "motion.mode must select cartesian_xy, axisymmetric_rz_meridional or axisymmetric_rz_xyz"
+        )
     return MotionSpec(mode)
 
 

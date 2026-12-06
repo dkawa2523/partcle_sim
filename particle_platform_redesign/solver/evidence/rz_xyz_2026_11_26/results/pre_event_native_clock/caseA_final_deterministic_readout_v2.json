@@ -1,0 +1,1530 @@
+{
+  "readout_revision": "no_noise_3dof_bound_counter_and_resolution_v2",
+  "readout": {
+    "path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\evidence\\rz_xyz_2026_11_26\\assess_ap_xyz.py",
+    "sha256": "4c10883a3355e0a552e0182b48eaea6d954e4505e47cf2bbc6f1f0ab8860aae7"
+  },
+  "native": {
+    "path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\caseA_solve_genalpha_counter_0.25us_1795685282103581000\\particles_long.csv",
+    "sha256": "2cf062d5442f7ecf615e2d1105615f27229c61cbc5d8277fb664d8df1c673042"
+  },
+  "candidate": {
+    "identity": {
+      "manifest_sha256": "sha256:f61ce3322440205ac87b020c56eafb7088578d622f2d7dca7e2b3d20605895ce",
+      "case_name": "caseA_10nm_refined_xyz_common_model_no_noise_pre_event",
+      "case_file_hash": "sha256:d89005a2eb00243eb31a5c413f3e74064959e28a445d54c8659605f6031be308",
+      "data_content_hash": "sha256:daf25f2805b4cc535e6d349a492a759567694c33266cd1e405ea15fa0ca4470c",
+      "result_schema_version": 6,
+      "result_algorithm_revision": "committed_content_segmented_result_v9",
+      "context": {
+        "content_hash": "sha256:09453db4f1bf813929bad5f0e0d2fca929ee6c80069cc3c8ff0fb7310ef6600a",
+        "file_sha256": "sha256:17111a82c2690d616577c5540cf4ef4d933f809f4300e1af6c3b788a76e178d8",
+        "path": "context.h5",
+        "state_dimension": 3
+      },
+      "content_files": {
+        "context.h5": "sha256:17111a82c2690d616577c5540cf4ef4d933f809f4300e1af6c3b788a76e178d8",
+        "final.h5": "sha256:c1058bba12351fd285ad1a5c4257aee7442b17c7c2997ad1c17bb21cd043267e",
+        "segments/epoch-000000.h5": "sha256:24447c5cb900cf8123cd43a3313f61c1c6874f600d39e29f01cd14ceb0bc9ef8"
+      }
+    },
+    "controls": {
+      "dt_s": 2.5e-07,
+      "start_s": 0.0,
+      "end_s": 1e-05,
+      "macro_steps": 40,
+      "field_time_splits_s": [],
+      "integrator": "exponential_midpoint",
+      "physics_models": {
+        "charge": {
+          "electron_charge_slope_field": "reference_alpha",
+          "electron_exponent_offset_field": "reference_electron_offset",
+          "electron_rate_reference_number_s": 105125.41846007187,
+          "ion_charge_slope_field": "reference_beta_z",
+          "ion_rate_field": "reference_ion_rate",
+          "model": "prescribed_exponential_linear",
+          "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+          "particle_properties.drag_diameter_m": 1e-08,
+          "particle_properties.electrostatic_radius_m": 5e-09,
+          "particle_properties.mass_kg": 1.1519173063162575e-21,
+          "revision": "prescribed_exponential_linear_collection_v1"
+        },
+        "dielectrophoresis": {
+          "gradient_mean_e_squared_field": "gradient_e_squared",
+          "maximum_point_dipole_radius_m": 5e-09,
+          "medium_relative_permittivity": 1.0,
+          "model": "quasistatic_spherical",
+          "real_clausius_mossotti_factor": 0.5161290322580645,
+          "revision": "quasistatic_spherical_gradient_e2_v1"
+        },
+        "drag": {
+          "friction_coefficient_field": "reference_friction",
+          "gas_velocity_field": "gas_velocity",
+          "model": "prescribed_linear_friction",
+          "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+          "particle_properties.drag_diameter_m": 1e-08,
+          "particle_properties.electrostatic_radius_m": 5e-09,
+          "particle_properties.mass_kg": 1.1519173063162575e-21,
+          "revision": "prescribed_linear_friction_v1"
+        },
+        "electric": {
+          "electric_field": "electric_field",
+          "maximum_abs_charge_number": 17.0,
+          "model": "coulomb",
+          "revision": "electric_coulomb_charge_cap_v1"
+        },
+        "gravity_buoyancy": {
+          "gas_density_field": "gas_density",
+          "gravity_m_s2[0]": 0.0,
+          "gravity_m_s2[1]": 0.0,
+          "gravity_m_s2[2]": -9.80665,
+          "model": "standard",
+          "revision": "gravity_buoyancy_standard_v1"
+        },
+        "ion_drag": {
+          "constant_force_field": "reference_ion_f0",
+          "linear_charge_force_field": "reference_ion_f1",
+          "model": "prescribed_charge_polynomial",
+          "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+          "particle_properties.drag_diameter_m": 1e-08,
+          "particle_properties.electrostatic_radius_m": 5e-09,
+          "particle_properties.mass_kg": 1.1519173063162575e-21,
+          "quadratic_charge_force_field": "reference_ion_f2",
+          "revision": "prescribed_charge_polynomial_v1"
+        },
+        "lift": {
+          "gas_velocity_field": "gas_velocity",
+          "model": "prescribed_rotational_lift",
+          "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+          "particle_properties.drag_diameter_m": 1e-08,
+          "particle_properties.electrostatic_radius_m": 5e-09,
+          "particle_properties.mass_kg": 1.1519173063162575e-21,
+          "revision": "prescribed_rotational_lift_axisymmetric_xyz_v1",
+          "rotation_coefficient_field": "reference_rotation"
+        },
+        "thermophoresis": {
+          "gas_density_field": "gas_density",
+          "gas_dynamic_viscosity_field": "gas_viscosity",
+          "gas_mean_free_path_field": "gas_mean_free_path",
+          "gas_temperature_field": "gas_temperature",
+          "gas_temperature_gradient_field": "temperature_gradient",
+          "gas_thermal_conductivity_field": "gas_thermal_conductivity",
+          "model": "talbot",
+          "momentum_exchange_coefficient": 0.573,
+          "particle_thermal_conductivity_W_m_K": 1.3672110346724846,
+          "revision": "talbot_cross_regime_radius_knudsen_v1",
+          "thermal_exchange_coefficient": 1.1,
+          "thermal_slip_coefficient": 1.17
+        }
+      },
+      "boundary_laws": [
+        {
+          "contact_geometry": "particle_center",
+          "diffuse_reflection_fraction": null,
+          "group": "wall",
+          "law": "probabilistic_stick",
+          "normal_restitution": null,
+          "otherwise_law": "isotropic_hemisphere",
+          "priority": 10,
+          "stick_probability": 0.5,
+          "tangential_restitution": null,
+          "wall_temperature_K": null,
+          "wall_velocity_m_s": null
+        },
+        {
+          "contact_geometry": "particle_center",
+          "diffuse_reflection_fraction": null,
+          "group": "outlet",
+          "law": "escape",
+          "normal_restitution": null,
+          "otherwise_law": null,
+          "priority": 20,
+          "stick_probability": null,
+          "tangential_restitution": null,
+          "wall_temperature_K": null,
+          "wall_velocity_m_s": null
+        },
+        {
+          "contact_geometry": "particle_center",
+          "diffuse_reflection_fraction": null,
+          "group": "inlet_adhesion",
+          "law": "stick",
+          "normal_restitution": null,
+          "otherwise_law": null,
+          "priority": 10,
+          "stick_probability": null,
+          "tangential_restitution": null,
+          "wall_temperature_K": null,
+          "wall_velocity_m_s": null
+        }
+      ]
+    }
+  },
+  "scope": "explicit altered A/P 3DOF, no noise, vtheta0=1 m/s, theta0=0, 0-10us",
+  "measure": "equal computational ID/time rows; vector Euclidean RMS and maximum, scalar charge error",
+  "native_boundary_history": {
+    "case": "A",
+    "evidence": {
+      "path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\native_hit_evidence.json",
+      "sha256": "c50e2c1e9f6be73740189a95d8cd95eb58b3a89e7e2587159bf026b42663a0cf"
+    },
+    "counter_csv": {
+      "path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\caseA_solve_genalpha_counter_0.25us_1795685282103581000\\particles_long.csv",
+      "sha256": "2cf062d5442f7ecf615e2d1105615f27229c61cbc5d8277fb664d8df1c673042"
+    },
+    "receipt": {
+      "path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\caseA_solve_genalpha_counter_0.25us_1795685282103581000\\receipt.json",
+      "sha256": "7c1087120338059b64e0db9bec0018ff9ced27795b1be9451372f8ca9ce818c0"
+    },
+    "readback": {
+      "path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\caseA_solve_genalpha_counter_0.25us_1795685282103581000\\readback.jsonl",
+      "sha256": "bfe44249fe32ca19621f890934c4def2b81e752b38d1d048d97122c44982b117"
+    },
+    "variable": "NwallA",
+    "counter_initial": 0,
+    "counter_rate": 0,
+    "wall1_reset": "NwallA+1",
+    "all_3157_counter_rows_zero": true,
+    "original_23_fine_columns_identical": true,
+    "scope": "fine-level wall1 interactions excluded by observed nondecreasing counter; all-active rows exclude terminal outpump/outin; axis is not a material wall",
+    "coarse_levels": "no counter export; do not infer their intermediate hit histories from active status"
+  },
+  "candidate_boundary_events": 0,
+  "candidate_failures": 0,
+  "agreement_allowance": null,
+  "qualified_native_parity": "NOT_TESTED",
+  "physical_validation": "NOT_CERTIFIED",
+  "comparison": {
+    "exact_common_times_s": [
+      0.0,
+      1e-06,
+      2e-06,
+      3e-06,
+      4e-06,
+      4.9999999999999996e-06,
+      6e-06,
+      7e-06,
+      8e-06,
+      9e-06,
+      9.999999999999999e-06
+    ],
+    "additional_candidate_times_s": [
+      1e-05
+    ],
+    "paired_id_time_rows": 3157,
+    "all_observations": {
+      "position_m": {
+        "rms": 4.033176088543397e-07,
+        "maximum": 3.9810377511855865e-06
+      },
+      "velocity_m_s": {
+        "rms": 0.10173730938586989,
+        "maximum": 0.8669570003666597
+      },
+      "charge_number": {
+        "rms": 0.005336586057120463,
+        "maximum": 0.029899410657567405
+      }
+    },
+    "final_observation": {
+      "position_m": {
+        "rms": 8.478821008581102e-07,
+        "maximum": 3.9810377511855865e-06
+      },
+      "velocity_m_s": {
+        "rms": 0.17575043411472394,
+        "maximum": 0.8669570003666597
+      },
+      "charge_number": {
+        "rms": 0.008942923398264857,
+        "maximum": 0.029899410657567405
+      }
+    },
+    "by_time": [
+      {
+        "time_s": 0.0,
+        "position_m": {
+          "rms": 1.8317419711188174e-17,
+          "maximum": 5.551115123125783e-17
+        },
+        "velocity_m_s": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "charge_number": {
+          "rms": 0.0,
+          "maximum": 0.0
+        }
+      },
+      {
+        "time_s": 1e-06,
+        "position_m": {
+          "rms": 7.948513264871037e-09,
+          "maximum": 3.450732432136409e-08
+        },
+        "velocity_m_s": {
+          "rms": 0.01596274620423989,
+          "maximum": 0.06918113012244663
+        },
+        "charge_number": {
+          "rms": 0.0009271603874865381,
+          "maximum": 0.003116129005570567
+        }
+      },
+      {
+        "time_s": 2e-06,
+        "position_m": {
+          "rms": 3.2071998589609434e-08,
+          "maximum": 1.3878852623829587e-07
+        },
+        "velocity_m_s": {
+          "rms": 0.032351502857112614,
+          "maximum": 0.1395339373547107
+        },
+        "charge_number": {
+          "rms": 0.0018467608073968645,
+          "maximum": 0.006201753925229703
+        }
+      },
+      {
+        "time_s": 3e-06,
+        "position_m": {
+          "rms": 7.273546693094729e-08,
+          "maximum": 3.1397265245076725e-07
+        },
+        "velocity_m_s": {
+          "rms": 0.0489826842308785,
+          "maximum": 0.21496093635945474
+        },
+        "charge_number": {
+          "rms": 0.0027589406456600208,
+          "maximum": 0.009257791430056228
+        }
+      },
+      {
+        "time_s": 4e-06,
+        "position_m": {
+          "rms": 1.301262113111751e-07,
+          "maximum": 5.672945875049987e-07
+        },
+        "velocity_m_s": {
+          "rms": 0.06594021811996363,
+          "maximum": 0.2954966541876622
+        },
+        "charge_number": {
+          "rms": 0.003663828939068342,
+          "maximum": 0.01228516976876004
+        }
+      },
+      {
+        "time_s": 4.9999999999999996e-06,
+        "position_m": {
+          "rms": 2.0465419607397033e-07,
+          "maximum": 9.048904366920367e-07
+        },
+        "velocity_m_s": {
+          "rms": 0.08333642365062827,
+          "maximum": 0.38036124636186164
+        },
+        "charge_number": {
+          "rms": 0.0045615365921948155,
+          "maximum": 0.015284822838791179
+        }
+      },
+      {
+        "time_s": 6e-06,
+        "position_m": {
+          "rms": 2.967559298855459e-07,
+          "maximum": 1.3294850342438278e-06
+        },
+        "velocity_m_s": {
+          "rms": 0.10115504419451142,
+          "maximum": 0.4694823320668979
+        },
+        "charge_number": {
+          "rms": 0.005452131810890028,
+          "maximum": 0.018257683625027887
+        }
+      },
+      {
+        "time_s": 7e-06,
+        "position_m": {
+          "rms": 4.068246773489126e-07,
+          "maximum": 1.8452971775789413e-06
+        },
+        "velocity_m_s": {
+          "rms": 0.11931526467656843,
+          "maximum": 0.5627839790260845
+        },
+        "charge_number": {
+          "rms": 0.006335612847997638,
+          "maximum": 0.021204677001128047
+        }
+      },
+      {
+        "time_s": 8e-06,
+        "position_m": {
+          "rms": 5.351719561564552e-07,
+          "maximum": 2.456467897165328e-06
+        },
+        "velocity_m_s": {
+          "rms": 0.1377915217273297,
+          "maximum": 0.6601865743055089
+        },
+        "charge_number": {
+          "rms": 0.007211942866492346,
+          "maximum": 0.024126711890977592
+        }
+      },
+      {
+        "time_s": 9e-06,
+        "position_m": {
+          "rms": 6.820807423981653e-07,
+          "maximum": 3.167056710319169e-06
+        },
+        "velocity_m_s": {
+          "rms": 0.15658315107001783,
+          "maximum": 0.7616066974539449
+        },
+        "charge_number": {
+          "rms": 0.00808107443406754,
+          "maximum": 0.027024672790961546
+        }
+      },
+      {
+        "time_s": 9.999999999999999e-06,
+        "position_m": {
+          "rms": 8.478821008581102e-07,
+          "maximum": 3.9810377511855865e-06
+        },
+        "velocity_m_s": {
+          "rms": 0.17575043411472394,
+          "maximum": 0.8669570003666597
+        },
+        "charge_number": {
+          "rms": 0.008942923398264857,
+          "maximum": 0.029899410657567405
+        }
+      }
+    ]
+  },
+  "candidate_resolution": {
+    "scope": "actual macro steps and empirical state changes on the 11 exact native clocks; no Richardson bound",
+    "physical_input_check": "all canonical datasets and non-study provenance identical; distinct original hashes retain candidate_dt_s and native observation source/clock notes. Only those three publisher study-note keys excluded for this comparison; no input rewritten.",
+    "levels": [
+      {
+        "identity": {
+          "manifest_sha256": "sha256:f528f23bcc20b3427d8a635fab422ac12de0945f52c795ccebc89f2286e9eec6",
+          "case_name": "caseA_10nm_refined_xyz_common_model_no_noise_pre_event",
+          "case_file_hash": "sha256:ea4900a7e8e0165591016fab8ed8ff9b5dc92a7852beae587ce714c39d66b118",
+          "data_content_hash": "sha256:fe20f68310e251541ad1c19664022991b7cf13a864328b83e05a9fea69827e57",
+          "result_schema_version": 6,
+          "result_algorithm_revision": "committed_content_segmented_result_v9",
+          "context": {
+            "content_hash": "sha256:d3636a4bdb20b8624f9d387504877680b411dd7b0298bb688d0a75ea83698ea0",
+            "file_sha256": "sha256:582f14f606afd7dc165e8956ba3105727bcbed41edd90676cda9f48c947dd32e",
+            "path": "context.h5",
+            "state_dimension": 3
+          },
+          "content_files": {
+            "context.h5": "sha256:582f14f606afd7dc165e8956ba3105727bcbed41edd90676cda9f48c947dd32e",
+            "final.h5": "sha256:af18896ec82ea82dc8ba5e320122aa6907251a02678a47dc62349317ac732e11",
+            "segments/epoch-000000.h5": "sha256:8a550941f9c901ce2798d4648d0a8b1dff1ab9a4a35a2e7105b7881ef619a540"
+          }
+        },
+        "controls": {
+          "dt_s": 1e-06,
+          "start_s": 0.0,
+          "end_s": 1e-05,
+          "macro_steps": 10,
+          "field_time_splits_s": [],
+          "integrator": "exponential_midpoint",
+          "physics_models": {
+            "charge": {
+              "electron_charge_slope_field": "reference_alpha",
+              "electron_exponent_offset_field": "reference_electron_offset",
+              "electron_rate_reference_number_s": 105125.41846007187,
+              "ion_charge_slope_field": "reference_beta_z",
+              "ion_rate_field": "reference_ion_rate",
+              "model": "prescribed_exponential_linear",
+              "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+              "particle_properties.drag_diameter_m": 1e-08,
+              "particle_properties.electrostatic_radius_m": 5e-09,
+              "particle_properties.mass_kg": 1.1519173063162575e-21,
+              "revision": "prescribed_exponential_linear_collection_v1"
+            },
+            "dielectrophoresis": {
+              "gradient_mean_e_squared_field": "gradient_e_squared",
+              "maximum_point_dipole_radius_m": 5e-09,
+              "medium_relative_permittivity": 1.0,
+              "model": "quasistatic_spherical",
+              "real_clausius_mossotti_factor": 0.5161290322580645,
+              "revision": "quasistatic_spherical_gradient_e2_v1"
+            },
+            "drag": {
+              "friction_coefficient_field": "reference_friction",
+              "gas_velocity_field": "gas_velocity",
+              "model": "prescribed_linear_friction",
+              "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+              "particle_properties.drag_diameter_m": 1e-08,
+              "particle_properties.electrostatic_radius_m": 5e-09,
+              "particle_properties.mass_kg": 1.1519173063162575e-21,
+              "revision": "prescribed_linear_friction_v1"
+            },
+            "electric": {
+              "electric_field": "electric_field",
+              "maximum_abs_charge_number": 17.0,
+              "model": "coulomb",
+              "revision": "electric_coulomb_charge_cap_v1"
+            },
+            "gravity_buoyancy": {
+              "gas_density_field": "gas_density",
+              "gravity_m_s2[0]": 0.0,
+              "gravity_m_s2[1]": 0.0,
+              "gravity_m_s2[2]": -9.80665,
+              "model": "standard",
+              "revision": "gravity_buoyancy_standard_v1"
+            },
+            "ion_drag": {
+              "constant_force_field": "reference_ion_f0",
+              "linear_charge_force_field": "reference_ion_f1",
+              "model": "prescribed_charge_polynomial",
+              "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+              "particle_properties.drag_diameter_m": 1e-08,
+              "particle_properties.electrostatic_radius_m": 5e-09,
+              "particle_properties.mass_kg": 1.1519173063162575e-21,
+              "quadratic_charge_force_field": "reference_ion_f2",
+              "revision": "prescribed_charge_polynomial_v1"
+            },
+            "lift": {
+              "gas_velocity_field": "gas_velocity",
+              "model": "prescribed_rotational_lift",
+              "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+              "particle_properties.drag_diameter_m": 1e-08,
+              "particle_properties.electrostatic_radius_m": 5e-09,
+              "particle_properties.mass_kg": 1.1519173063162575e-21,
+              "revision": "prescribed_rotational_lift_axisymmetric_xyz_v1",
+              "rotation_coefficient_field": "reference_rotation"
+            },
+            "thermophoresis": {
+              "gas_density_field": "gas_density",
+              "gas_dynamic_viscosity_field": "gas_viscosity",
+              "gas_mean_free_path_field": "gas_mean_free_path",
+              "gas_temperature_field": "gas_temperature",
+              "gas_temperature_gradient_field": "temperature_gradient",
+              "gas_thermal_conductivity_field": "gas_thermal_conductivity",
+              "model": "talbot",
+              "momentum_exchange_coefficient": 0.573,
+              "particle_thermal_conductivity_W_m_K": 1.3672110346724846,
+              "revision": "talbot_cross_regime_radius_knudsen_v1",
+              "thermal_exchange_coefficient": 1.1,
+              "thermal_slip_coefficient": 1.17
+            }
+          },
+          "boundary_laws": [
+            {
+              "contact_geometry": "particle_center",
+              "diffuse_reflection_fraction": null,
+              "group": "wall",
+              "law": "probabilistic_stick",
+              "normal_restitution": null,
+              "otherwise_law": "isotropic_hemisphere",
+              "priority": 10,
+              "stick_probability": 0.5,
+              "tangential_restitution": null,
+              "wall_temperature_K": null,
+              "wall_velocity_m_s": null
+            },
+            {
+              "contact_geometry": "particle_center",
+              "diffuse_reflection_fraction": null,
+              "group": "outlet",
+              "law": "escape",
+              "normal_restitution": null,
+              "otherwise_law": null,
+              "priority": 20,
+              "stick_probability": null,
+              "tangential_restitution": null,
+              "wall_temperature_K": null,
+              "wall_velocity_m_s": null
+            },
+            {
+              "contact_geometry": "particle_center",
+              "diffuse_reflection_fraction": null,
+              "group": "inlet_adhesion",
+              "law": "stick",
+              "normal_restitution": null,
+              "otherwise_law": null,
+              "priority": 10,
+              "stick_probability": null,
+              "tangential_restitution": null,
+              "wall_temperature_K": null,
+              "wall_velocity_m_s": null
+            }
+          ]
+        }
+      },
+      {
+        "identity": {
+          "manifest_sha256": "sha256:ee8b79a8e9d676f57cc26bd1573be00379d61b81eae5a2bcf57e9e331f1fc2ba",
+          "case_name": "caseA_10nm_refined_xyz_common_model_no_noise_pre_event",
+          "case_file_hash": "sha256:90fa7ba3f79861a4c0e2de556b09921d94f359ed70e56c8553d99cb19343dce4",
+          "data_content_hash": "sha256:2f439e50cc66a17781632f9e94178f171019559c826d5d8894be5ba9aa1a73b9",
+          "result_schema_version": 6,
+          "result_algorithm_revision": "committed_content_segmented_result_v9",
+          "context": {
+            "content_hash": "sha256:cd81f662cb607b29141e8037eb2f5226efe535097cefef5ce7f17f5038b02a37",
+            "file_sha256": "sha256:342fd02db4e557cdf655bcd957e65315dfbb7c4006fd6613d4a7e9aab717e658",
+            "path": "context.h5",
+            "state_dimension": 3
+          },
+          "content_files": {
+            "context.h5": "sha256:342fd02db4e557cdf655bcd957e65315dfbb7c4006fd6613d4a7e9aab717e658",
+            "final.h5": "sha256:386c153ed47bf159ecc3649a0df92928cc72044ef76833de7709f7a70e1def8d",
+            "segments/epoch-000000.h5": "sha256:4e759182177b120213102078ee9ba2d331e2b02ccbd559d6f690581bb258daa4"
+          }
+        },
+        "controls": {
+          "dt_s": 5e-07,
+          "start_s": 0.0,
+          "end_s": 1e-05,
+          "macro_steps": 20,
+          "field_time_splits_s": [],
+          "integrator": "exponential_midpoint",
+          "physics_models": {
+            "charge": {
+              "electron_charge_slope_field": "reference_alpha",
+              "electron_exponent_offset_field": "reference_electron_offset",
+              "electron_rate_reference_number_s": 105125.41846007187,
+              "ion_charge_slope_field": "reference_beta_z",
+              "ion_rate_field": "reference_ion_rate",
+              "model": "prescribed_exponential_linear",
+              "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+              "particle_properties.drag_diameter_m": 1e-08,
+              "particle_properties.electrostatic_radius_m": 5e-09,
+              "particle_properties.mass_kg": 1.1519173063162575e-21,
+              "revision": "prescribed_exponential_linear_collection_v1"
+            },
+            "dielectrophoresis": {
+              "gradient_mean_e_squared_field": "gradient_e_squared",
+              "maximum_point_dipole_radius_m": 5e-09,
+              "medium_relative_permittivity": 1.0,
+              "model": "quasistatic_spherical",
+              "real_clausius_mossotti_factor": 0.5161290322580645,
+              "revision": "quasistatic_spherical_gradient_e2_v1"
+            },
+            "drag": {
+              "friction_coefficient_field": "reference_friction",
+              "gas_velocity_field": "gas_velocity",
+              "model": "prescribed_linear_friction",
+              "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+              "particle_properties.drag_diameter_m": 1e-08,
+              "particle_properties.electrostatic_radius_m": 5e-09,
+              "particle_properties.mass_kg": 1.1519173063162575e-21,
+              "revision": "prescribed_linear_friction_v1"
+            },
+            "electric": {
+              "electric_field": "electric_field",
+              "maximum_abs_charge_number": 17.0,
+              "model": "coulomb",
+              "revision": "electric_coulomb_charge_cap_v1"
+            },
+            "gravity_buoyancy": {
+              "gas_density_field": "gas_density",
+              "gravity_m_s2[0]": 0.0,
+              "gravity_m_s2[1]": 0.0,
+              "gravity_m_s2[2]": -9.80665,
+              "model": "standard",
+              "revision": "gravity_buoyancy_standard_v1"
+            },
+            "ion_drag": {
+              "constant_force_field": "reference_ion_f0",
+              "linear_charge_force_field": "reference_ion_f1",
+              "model": "prescribed_charge_polynomial",
+              "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+              "particle_properties.drag_diameter_m": 1e-08,
+              "particle_properties.electrostatic_radius_m": 5e-09,
+              "particle_properties.mass_kg": 1.1519173063162575e-21,
+              "quadratic_charge_force_field": "reference_ion_f2",
+              "revision": "prescribed_charge_polynomial_v1"
+            },
+            "lift": {
+              "gas_velocity_field": "gas_velocity",
+              "model": "prescribed_rotational_lift",
+              "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+              "particle_properties.drag_diameter_m": 1e-08,
+              "particle_properties.electrostatic_radius_m": 5e-09,
+              "particle_properties.mass_kg": 1.1519173063162575e-21,
+              "revision": "prescribed_rotational_lift_axisymmetric_xyz_v1",
+              "rotation_coefficient_field": "reference_rotation"
+            },
+            "thermophoresis": {
+              "gas_density_field": "gas_density",
+              "gas_dynamic_viscosity_field": "gas_viscosity",
+              "gas_mean_free_path_field": "gas_mean_free_path",
+              "gas_temperature_field": "gas_temperature",
+              "gas_temperature_gradient_field": "temperature_gradient",
+              "gas_thermal_conductivity_field": "gas_thermal_conductivity",
+              "model": "talbot",
+              "momentum_exchange_coefficient": 0.573,
+              "particle_thermal_conductivity_W_m_K": 1.3672110346724846,
+              "revision": "talbot_cross_regime_radius_knudsen_v1",
+              "thermal_exchange_coefficient": 1.1,
+              "thermal_slip_coefficient": 1.17
+            }
+          },
+          "boundary_laws": [
+            {
+              "contact_geometry": "particle_center",
+              "diffuse_reflection_fraction": null,
+              "group": "wall",
+              "law": "probabilistic_stick",
+              "normal_restitution": null,
+              "otherwise_law": "isotropic_hemisphere",
+              "priority": 10,
+              "stick_probability": 0.5,
+              "tangential_restitution": null,
+              "wall_temperature_K": null,
+              "wall_velocity_m_s": null
+            },
+            {
+              "contact_geometry": "particle_center",
+              "diffuse_reflection_fraction": null,
+              "group": "outlet",
+              "law": "escape",
+              "normal_restitution": null,
+              "otherwise_law": null,
+              "priority": 20,
+              "stick_probability": null,
+              "tangential_restitution": null,
+              "wall_temperature_K": null,
+              "wall_velocity_m_s": null
+            },
+            {
+              "contact_geometry": "particle_center",
+              "diffuse_reflection_fraction": null,
+              "group": "inlet_adhesion",
+              "law": "stick",
+              "normal_restitution": null,
+              "otherwise_law": null,
+              "priority": 10,
+              "stick_probability": null,
+              "tangential_restitution": null,
+              "wall_temperature_K": null,
+              "wall_velocity_m_s": null
+            }
+          ]
+        }
+      },
+      {
+        "identity": {
+          "manifest_sha256": "sha256:f61ce3322440205ac87b020c56eafb7088578d622f2d7dca7e2b3d20605895ce",
+          "case_name": "caseA_10nm_refined_xyz_common_model_no_noise_pre_event",
+          "case_file_hash": "sha256:d89005a2eb00243eb31a5c413f3e74064959e28a445d54c8659605f6031be308",
+          "data_content_hash": "sha256:daf25f2805b4cc535e6d349a492a759567694c33266cd1e405ea15fa0ca4470c",
+          "result_schema_version": 6,
+          "result_algorithm_revision": "committed_content_segmented_result_v9",
+          "context": {
+            "content_hash": "sha256:09453db4f1bf813929bad5f0e0d2fca929ee6c80069cc3c8ff0fb7310ef6600a",
+            "file_sha256": "sha256:17111a82c2690d616577c5540cf4ef4d933f809f4300e1af6c3b788a76e178d8",
+            "path": "context.h5",
+            "state_dimension": 3
+          },
+          "content_files": {
+            "context.h5": "sha256:17111a82c2690d616577c5540cf4ef4d933f809f4300e1af6c3b788a76e178d8",
+            "final.h5": "sha256:c1058bba12351fd285ad1a5c4257aee7442b17c7c2997ad1c17bb21cd043267e",
+            "segments/epoch-000000.h5": "sha256:24447c5cb900cf8123cd43a3313f61c1c6874f600d39e29f01cd14ceb0bc9ef8"
+          }
+        },
+        "controls": {
+          "dt_s": 2.5e-07,
+          "start_s": 0.0,
+          "end_s": 1e-05,
+          "macro_steps": 40,
+          "field_time_splits_s": [],
+          "integrator": "exponential_midpoint",
+          "physics_models": {
+            "charge": {
+              "electron_charge_slope_field": "reference_alpha",
+              "electron_exponent_offset_field": "reference_electron_offset",
+              "electron_rate_reference_number_s": 105125.41846007187,
+              "ion_charge_slope_field": "reference_beta_z",
+              "ion_rate_field": "reference_ion_rate",
+              "model": "prescribed_exponential_linear",
+              "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+              "particle_properties.drag_diameter_m": 1e-08,
+              "particle_properties.electrostatic_radius_m": 5e-09,
+              "particle_properties.mass_kg": 1.1519173063162575e-21,
+              "revision": "prescribed_exponential_linear_collection_v1"
+            },
+            "dielectrophoresis": {
+              "gradient_mean_e_squared_field": "gradient_e_squared",
+              "maximum_point_dipole_radius_m": 5e-09,
+              "medium_relative_permittivity": 1.0,
+              "model": "quasistatic_spherical",
+              "real_clausius_mossotti_factor": 0.5161290322580645,
+              "revision": "quasistatic_spherical_gradient_e2_v1"
+            },
+            "drag": {
+              "friction_coefficient_field": "reference_friction",
+              "gas_velocity_field": "gas_velocity",
+              "model": "prescribed_linear_friction",
+              "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+              "particle_properties.drag_diameter_m": 1e-08,
+              "particle_properties.electrostatic_radius_m": 5e-09,
+              "particle_properties.mass_kg": 1.1519173063162575e-21,
+              "revision": "prescribed_linear_friction_v1"
+            },
+            "electric": {
+              "electric_field": "electric_field",
+              "maximum_abs_charge_number": 17.0,
+              "model": "coulomb",
+              "revision": "electric_coulomb_charge_cap_v1"
+            },
+            "gravity_buoyancy": {
+              "gas_density_field": "gas_density",
+              "gravity_m_s2[0]": 0.0,
+              "gravity_m_s2[1]": 0.0,
+              "gravity_m_s2[2]": -9.80665,
+              "model": "standard",
+              "revision": "gravity_buoyancy_standard_v1"
+            },
+            "ion_drag": {
+              "constant_force_field": "reference_ion_f0",
+              "linear_charge_force_field": "reference_ion_f1",
+              "model": "prescribed_charge_polynomial",
+              "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+              "particle_properties.drag_diameter_m": 1e-08,
+              "particle_properties.electrostatic_radius_m": 5e-09,
+              "particle_properties.mass_kg": 1.1519173063162575e-21,
+              "quadratic_charge_force_field": "reference_ion_f2",
+              "revision": "prescribed_charge_polynomial_v1"
+            },
+            "lift": {
+              "gas_velocity_field": "gas_velocity",
+              "model": "prescribed_rotational_lift",
+              "particle_properties.displaced_volume_m3": 5.235987755982989e-25,
+              "particle_properties.drag_diameter_m": 1e-08,
+              "particle_properties.electrostatic_radius_m": 5e-09,
+              "particle_properties.mass_kg": 1.1519173063162575e-21,
+              "revision": "prescribed_rotational_lift_axisymmetric_xyz_v1",
+              "rotation_coefficient_field": "reference_rotation"
+            },
+            "thermophoresis": {
+              "gas_density_field": "gas_density",
+              "gas_dynamic_viscosity_field": "gas_viscosity",
+              "gas_mean_free_path_field": "gas_mean_free_path",
+              "gas_temperature_field": "gas_temperature",
+              "gas_temperature_gradient_field": "temperature_gradient",
+              "gas_thermal_conductivity_field": "gas_thermal_conductivity",
+              "model": "talbot",
+              "momentum_exchange_coefficient": 0.573,
+              "particle_thermal_conductivity_W_m_K": 1.3672110346724846,
+              "revision": "talbot_cross_regime_radius_knudsen_v1",
+              "thermal_exchange_coefficient": 1.1,
+              "thermal_slip_coefficient": 1.17
+            }
+          },
+          "boundary_laws": [
+            {
+              "contact_geometry": "particle_center",
+              "diffuse_reflection_fraction": null,
+              "group": "wall",
+              "law": "probabilistic_stick",
+              "normal_restitution": null,
+              "otherwise_law": "isotropic_hemisphere",
+              "priority": 10,
+              "stick_probability": 0.5,
+              "tangential_restitution": null,
+              "wall_temperature_K": null,
+              "wall_velocity_m_s": null
+            },
+            {
+              "contact_geometry": "particle_center",
+              "diffuse_reflection_fraction": null,
+              "group": "outlet",
+              "law": "escape",
+              "normal_restitution": null,
+              "otherwise_law": null,
+              "priority": 20,
+              "stick_probability": null,
+              "tangential_restitution": null,
+              "wall_temperature_K": null,
+              "wall_velocity_m_s": null
+            },
+            {
+              "contact_geometry": "particle_center",
+              "diffuse_reflection_fraction": null,
+              "group": "inlet_adhesion",
+              "law": "stick",
+              "normal_restitution": null,
+              "otherwise_law": null,
+              "priority": 10,
+              "stick_probability": null,
+              "tangential_restitution": null,
+              "wall_temperature_K": null,
+              "wall_velocity_m_s": null
+            }
+          ]
+        }
+      }
+    ],
+    "coarse_to_middle": {
+      "exact_common_times_s": [
+        0.0,
+        1e-06,
+        2e-06,
+        3e-06,
+        4e-06,
+        4.9999999999999996e-06,
+        6e-06,
+        7e-06,
+        8e-06,
+        9e-06,
+        9.999999999999999e-06
+      ],
+      "additional_candidate_times_s": [
+        1e-05
+      ],
+      "paired_id_time_rows": 3157,
+      "all_observations": {
+        "position_m": {
+          "rms": 3.761432813187177e-09,
+          "maximum": 1.1584067914053631e-08
+        },
+        "velocity_m_s": {
+          "rms": 0.00016540098428521028,
+          "maximum": 0.0009609575957395677
+        },
+        "charge_number": {
+          "rms": 2.416146775046707e-06,
+          "maximum": 9.617354133961697e-06
+        }
+      },
+      "final_observation": {
+        "position_m": {
+          "rms": 6.189591535640622e-09,
+          "maximum": 1.1584067914053631e-08
+        },
+        "velocity_m_s": {
+          "rms": 0.0002697168338060241,
+          "maximum": 0.0009609575957395677
+        },
+        "charge_number": {
+          "rms": 4.084949581078222e-06,
+          "maximum": 9.617354133961697e-06
+        }
+      },
+      "by_time": [
+        {
+          "time_s": 0.0,
+          "position_m": {
+            "rms": 0.0,
+            "maximum": 0.0
+          },
+          "velocity_m_s": {
+            "rms": 0.0,
+            "maximum": 0.0
+          },
+          "charge_number": {
+            "rms": 0.0,
+            "maximum": 0.0
+          }
+        },
+        {
+          "time_s": 1e-06,
+          "position_m": {
+            "rms": 6.860720334606669e-10,
+            "maximum": 1.2613308884159862e-09
+          },
+          "velocity_m_s": {
+            "rms": 3.1419243128684644e-05,
+            "maximum": 9.948102655799341e-05
+          },
+          "charge_number": {
+            "rms": 4.240913021273481e-07,
+            "maximum": 9.533081446466696e-07
+          }
+        },
+        {
+          "time_s": 2e-06,
+          "position_m": {
+            "rms": 1.3585608807586583e-09,
+            "maximum": 2.5065470413030575e-09
+          },
+          "velocity_m_s": {
+            "rms": 6.183508803516231e-05,
+            "maximum": 0.00019874996871946222
+          },
+          "charge_number": {
+            "rms": 8.387130252498497e-07,
+            "maximum": 1.8903855916185819e-06
+          }
+        },
+        {
+          "time_s": 3e-06,
+          "position_m": {
+            "rms": 2.0168823294077213e-09,
+            "maximum": 3.7331929421504825e-09
+          },
+          "velocity_m_s": {
+            "rms": 9.109091129771165e-05,
+            "maximum": 0.00029780585178294046
+          },
+          "charge_number": {
+            "rms": 1.2450622075616247e-06,
+            "maximum": 2.8169834431768237e-06
+          }
+        },
+        {
+          "time_s": 4e-06,
+          "position_m": {
+            "rms": 2.660364519109353e-09,
+            "maximum": 4.938764338014112e-09
+          },
+          "velocity_m_s": {
+            "rms": 0.00011905637410093918,
+            "maximum": 0.00039664691296967773
+          },
+          "charge_number": {
+            "rms": 1.6462825193471849e-06,
+            "maximum": 3.7390751139732004e-06
+          }
+        },
+        {
+          "time_s": 4.9999999999999996e-06,
+          "position_m": {
+            "rms": 3.288602642339416e-09,
+            "maximum": 6.1207113852883245e-09
+          },
+          "velocity_m_s": {
+            "rms": 0.00014676594540018954,
+            "maximum": 0.000495270504552555
+          },
+          "charge_number": {
+            "rms": 2.0447674192765228e-06,
+            "maximum": 4.662904630636788e-06
+          }
+        },
+        {
+          "time_s": 6e-06,
+          "position_m": {
+            "rms": 3.901099672548636e-09,
+            "maximum": 7.276441951949356e-09
+          },
+          "velocity_m_s": {
+            "rms": 0.0001737006506743458,
+            "maximum": 0.0005936729895980888
+          },
+          "charge_number": {
+            "rms": 2.444600703622093e-06,
+            "maximum": 5.595040512007543e-06
+          }
+        },
+        {
+          "time_s": 7e-06,
+          "position_m": {
+            "rms": 4.497119609596742e-09,
+            "maximum": 8.40332497305914e-09
+          },
+          "velocity_m_s": {
+            "rms": 0.00019702702368475805,
+            "maximum": 0.000691849627118406
+          },
+          "charge_number": {
+            "rms": 2.8520438242324247e-06,
+            "maximum": 6.542435818657211e-06
+          }
+        },
+        {
+          "time_s": 8e-06,
+          "position_m": {
+            "rms": 5.077128418014088e-09,
+            "maximum": 9.498693906784158e-09
+          },
+          "velocity_m_s": {
+            "rms": 0.00022299497688317045,
+            "maximum": 0.0007897944417631561
+          },
+          "charge_number": {
+            "rms": 3.2556569306105048e-06,
+            "maximum": 7.514055919699558e-06
+          }
+        },
+        {
+          "time_s": 9e-06,
+          "position_m": {
+            "rms": 5.64132622295811e-09,
+            "maximum": 1.0559850381099904e-08
+          },
+          "velocity_m_s": {
+            "rms": 0.00024625978833748966,
+            "maximum": 0.0008754086258805945
+          },
+          "charge_number": {
+            "rms": 3.6734565622277886e-06,
+            "maximum": 8.54180276133043e-06
+          }
+        },
+        {
+          "time_s": 9.999999999999999e-06,
+          "position_m": {
+            "rms": 6.189591535640622e-09,
+            "maximum": 1.1584067914053631e-08
+          },
+          "velocity_m_s": {
+            "rms": 0.0002697168338060241,
+            "maximum": 0.0009609575957395677
+          },
+          "charge_number": {
+            "rms": 4.084949581078222e-06,
+            "maximum": 9.617354133961697e-06
+          }
+        }
+      ]
+    },
+    "middle_to_fine": {
+      "exact_common_times_s": [
+        0.0,
+        1e-06,
+        2e-06,
+        3e-06,
+        4e-06,
+        4.9999999999999996e-06,
+        6e-06,
+        7e-06,
+        8e-06,
+        9e-06,
+        9.999999999999999e-06
+      ],
+      "additional_candidate_times_s": [
+        1e-05
+      ],
+      "paired_id_time_rows": 3157,
+      "all_observations": {
+        "position_m": {
+          "rms": 9.378387633120394e-10,
+          "maximum": 2.889914230756369e-09
+        },
+        "velocity_m_s": {
+          "rms": 4.2850696649830296e-05,
+          "maximum": 0.0002410631264981325
+        },
+        "charge_number": {
+          "rms": 5.906491598975167e-07,
+          "maximum": 2.3864678062590627e-06
+        }
+      },
+      "final_observation": {
+        "position_m": {
+          "rms": 1.5411032369100175e-09,
+          "maximum": 2.889914230756369e-09
+        },
+        "velocity_m_s": {
+          "rms": 7.075388764772405e-05,
+          "maximum": 0.0002410631264981325
+        },
+        "charge_number": {
+          "rms": 9.981457035586048e-07,
+          "maximum": 2.3864678062590627e-06
+        }
+      },
+      "by_time": [
+        {
+          "time_s": 0.0,
+          "position_m": {
+            "rms": 0.0,
+            "maximum": 0.0
+          },
+          "velocity_m_s": {
+            "rms": 0.0,
+            "maximum": 0.0
+          },
+          "charge_number": {
+            "rms": 0.0,
+            "maximum": 0.0
+          }
+        },
+        {
+          "time_s": 1e-06,
+          "position_m": {
+            "rms": 1.714862163017055e-10,
+            "maximum": 3.1528297150119205e-10
+          },
+          "velocity_m_s": {
+            "rms": 7.79347221931359e-06,
+            "maximum": 2.4871038653257982e-05
+          },
+          "charge_number": {
+            "rms": 1.0424843885531523e-07,
+            "maximum": 2.351280572465697e-07
+          }
+        },
+        {
+          "time_s": 2e-06,
+          "position_m": {
+            "rms": 3.3948143890348023e-10,
+            "maximum": 6.264124273235445e-10
+          },
+          "velocity_m_s": {
+            "rms": 1.534620081992557e-05,
+            "maximum": 4.9710001697036036e-05
+          },
+          "charge_number": {
+            "rms": 2.0622791020165036e-07,
+            "maximum": 4.663794999082427e-07
+          }
+        },
+        {
+          "time_s": 3e-06,
+          "position_m": {
+            "rms": 5.038285168167493e-10,
+            "maximum": 9.327743405687402e-10
+          },
+          "velocity_m_s": {
+            "rms": 2.2649952023748355e-05,
+            "maximum": 7.451639188740621e-05
+          },
+          "charge_number": {
+            "rms": 3.052394629140374e-07,
+            "maximum": 6.951989313108697e-07
+          }
+        },
+        {
+          "time_s": 4e-06,
+          "position_m": {
+            "rms": 6.643775832084948e-10,
+            "maximum": 1.2337425933058946e-09
+          },
+          "velocity_m_s": {
+            "rms": 3.024089721727044e-05,
+            "maximum": 9.928947571438239e-05
+          },
+          "charge_number": {
+            "rms": 4.0330489716129555e-07,
+            "maximum": 9.230874968846337e-07
+          }
+        },
+        {
+          "time_s": 4.9999999999999996e-06,
+          "position_m": {
+            "rms": 8.20997616544817e-10,
+            "maximum": 1.528679883427419e-09
+          },
+          "velocity_m_s": {
+            "rms": 3.714183267273337e-05,
+            "maximum": 0.00012402825959518423
+          },
+          "charge_number": {
+            "rms": 5.017322566749191e-07,
+            "maximum": 1.1516151245949402e-06
+          }
+        },
+        {
+          "time_s": 6e-06,
+          "position_m": {
+            "rms": 9.73591595862854e-10,
+            "maximum": 1.8169384548276672e-09
+          },
+          "velocity_m_s": {
+            "rms": 4.339059312271084e-05,
+            "maximum": 0.00014873146394405958
+          },
+          "charge_number": {
+            "rms": 6.00422119863738e-07,
+            "maximum": 1.3824341760226844e-06
+          }
+        },
+        {
+          "time_s": 7e-06,
+          "position_m": {
+            "rms": 1.1220136109441027e-09,
+            "maximum": 2.0978609745098743e-09
+          },
+          "velocity_m_s": {
+            "rms": 4.9804474754362463e-05,
+            "maximum": 0.0001733974945208422
+          },
+          "charge_number": {
+            "rms": 6.963967638489791e-07,
+            "maximum": 1.6161936906566865e-06
+          }
+        },
+        {
+          "time_s": 8e-06,
+          "position_m": {
+            "rms": 1.26615191840128e-09,
+            "maximum": 2.3707814545137724e-09
+          },
+          "velocity_m_s": {
+            "rms": 5.9097550741577404e-05,
+            "maximum": 0.00019802440959537938
+          },
+          "charge_number": {
+            "rms": 7.950763508714996e-07,
+            "maximum": 1.8623088196001447e-06
+          }
+        },
+        {
+          "time_s": 9e-06,
+          "position_m": {
+            "rms": 1.405734326311832e-09,
+            "maximum": 2.6350260826397096e-09
+          },
+          "velocity_m_s": {
+            "rms": 6.506035524651911e-05,
+            "maximum": 0.0002195468052976506
+          },
+          "charge_number": {
+            "rms": 8.959103704406349e-07,
+            "maximum": 2.1182710701062035e-06
+          }
+        },
+        {
+          "time_s": 9.999999999999999e-06,
+          "position_m": {
+            "rms": 1.5411032369100175e-09,
+            "maximum": 2.889914230756369e-09
+          },
+          "velocity_m_s": {
+            "rms": 7.075388764772405e-05,
+            "maximum": 0.0002410631264981325
+          },
+          "charge_number": {
+            "rms": 9.981457035586048e-07,
+            "maximum": 2.3864678062590627e-06
+          }
+        }
+      ]
+    }
+  },
+  "native_time_resolution": {
+    "artifact": {
+      "path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\native_resolution.json",
+      "sha256": "59ef4fa4cbee7c46d2992eabf67c1ab665a22cd672755f038826b8f73f30c4d7"
+    },
+    "readout": {
+      "scope": "two-level empirical native time-step sensitivity; not a certified bound or observed order",
+      "primary": ".artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\caseA_solve_genalpha_1us_1795684230823126500",
+      "refined": ".artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\caseA_solve_genalpha_0.5us_1795684571877285700",
+      "primary_long_sha256": "51294891ed8f8dcf7d72fa4cba50b022719107665055d882f38219d6536c6a32",
+      "refined_long_sha256": "95aa42b06273e5900f5f0391558424a013ac92ae839b1f548d1ea3ad1359352e",
+      "row_count": 3157,
+      "metrics": {
+        "position_m": {
+          "rms": 7.193203459728436e-09,
+          "maximum": 1.3486168129702072e-07,
+          "final_rms": 1.3534309056538769e-08
+        },
+        "velocity_m_s": {
+          "rms": 0.0011620341034395889,
+          "maximum": 0.017321723426868118,
+          "final_rms": 0.0015561370126051135
+        },
+        "charge_number": {
+          "rms": 5.440912135476508e-06,
+          "maximum": 2.005304184393708e-05,
+          "final_rms": 9.342167362763364e-06
+        },
+        "phi_rad": {
+          "rms": 4.0259793317157676e-11,
+          "maximum": 8.944406113930558e-11,
+          "final_rms": 6.787695339249355e-11
+        }
+      },
+      "refinement_0p5_to_0p25us": {
+        "scope": "two-level empirical native time-step sensitivity; not a certified bound or observed order",
+        "primary": ".artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\caseA_solve_genalpha_0.5us_1795684571877285700",
+        "refined": ".artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\caseA_solve_genalpha_0.25us_1795684920569094100",
+        "primary_long_sha256": "95aa42b06273e5900f5f0391558424a013ac92ae839b1f548d1ea3ad1359352e",
+        "refined_long_sha256": "52e318527e9b023080f5d96ebf514a9af9ca0cda440a9ea8c5a214931fced630",
+        "row_count": 3157,
+        "metrics": {
+          "position_m": {
+            "rms": 2.2031792080567847e-09,
+            "maximum": 3.30997837346947e-08,
+            "final_rms": 4.207541953100241e-09
+          },
+          "velocity_m_s": {
+            "rms": 0.0004430557970521413,
+            "maximum": 0.004861439343338164,
+            "final_rms": 0.0006277248527531888
+          },
+          "charge_number": {
+            "rms": 1.3565131077299457e-06,
+            "maximum": 5.013429929867641e-06,
+            "final_rms": 2.3280482549333845e-06
+          },
+          "phi_rad": {
+            "rms": 1.0089513280456489e-11,
+            "maximum": 2.2686469727545983e-11,
+            "final_rms": 1.7035453013101732e-11
+          }
+        }
+      }
+    },
+    "limit": "three executed native levels; coarse counters unavailable and observed rates are not uniformly second order; empirical changes are not certified error bounds"
+  },
+  "initial_derivative": {
+    "artifact": {
+      "path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\initial_stage\\caseA_initial_stage.json",
+      "sha256": "cd1e42a271842b5929133275e5b801d953302753136cd47dbaa552cecd8d66fe"
+    },
+    "csv": {
+      "path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\initial_stage\\caseA_initial_stage.csv",
+      "sha256": "87e4b7fb4e295813850856cbfc491352da507a63fc3318f615cb08999599170f"
+    },
+    "readout": {
+      "scope": "actual candidate StageDynamics at exact native initial XYZ/v/Z, using production prepare; wiring diagnostic, not independent formula verification",
+      "case": "A",
+      "candidate_case": ".artifacts\\rz_xyz_goal_2026_11_26\\ap\\pre_event\\caseA_h0p25us\\case.yaml",
+      "candidate_case_sha256": "bce9621449031659a0c69e8bab101c79beeabb6d983364170a95dfda6d50581d",
+      "native_long_sha256": "52e318527e9b023080f5d96ebf514a9af9ca0cda440a9ea8c5a214931fced630",
+      "retained_native_probe_sha256": "9f7e9a4fd3f4a0ed591107da32ec87a1db79f4b7e604545fdada27ca12ba83b9",
+      "probe_scope": "hash-bound original saved static background at exact same realized IDs/RZ source points; current 3DOF native total force/rate exported separately",
+      "rows": 287,
+      "source_position_difference_m": {
+        "rms": 1.8317419711188174e-17,
+        "maximum": 5.551115123125783e-17,
+        "relative_l2": 1.128615749782261e-16
+      },
+      "source_velocity_difference_m_s": {
+        "rms": 0.0,
+        "maximum": 0.0,
+        "relative_l2": 0.0
+      },
+      "probe_position_difference_m": {
+        "rms": 1.249752859967508e-17,
+        "maximum": 5.551115123125783e-17,
+        "relative_l2": 7.700269925208048e-17
+      },
+      "status": {
+        "support_inside": 287,
+        "applicable": 287,
+        "numerical_failure": 0
+      },
+      "acceleration_m_s2": {
+        "rms": 15749.005026805826,
+        "maximum": 68566.03787711723,
+        "relative_l2": 0.010577519645186407
+      },
+      "charge_rate_s_inv": {
+        "rms": 930.9311809043278,
+        "maximum": 3131.646183273333,
+        "relative_l2": 0.02310203409630815
+      },
+      "probe_reconstructed_vs_current_native_charge_rate_s_inv": {
+        "rms": 6.653999212996626e-11,
+        "maximum": 3.637978807091713e-10,
+        "relative_l2": 1.6512597262681404e-15
+      },
+      "primitive_differences": {
+        "gas_velocity": {
+          "rms": 2.8391979787428504e-05,
+          "maximum": 0.0001702960218178306,
+          "relative_l2": 0.0004165111580589484
+        },
+        "electric_field": {
+          "rms": 113.14906776450508,
+          "maximum": 492.87714300621803,
+          "relative_l2": 0.010491476132581265
+        },
+        "gas_temperature": {
+          "rms": 0.0016626874010907536,
+          "maximum": 0.010893481869743482,
+          "relative_l2": 5.3556250623842375e-06
+        },
+        "gas_density": {
+          "rms": 2.2101313544623206e-09,
+          "maximum": 8.267065401698442e-09,
+          "relative_l2": 3.7067053422442105e-05
+        },
+        "gas_viscosity": {
+          "rms": 9.788623063722013e-11,
+          "maximum": 4.928240922957275e-10,
+          "relative_l2": 5.309759182398893e-06
+        },
+        "gas_thermal_conductivity": {
+          "rms": 9.821622124262352e-19,
+          "maximum": 3.469446951953614e-18,
+          "relative_l2": 5.952498257128698e-17
+        },
+        "temperature_gradient": {
+          "rms": 12.91968164538442,
+          "maximum": 118.73764848962392,
+          "relative_l2": 0.00197613258975648
+        },
+        "gradient_e_squared": {
+          "rms": 2115057152.357307,
+          "maximum": 7818800590.992448,
+          "relative_l2": 0.019616480425629936
+        }
+      },
+      "coefficient_differences": {
+        "mean_free_path_m": {
+          "rms": 1.68435536423495e-08,
+          "maximum": 9.166501047357806e-08,
+          "relative_l2": 7.959821404656745e-06
+        },
+        "friction_kg_s": {
+          "rms": 7.001876630171155e-23,
+          "maximum": 2.646350651344954e-22,
+          "relative_l2": 1.4045878213739845e-05
+        },
+        "electron_rate_number_s": {
+          "rms": 1001.0702459598888,
+          "maximum": 3371.0637694634206,
+          "relative_l2": 0.02302310616012576
+        },
+        "ion_rate_number_s": {
+          "rms": 0.09792710342486771,
+          "maximum": 0.4871267454613992,
+          "relative_l2": 0.006361415177525684
+        },
+        "alpha": {
+          "rms": 6.853750876900583e-18,
+          "maximum": 1.3877787807814457e-17,
+          "relative_l2": 9.519332808344949e-17
+        },
+        "beta_z": {
+          "rms": 0.0003987858717755917,
+          "maximum": 0.0014875776690743692,
+          "relative_l2": 3.701168958509568e-05
+        }
+      },
+      "initial_difference_decomposition": {
+        "meaning": "same-state additive identities from observed primitives; does not attribute the full trajectory residual or certify physical models",
+        "coulomb_from_electric_transfer_m_s2": {
+          "rms": 15737.656821122637,
+          "maximum": 68553.20582712335,
+          "relative_l2": null
+        },
+        "remaining_acceleration_after_coulomb_delta_m_s2": {
+          "rms": 44.934714069984885,
+          "maximum": 348.1690762472258,
+          "relative_l2": null
+        },
+        "electron_contribution_to_charge_rate_difference_s_inv": {
+          "rms": 931.528444021839,
+          "maximum": 3136.8845498505398,
+          "relative_l2": null
+        },
+        "ion_contribution_to_charge_rate_difference_s_inv": {
+          "rms": 1.1353606680747477,
+          "maximum": 5.605876866617052,
+          "relative_l2": null
+        },
+        "charge_rate_difference_reconstruction_residual_s_inv": {
+          "rms": 8.03194729977627e-11,
+          "maximum": 4.305320544517599e-10,
+          "relative_l2": 8.627863653652209e-14
+        }
+      },
+      "csv": "caseA_initial_stage.csv",
+      "csv_sha256": "87e4b7fb4e295813850856cbfc491352da507a63fc3318f615cb08999599170f",
+      "producer_sha256": "a0fdec20b1e9a3d8514d59869b135109d15f75c7099ba2c2b0087a919c5e090d"
+    },
+    "limit": "same-state wiring/input-transfer diagnosis; it does not attribute every full-trajectory residual"
+  },
+  "interpretation": "deterministic common-model pre-contact comparison at the verified fine native realization; differences and time sensitivities are descriptive. No supplied purpose allowance, fitted threshold, qualified native parity or physical certification."
+}

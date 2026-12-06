@@ -17,13 +17,9 @@ from chamber_particles.case_format import (
     Q1QuadLayout,
     RegularLayout,
 )
-from chamber_particles.field_numerics import FIELD_LOCATION_ULPS
-from chamber_particles.fields import (
-    FieldLocationError,
-    PreparedFieldSet,
-    RequiredFieldMetadata,
-    prepare_required_fields,
-)
+from chamber_particles.fields.binding import RequiredFieldMetadata
+from chamber_particles.fields.conditioning import FIELD_LOCATION_ULPS, FieldLocationError
+from chamber_particles.fields.runtime import PreparedFieldSet, prepare_required_fields
 from tests.verification.field_reference import locate_field_cell, sample_field
 
 

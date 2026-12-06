@@ -11,7 +11,6 @@ from numba import njit
 
 from chamber_particles.integrators import (
     RK4_DENSE_PATH_REVISION,
-    STEP_PROPOSAL_REVISION,
     CurvedPathEnclosure,
     DynamicsEvaluation,
     RelaxationEvaluation,
@@ -42,6 +41,135 @@ from chamber_particles.numerical_status import (
 
 def _valid_bound(value: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return value, np.zeros(value.shape[0], dtype=np.uint8)
+
+
+@pytest.mark.parametrize("method", ["ballistic", "constant", "rk4", "exponential"])
+def test_xyz_proposal_endpoint_and_internal_observation_match_independent_limits(
+    method: str,
+) -> None:
+    indices = np.asarray([11], dtype=np.int64)
+    x0 = np.asarray([[-0.3, 0.2, 0.1]])
+    v0 = np.asarray([[0.4, -0.7, 0.9]])
+    acceleration = np.asarray([[0.3, -0.5, 0.7]])
+    target = np.asarray([[-0.2, 0.5, 0.3]])
+    rate = 1.7
+
+    def force(ids, time, x, v, z):
+        del time, x, v, z
+        return DynamicsEvaluation(
+            np.broadcast_to(acceleration, (ids.size, 3)).copy(),
+            np.zeros(ids.size),
+            np.ones(ids.size, dtype=np.bool_),
+            np.ones(ids.size, dtype=np.bool_),
+            np.zeros(ids.size, dtype=np.uint8),
+        )
+
+    def relaxation(ids, time, x, v, z):
+        del time, x, v, z
+        return RelaxationEvaluation(
+            np.full(ids.size, rate),
+            np.broadcast_to(target, (ids.size, 3)).copy(),
+            np.broadcast_to(acceleration, (ids.size, 3)).copy(),
+            np.zeros(ids.size),
+            np.zeros(ids.size),
+            np.ones(ids.size, dtype=np.bool_),
+            np.ones(ids.size, dtype=np.bool_),
+            np.zeros(ids.size, dtype=np.uint8),
+        )
+
+    if method == "exponential":
+        proposal = exponential_midpoint_step(
+            indices, np.zeros(1), np.asarray([0.3]), x0, v0, np.zeros(1), evaluator=relaxation
+        )
+    else:
+        proposal = rk4_step(
+            indices,
+            np.zeros(1),
+            np.asarray([0.3]),
+            x0,
+            v0,
+            np.zeros(1),
+            requires_stage_evaluation=method != "ballistic",
+            evaluator=None if method == "ballistic" else force,
+            constant_acceleration_m_s2=acceleration if method == "constant" else None,
+        )
+    for time in (0.11, 0.3):
+        if method == "exponential":
+            equilibrium = target + acceleration / rate
+            expected_v = equilibrium + (v0 - equilibrium) * math.exp(-rate * time)
+            expected_x = (
+                x0 + equilibrium * time + (v0 - equilibrium) * (-math.expm1(-rate * time)) / rate
+            )
+        else:
+            a = np.zeros_like(acceleration) if method == "ballistic" else acceleration
+            expected_x = x0 + v0 * time + 0.5 * a * time**2
+            expected_v = v0 + a * time
+        sample = proposal.state_at(time)
+        np.testing.assert_allclose(sample.position_m, expected_x, rtol=0.0, atol=2.0e-15)
+        np.testing.assert_allclose(sample.velocity_m_s, expected_v, rtol=0.0, atol=2.0e-15)
+        assert sample.position_m.shape == (1, 3)
+        assert np.all(sample.numerical_status == NUMERICAL_STATUS_OK)
+    if method == "rk4":
+        enclosure = proposal.rk4_dense_subinterval(
+            indices * 0, np.asarray([0.05]), np.asarray([0.25])
+        )
+        sample = proposal.state_at(0.11)
+        assert np.all(sample.position_m >= enclosure.position_lower_m)
+        assert np.all(sample.position_m <= enclosure.position_upper_m)
+    with pytest.raises(ValueError, match="motion width"):
+        proposal.state_at_times_into(
+            np.asarray([0], dtype=np.int64),
+            np.asarray([0.11]),
+            allocate_proposal_sample_buffer(1, 2),
+        )
+
+
+def test_xyz_coupled_rk4_has_fourth_order_endpoint_convergence() -> None:
+    x0 = np.asarray([[0.4, -0.6, 0.3]])
+    v0 = np.asarray([[-0.2, 0.5, 0.7]])
+    frequency = np.asarray([1.1, 0.7, 1.3])
+    end = 0.8
+
+    def evaluate(ids, time, x, v, z):
+        del time, v
+        return DynamicsEvaluation(
+            -(frequency**2) * x,
+            -0.4 * z,
+            np.ones(ids.size, dtype=np.bool_),
+            np.ones(ids.size, dtype=np.bool_),
+            np.zeros(ids.size, dtype=np.uint8),
+        )
+
+    exact_x = x0 * np.cos(frequency * end) + v0 * np.sin(frequency * end) / frequency
+    exact_v = -x0 * frequency * np.sin(frequency * end) + v0 * np.cos(frequency * end)
+    errors = []
+    for steps in (8, 16, 32):
+        x, v, z = x0.copy(), v0.copy(), np.asarray([2.0])
+        for index in range(steps):
+            proposal = rk4_step(
+                np.asarray([0], dtype=np.int64),
+                np.asarray([end * index / steps]),
+                np.asarray([end * (index + 1) / steps]),
+                x,
+                v,
+                z,
+                requires_stage_evaluation=True,
+                evaluator=evaluate,
+            )
+            x, v, z = proposal.end_position_m, proposal.end_velocity_m_s, proposal.end_charge_number
+        errors.append(
+            float(
+                np.max(
+                    np.abs(
+                        np.concatenate(
+                            (x - exact_x, v - exact_v, z[:, None] - 2 * math.exp(-0.4 * end)),
+                            axis=1,
+                        )
+                    )
+                )
+            )
+        )
+    assert all(math.log2(a / b) > 3.8 for a, b in pairwise(errors))
 
 
 @njit(cache=True, fastmath=False, parallel=False, error_model="numpy")
@@ -398,7 +526,6 @@ def test_cubic_hermite_preserves_endpoint_state_and_derivative() -> None:
 
     midpoint = proposal.state_at_rows(2.0, rows)
 
-    assert STEP_PROPOSAL_REVISION == "coupled_fixed_step_proposal_v10"
     assert proposal.path_kind == "cubic_hermite"
     np.testing.assert_array_equal(start.position_m, start_position)
     np.testing.assert_array_equal(start.velocity_m_s, start_velocity)
@@ -3894,6 +4021,66 @@ def test_rk4_dense_charge_has_fourth_order_one_step_interior_error() -> None:
 
     observed = [math.log(errors[index] / errors[index + 1], 2.0) for index in (2, 3)]
     assert min(observed) > 3.8
+
+
+def test_hermite_event_controls_enclose_independent_decimal_restriction() -> None:
+    from decimal import Decimal, localcontext
+
+    from chamber_particles.integrators import PositionControlBounds, cubic_hermite_step
+
+    x0 = np.asarray([[1000.0, -0.2, 0.005], [1e9, 2.0, 5.0]])
+    x1 = x0 + np.asarray([[0.1, 0.3, -0.002], [0.001, -0.1, 0.2]])
+    v0 = np.asarray([[0.7, -0.3, 0.03], [-0.4, 0.2, 0.1]])
+    v1 = np.asarray([[-0.3, 0.4, 0.06], [0.2, -0.1, 0.3]])
+    proposal = cubic_hermite_step(
+        np.arange(2, dtype=np.int64),
+        np.zeros(2),
+        np.full(2, 0.8),
+        x0,
+        v0,
+        np.zeros(2),
+        end_position_m=x1,
+        end_velocity_m_s=v1,
+        support_inside=np.ones(2, dtype=np.bool_),
+        applicability_inside=np.ones(2, dtype=np.bool_),
+        numerical_status=np.zeros(2, dtype=np.uint8),
+    )
+    rows = np.asarray([1, 0], dtype=np.int64)
+    for start, end in ((0.0, 0.8), (0.313, 0.313000001)):
+        bounds = proposal.cubic_hermite_position_controls(rows, np.full(2, start), np.full(2, end))
+        assert np.all(bounds.numerical_status == 0)
+        assert sum(array.nbytes for array in bounds) == PositionControlBounds.bytes_for(2, 3)
+        with localcontext() as context:
+            context.prec = 70
+            duration = Decimal.from_float(0.8)
+            a, b = Decimal.from_float(start) / duration, Decimal.from_float(end) / duration
+            for row, source in enumerate(rows):
+                for axis in range(3):
+                    origin = Decimal.from_float(float(x0[source, axis]))
+                    displacement = Decimal.from_float(float(x1[source, axis])) - origin
+                    first = duration * Decimal.from_float(float(v0[source, axis]))
+                    last = duration * Decimal.from_float(float(v1[source, axis]))
+                    c2, c3 = 3 * displacement - 2 * first - last, first + last - 2 * displacement
+
+                    value_a = first * a + c2 * a * a + c3 * a * a * a
+                    value_b = first * b + c2 * b * b + c3 * b * b * b
+                    slope_a = first + 2 * c2 * a + 3 * c3 * a * a
+                    slope_b = first + 2 * c2 * b + 3 * c3 * b * b
+                    exact = (
+                        value_a,
+                        value_a + (b - a) * slope_a / 3,
+                        value_b - (b - a) * slope_b / 3,
+                        value_b,
+                    )
+                    for control in range(4):
+                        assert (
+                            Decimal.from_float(float(bounds.lower_m[row, control, axis]))
+                            <= exact[control]
+                        )
+                        assert (
+                            Decimal.from_float(float(bounds.upper_m[row, control, axis]))
+                            >= exact[control]
+                        )
 
 
 def test_exponential_stage_bound_assembly_matches_callback_enclosure() -> None:

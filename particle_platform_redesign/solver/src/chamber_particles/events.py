@@ -10,12 +10,22 @@ import numpy as np
 from numba import njit
 from numpy.typing import NDArray
 
+from .coordinates import radial_interval_from_xy_box, xyz_to_rz_into
 from .cpu import next_float64
-from .geometry import (
+from .geometry.aabb_index import _aabb_candidate_count_kernel, _aabb_candidate_fill_batch_kernel
+from .geometry.domain import PreparedGeometry
+from .geometry.revolved import (
+    REVOLVED_WORK_SHAPE,
+    first_cubic_facet_parameter,
+    normal_rate_bounds,
+    prepare_curved_revolved_paths_into,
+    prepare_exact_revolved_paths_into,
+    revolved_facet_interval_bounds,
+    revolved_facet_interval_misses_surface,
+    revolved_normal_into,
+)
+from .geometry.runtime import (
     PointClassification,
-    PreparedGeometry,
-    _aabb_candidate_count_kernel,
-    _aabb_candidate_fill_batch_kernel,
     classify_point,
     count_aabb_candidates,
     points_inside_volume,
@@ -27,7 +37,7 @@ type Int64Array = NDArray[np.int64]
 type Int32Array = NDArray[np.int32]
 type UInt8Array = NDArray[np.uint8]
 
-EVENT_ALGORITHM_REVISION = "line_quadratic_curved_capsule_periodic_first_hit_v23"
+EVENT_ALGORITHM_REVISION = "line_quadratic_curved_revolved_first_hit_v25"
 _FLOAT64_EPS = np.finfo(np.float64).eps
 _MAX_FLOAT64_INTEGER = int(np.finfo(np.float64).max)
 _MAX_INT64 = int(np.iinfo(np.int64).max)
@@ -44,7 +54,7 @@ EXACT_FAILURE_NONE = np.uint8(0)
 EXACT_FAILURE_INDETERMINATE_EVENT = np.uint8(1)
 
 EXACT_DEPARTURE_NONE = np.int64(-1)
-EXACT_DEPARTURE_FINITE_CONTACT_SET = np.int64(-2)
+EXACT_DEPARTURE_CONTACT_SET = np.int64(-2)
 
 CURVED_STATUS_CLEAR = np.uint8(1)
 CURVED_STATUS_SPLIT = np.uint8(2)
@@ -348,6 +358,7 @@ class EventArena(NamedTuple):
     exact_first_position_budget_m: FloatArray
     exact_first_time_budget_s: FloatArray
     exact_point_offsets: Int64Array
+    revolved_work: FloatArray
 
 
 def prepare_event_geometry(geometry: PreparedGeometry) -> EventGeometry:
@@ -369,15 +380,15 @@ def prepare_event_geometry(geometry: PreparedGeometry) -> EventGeometry:
     )
 
 
-def _allocate_event_columns(capacity: int) -> _EventColumns:
+def _allocate_event_columns(capacity: int, state_dimension: int = 2) -> _EventColumns:
     return _EventColumns(
         np.empty(capacity, dtype=np.uint8),
         np.empty(capacity, dtype=np.uint8),
         np.empty(capacity, dtype=np.bool_),
         np.empty(capacity, dtype=np.float64),
-        np.empty((capacity, 2), dtype=np.float64),
+        np.empty((capacity, state_dimension), dtype=np.float64),
         np.empty(capacity, dtype=np.int64),
-        np.empty((capacity, 2), dtype=np.float64),
+        np.empty((capacity, state_dimension), dtype=np.float64),
         np.empty(capacity, dtype=np.float64),
         np.empty(capacity, dtype=np.float64),
         np.empty(capacity, dtype=np.float64),
@@ -390,6 +401,7 @@ def allocate_event_arena(
     *,
     exact_enabled: bool = False,
     separate_finite_mask: bool = False,
+    state_dimension: int = 2,
 ) -> EventArena:
     """Allocate once; even a disabled arena retains only its two offset origins."""
 
@@ -400,11 +412,13 @@ def allocate_event_arena(
         raise ValueError("exact_enabled must be boolean")
     if not isinstance(separate_finite_mask, (bool, np.bool_)):
         raise ValueError("separate_finite_mask must be boolean")
+    if state_dimension not in (2, 3):
+        raise ValueError("event state dimension must be 2 or 3")
     point_rows = row_capacity if separate_finite_mask else 0
     point_candidates = candidate_capacity if exact_enabled or separate_finite_mask else 0
     exact_rows = row_capacity if exact_enabled else 0
     return EventArena(
-        _allocate_event_columns(row_capacity),
+        _allocate_event_columns(row_capacity, state_dimension),
         np.empty(row_capacity + 1, dtype=np.int64),
         np.empty(candidate_capacity, dtype=np.int64),
         np.empty(candidate_capacity, dtype=np.int64),
@@ -412,13 +426,19 @@ def allocate_event_arena(
         np.empty(candidate_capacity, dtype=np.int64),
         np.empty(row_capacity, dtype=np.int64),
         np.empty(row_capacity, dtype=np.bool_),
-        _allocate_event_columns(point_rows),
+        _allocate_event_columns(point_rows, state_dimension),
         np.empty(point_rows, dtype=np.int64),
         np.empty(point_candidates, dtype=np.int64),
         np.empty(point_rows, dtype=np.bool_),
         np.empty(exact_rows, dtype=np.float64),
         np.empty(exact_rows, dtype=np.float64),
         np.empty(exact_rows + 1 if exact_rows else 0, dtype=np.int64),
+        np.empty(
+            REVOLVED_WORK_SHAPE
+            if state_dimension == 3 and row_capacity and candidate_capacity
+            else (0, 0, 0, 0),
+            dtype=np.float64,
+        ),
     )
 
 
@@ -446,13 +466,12 @@ def resolve_event_budget(
         roundoff_ulps=roundoff_ulps,
     )
 
-    position_norm = math.hypot(float(position[0]), float(position[1]))
+    position_norm = math.hypot(*(float(component) for component in position))
     roundoff_position = roundoff_factor * max(
         geometry_bbox_diagonal_m, position_norm, facet_length_m
     )
     position_ulp_floor = float(roundoff_ulps) * max(
-        math.ulp(float(position[0])),
-        math.ulp(float(position[1])),
+        max(math.ulp(float(component)) for component in position),
         math.ulp(geometry_bbox_diagonal_m),
         math.ulp(facet_length_m),
     )
@@ -557,6 +576,21 @@ def _contact_query_bounds(
     return lower, upper
 
 
+def _surface_motion_dimension(
+    geometry: PreparedGeometry,
+    positions: FloatArray,
+    contact_radii: FloatArray,
+) -> int:
+    dimension = positions.shape[1] if positions.ndim == 2 else 0
+    if dimension not in (2, 3):
+        raise ValueError("surface-release motion dimension must be 2 or 3")
+    if dimension == 3 and (
+        geometry.coordinate_system != "axisymmetric_rz" or bool((contact_radii != 0.0).any())
+    ):
+        raise ValueError("XYZ surface release requires revolved RZ point contact")
+    return dimension
+
+
 def classify_surface_release_batch(
     geometry: PreparedGeometry,
     release_state: UInt8Array,
@@ -581,6 +615,7 @@ def classify_surface_release_batch(
     contact_radii = np.asarray(contact_radius_m, dtype=np.float64)
     times = np.asarray(start_time_s, dtype=np.float64)
     row_count = states.size
+    dimension = _surface_motion_dimension(geometry, positions, contact_radii)
     actual_shapes = (
         states.shape,
         facets.shape,
@@ -592,8 +627,8 @@ def classify_surface_release_batch(
     expected_shapes = (
         (row_count,),
         (row_count,),
-        (row_count, 2),
-        (row_count, 2),
+        (row_count, dimension),
+        (row_count, dimension),
         (row_count,),
         (row_count,),
     )
@@ -617,11 +652,13 @@ def classify_surface_release_batch(
         raise ValueError("surface-release times must be finite with a positive interval")
     _validate_exact_tolerances(geometry, geometry_rtol, roundoff_ulps)
     if acceleration_m_s2 is None:
-        acceleration = np.empty((0, 2), dtype=np.float64)
+        acceleration = np.empty((0, dimension), dtype=np.float64)
         has_acceleration = False
     else:
         acceleration = np.asarray(acceleration_m_s2, dtype=np.float64)
-        if acceleration.shape != (row_count, 2) or not bool(np.isfinite(acceleration).all()):
+        if acceleration.shape != (row_count, dimension) or not bool(
+            np.isfinite(acceleration).all()
+        ):
             raise ValueError("surface-release acceleration must be finite and row-aligned")
         has_acceleration = True
 
@@ -779,6 +816,7 @@ def locate_exact_first_event_batch(
         broad_count,
         exact_enabled=True,
         separate_finite_mask=batch.separate_finite_mask,
+        state_dimension=batch.path.start_position_m.shape[1],
     )
     status, rows, candidates, _ = locate_exact_first_event_into(
         prepare_event_geometry(geometry), batch, arena, row_start, stop
@@ -814,6 +852,15 @@ def exact_event_result_view(
 
 
 @njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _event_motion_arena_is_valid(arena: EventArena, dimension: int, broad_count: int) -> bool:
+    if arena.result.position_m.shape[1] != dimension or arena.result.normal.shape[1] != dimension:
+        return False
+    if dimension == 3 and broad_count and arena.revolved_work.shape != REVOLVED_WORK_SHAPE:
+        return False
+    return True
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
 def _exact_event_arena_requirements(
     batch: PreparedExactEventBatch, arena: EventArena, start: int, stop: int
 ) -> tuple[np.uint8, int]:
@@ -822,6 +869,8 @@ def _exact_event_arena_requirements(
     )
     if query_status != EVENT_QUERY_OK:
         return query_status, broad_count
+    if not _event_motion_arena_is_valid(arena, batch.path.start_position_m.shape[1], broad_count):
+        return EVENT_QUERY_ROW_CAPACITY, broad_count
     rows = stop - start
     if rows and (
         arena.exact_first_position_budget_m.size < rows
@@ -986,6 +1035,12 @@ def locate_exact_first_event_into(
     ):
         return EVENT_QUERY_STALE_COUNTS, 0, 0, broad_candidate_count
     _initialize_event_arena_result_into(prepared.failure_reason, EXACT_STATUS_CLEAR, arena)
+    if prepared.start_position_m.shape[1] == 3:
+        _locate_revolved_exact_rows_into(geometry, projected, arena)
+        complete, candidate_count = _pack_revolved_candidates_into(arena, row_count)
+        if not complete:
+            return EVENT_QUERY_INCOMPLETE_CANDIDATES, 0, 0, broad_candidate_count
+        return EVENT_QUERY_OK, row_count, candidate_count, broad_candidate_count
     for row in range(row_count):
         arena.exact_first_position_budget_m[row] = 0.0
         arena.exact_first_time_budget_s[row] = 0.0
@@ -1138,6 +1193,544 @@ def locate_exact_first_event_into(
     return EVENT_QUERY_OK, row_count, candidate_count, broad_candidate_count
 
 
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _revolved_facet_is_material(geometry: EventGeometry, facet: int) -> bool:
+    return bool(geometry.facet_contact_enabled[facet]) and not (
+        geometry.facet_start_m[facet, 0] == 0.0 and geometry.facet_end_m[facet, 0] == 0.0
+    )
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _pack_revolved_candidates_into(arena: EventArena, row_count: int) -> tuple[bool, int]:
+    complete, count = _event_candidate_offsets_into(
+        row_count,
+        arena.candidate_count,
+        arena.broad_offsets,
+        arena.candidate_offsets,
+        arena.candidate_facet_ids.size,
+    )
+    if not complete:
+        return False, 0
+    for row in range(row_count):
+        write = arena.candidate_offsets[row]
+        for offset in range(arena.broad_offsets[row], arena.broad_offsets[row + 1]):
+            facet = arena.selected_candidate_ids[offset]
+            if facet >= 0:
+                if write >= arena.candidate_offsets[row + 1]:
+                    return False, 0
+                arena.candidate_facet_ids[write] = facet
+                write += 1
+        if write != arena.candidate_offsets[row + 1]:
+            return False, 0
+    return True, count
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _revolved_exact_control_bounds_into(
+    path: _PreparedExactPathBatch, row: int, work: FloatArray
+) -> None:
+    """Cubic degree elevation of the actual line/quadratic numerical path."""
+    slot = work.shape[0] - 1
+    for axis in range(3):
+        origin = path.start_position_m[row, axis]
+        linear = path.linear_displacement_m[row, axis]
+        quadratic = path.quadratic_displacement_m[row, axis]
+        for control in range(4):
+            value = origin
+            if control == 1:
+                value += linear / 3.0
+            elif control == 2:
+                value += (2.0 * linear + quadratic) / 3.0
+            elif control == 3:
+                value += linear + quadratic
+            padding = 8.0 * _FLOAT64_EPS * max(abs(origin), abs(linear), abs(quadratic), abs(value))
+            work[slot, 0, control, axis] = next_float64(value - padding, False)
+            work[slot, 1, control, axis] = next_float64(value + padding, True)
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _revolved_exact_facet_parameter(
+    geometry: EventGeometry,
+    batch: PreparedExactEventBatch,
+    row: int,
+    facet: int,
+    arena: EventArena,
+) -> tuple[int, float, float, float, float]:
+    path = batch.path
+    interval = path.target_time_s[row] - path.start_time_s[row]
+    radius = math.hypot(path.start_position_m[row, 0], path.start_position_m[row, 1])
+    valid, position_budget, time_budget = _exact_event_budget(
+        geometry.facet_length_m[facet],
+        geometry.bbox_diagonal_m,
+        radius,
+        path.start_position_m[row, 2],
+        path.speed_m_s[row],
+        interval,
+        path.start_time_s[row],
+        batch.geometry_rtol,
+        batch.roundoff_ulps,
+    )
+    if not valid:
+        return 2, 0.0, 1.0, position_budget, time_budget
+    _revolved_exact_control_bounds_into(path, row, arena.revolved_work)
+    controls = arena.revolved_work[-1]
+    result, lower, upper = first_cubic_facet_parameter(
+        controls[0, :4],
+        controls[1, :4],
+        geometry.facet_start_m[facet, 0],
+        geometry.facet_start_m[facet, 1],
+        geometry.facet_end_m[facet, 0],
+        geometry.facet_end_m[facet, 1],
+        geometry.facet_normal[facet, 0],
+        geometry.facet_normal[facet, 1],
+        position_budget,
+        time_budget / interval,
+        _revolved_departing_facet(geometry, path, row, facet, position_budget),
+        arena.revolved_work,
+    )
+    return result, lower, upper, position_budget, time_budget
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _revolved_departing_facet(
+    geometry: EventGeometry,
+    path: _PreparedExactPathBatch,
+    row: int,
+    facet: int,
+    position_budget: float,
+) -> bool:
+    primary = path.departing_facet_id[row]
+    if primary == EXACT_DEPARTURE_CONTACT_SET:
+        return _revolved_origin_is_on_facet(
+            geometry, path.start_position_m[row], facet, position_budget
+        )
+    if primary == facet:
+        return True
+    if primary < 0:
+        return False
+    radius = math.hypot(path.start_position_m[row, 0], path.start_position_m[row, 1])
+    axial = path.start_position_m[row, 2]
+    for vertex in range(2):
+        node = geometry.facet_node_ids[primary, vertex]
+        if node == geometry.facet_node_ids[facet, 0] or node == geometry.facet_node_ids[facet, 1]:
+            point = (
+                geometry.facet_start_m[primary] if vertex == 0 else geometry.facet_end_m[primary]
+            )
+            if math.hypot(radius - point[0], axial - point[1]) <= position_budget:
+                return True
+    return False
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _revolved_origin_is_on_facet(
+    geometry: EventGeometry,
+    origin: FloatArray,
+    facet: int,
+    budget: float,
+) -> bool:
+    radius = math.hypot(origin[0], origin[1])
+    start, end = geometry.facet_start_m[facet], geometry.facet_end_m[facet]
+    length = geometry.facet_length_m[facet]
+    tangent_r, tangent_z = (end[0] - start[0]) / length, (end[1] - start[1]) / length
+    parameter = ((radius - start[0]) / length) * tangent_r + (
+        (origin[2] - start[1]) / length
+    ) * tangent_z
+    parameter = min(1.0, max(0.0, parameter))
+    projected_r = (1.0 - parameter) * start[0] + parameter * end[0]
+    projected_z = (1.0 - parameter) * start[1] + parameter * end[1]
+    return math.hypot(radius - projected_r, origin[2] - projected_z) <= budget
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _commit_revolved_exact_hit(
+    geometry: EventGeometry,
+    path: _PreparedExactPathBatch,
+    row: int,
+    primary: int,
+    parameter: float,
+    position_budget: float,
+    time_budget: float,
+    output: _EventColumns,
+) -> bool:
+    duration = path.target_time_s[row] - path.start_time_s[row]
+    for axis in range(3):
+        output.position_m[row, axis] = path.start_position_m[row, axis] + parameter * (
+            path.linear_displacement_m[row, axis]
+            + parameter * path.quadratic_displacement_m[row, axis]
+        )
+    if not revolved_normal_into(
+        geometry.facet_normal[primary, 0],
+        geometry.facet_normal[primary, 1],
+        output.position_m[row],
+        output.normal[row],
+    ):
+        output.status[row], output.failure_reason[row] = (
+            EXACT_STATUS_FAILURE,
+            EXACT_FAILURE_INDETERMINATE_EVENT,
+        )
+        return False
+    output.status[row], output.primary_facet_id[row] = EXACT_STATUS_WALL, primary
+    output.time_s[row] = path.start_time_s[row] + parameter * duration
+    output.position_budget_m[row], output.time_budget_s[row] = position_budget, time_budget
+    r = math.hypot(output.position_m[row, 0], output.position_m[row, 1])
+    output.localization_residual_m[row] = abs(
+        geometry.facet_normal[primary, 0] * (r - geometry.facet_start_m[primary, 0])
+        + geometry.facet_normal[primary, 1]
+        * (output.position_m[row, 2] - geometry.facet_start_m[primary, 1])
+    )
+    return True
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _revolved_exact_row_into(
+    geometry: EventGeometry,
+    batch: PreparedExactEventBatch,
+    row: int,
+    arena: EventArena,
+) -> None:
+    path, output = batch.path, arena.result
+    begin, end = arena.broad_offsets[row], arena.broad_offsets[row + 1]
+    first_lower, first_upper, uncertain_lower = math.inf, math.inf, math.inf
+    primary = -1
+    pos_budget = time_budget = 0.0
+    for offset in range(begin, end):
+        facet = arena.broad_candidate_ids[offset]
+        arena.selected_candidate_ids[offset] = -1
+        if not _revolved_facet_is_material(geometry, facet):
+            continue
+        kind, lower, upper, pb, tb = _revolved_exact_facet_parameter(
+            geometry, batch, row, facet, arena
+        )
+        if kind == 2:
+            uncertain_lower = min(uncertain_lower, lower)
+        elif kind == 1 and upper < first_upper:
+            first_lower, first_upper, primary = lower, upper, facet
+            pos_budget, time_budget = pb, tb
+    if math.isfinite(uncertain_lower) and uncertain_lower <= first_upper:
+        output.status[row], output.failure_reason[row] = (
+            EXACT_STATUS_FAILURE,
+            EXACT_FAILURE_INDETERMINATE_EVENT,
+        )
+        return
+    if primary < 0:
+        return
+    duration = path.target_time_s[row] - path.start_time_s[row]
+    if not _commit_revolved_exact_hit(
+        geometry, path, row, primary, first_lower, pos_budget, time_budget, output
+    ):
+        return
+    for offset in range(begin, end):
+        facet = arena.broad_candidate_ids[offset]
+        if not _revolved_facet_is_material(geometry, facet):
+            continue
+        kind, lower, upper, _pb, tb = _revolved_exact_facet_parameter(
+            geometry, batch, row, facet, arena
+        )
+        padding = max(tb, time_budget) / duration
+        if kind == 1 and lower <= first_upper + padding and upper >= first_lower - padding:
+            arena.selected_candidate_ids[offset] = facet
+            arena.candidate_count[row] += 1
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _locate_revolved_exact_rows_into(
+    geometry: EventGeometry,
+    batch: PreparedExactEventBatch,
+    arena: EventArena,
+) -> None:
+    for row in range(batch.path.start_time_s.size):
+        if not batch.path.ready[row] or batch.contact_radius_m[row] != 0.0:
+            arena.result.status[row] = EXACT_STATUS_FAILURE
+            arena.result.failure_reason[row] = EXACT_FAILURE_INDETERMINATE_EVENT
+        else:
+            _revolved_exact_row_into(geometry, batch, row, arena)
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _revolved_curved_control_bounds_into(
+    batch: PreparedCurvedEventBatch,
+    row: int,
+    work: FloatArray,
+    chord: bool,
+) -> None:
+    slot = work.shape[0] - 1
+    for control in range(4):
+        for axis in range(3):
+            if chord:
+                parameter = control / 3.0
+                start = batch.path.start_position_m[row, axis]
+                end = batch.path.end_position_m[row, axis]
+                value = start * (1.0 - parameter) + end * parameter
+                padding = 8.0 * _FLOAT64_EPS * max(abs(start), abs(end))
+                lower, upper = value - padding, value + padding
+            else:
+                origin = batch.position_control_origin_m[row, axis]
+                lower = origin + batch.relative_position_control_lower_m[row, control, axis]
+                upper = origin + batch.relative_position_control_upper_m[row, control, axis]
+            work[slot, 0, control, axis] = next_float64(lower, False)
+            work[slot, 1, control, axis] = next_float64(upper, True)
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _revolved_curved_facet_range(
+    geometry: EventGeometry,
+    batch: PreparedCurvedEventBatch,
+    row: int,
+    facet: int,
+) -> tuple[float, float, float, float]:
+    lower, upper = batch.path.position_lower_m[row], batch.path.position_upper_m[row]
+    rlo, rhi = radial_interval_from_xy_box(lower[0], upper[0], lower[1], upper[1])
+    return revolved_facet_interval_bounds(
+        rlo,
+        rhi,
+        lower[2],
+        upper[2],
+        geometry.facet_start_m[facet, 0],
+        geometry.facet_start_m[facet, 1],
+        geometry.facet_end_m[facet, 0],
+        geometry.facet_end_m[facet, 1],
+        geometry.facet_normal[facet, 0],
+        geometry.facet_normal[facet, 1],
+    )
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _revolved_chord_tube_parameter(
+    geometry: EventGeometry,
+    batch: PreparedCurvedEventBatch,
+    row: int,
+    facet: int,
+    pb: float,
+    tb: float,
+    work: FloatArray,
+) -> tuple[int, float, float]:
+    """Use a chord only with an actual-path tube and monotonicity proof."""
+    path = batch.path
+    if not batch.certify_monotone_approach or not path.chord_deviation_valid[row]:
+        return 2, 0.0, 1.0
+    nr, nz = geometry.facet_normal[facet, 0], geometry.facet_normal[facet, 1]
+    lower, upper = path.position_lower_m[row], path.position_upper_m[row]
+    vl, vu = path.velocity_lower_m_s[row], path.velocity_upper_m_s[row]
+    rate_lo, rate_hi = normal_rate_bounds(
+        lower[0],
+        upper[0],
+        lower[1],
+        upper[1],
+        vl[0],
+        vu[0],
+        vl[1],
+        vu[1],
+        vl[2],
+        vu[2],
+        nr,
+        nz,
+    )
+    start, end = path.start_position_m[row], path.end_position_m[row]
+    r0, z0 = geometry.facet_start_m[facet, 0], geometry.facet_start_m[facet, 1]
+    f_start = nr * (math.hypot(start[0], start[1]) - r0) + nz * (start[2] - z0)
+    f_end = nr * (math.hypot(end[0], end[1]) - r0) + nz * (end[2] - z0)
+    if path.certify_start_contact_departure[row] and abs(f_start) <= pb and rate_hi < 0.0:
+        return 0, math.nan, math.nan
+    if rate_lo <= 0.0 or f_start > pb or f_end < -pb:
+        return 2, 0.0, 1.0
+    deviation = path.chord_deviation_m[row]
+    position_error = next_float64(
+        math.hypot(math.hypot(deviation[0], deviation[1]), deviation[2]), True
+    )
+    normal_norm = next_float64(math.hypot(nr, nz), True)
+    time_error = _curved_upper_sum(
+        _curved_upper_quotient(_curved_upper_product(position_error, normal_norm), rate_lo),
+        _curved_upper_product(tb, 0.125),
+    )
+    contact_error = _curved_upper_sum(
+        position_error, _curved_upper_product(time_error, path.speed_upper_m_s[row])
+    )
+    if time_error > tb or contact_error > pb:
+        return 2, 0.0, 1.0
+    _revolved_curved_control_bounds_into(batch, row, work, True)
+    controls = work[-1]
+    duration = path.target_time_s[row] - path.start_time_s[row]
+    kind, lo, hi = first_cubic_facet_parameter(
+        controls[0, :4],
+        controls[1, :4],
+        r0,
+        z0,
+        geometry.facet_end_m[facet, 0],
+        geometry.facet_end_m[facet, 1],
+        nr,
+        nz,
+        pb * 0.125,
+        tb * 0.125 / duration,
+        bool(path.certify_start_contact_departure[row]),
+        work,
+    )
+    if kind != 1:
+        return kind, lo, hi
+    padding = time_error / duration
+    return 1, max(0.0, lo - padding), min(1.0, hi + padding)
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _revolved_curved_facet_parameter(
+    geometry: EventGeometry,
+    batch: PreparedCurvedEventBatch,
+    row: int,
+    facet: int,
+    arena: EventArena,
+) -> tuple[int, float, float, float, float]:
+    path = batch.path
+    radius = math.hypot(path.start_position_m[row, 0], path.start_position_m[row, 1])
+    valid, pb, tb = _exact_event_budget(
+        geometry.facet_length_m[facet],
+        geometry.bbox_diagonal_m,
+        radius,
+        path.start_position_m[row, 2],
+        path.speed_upper_m_s[row],
+        path.root_interval_s[row],
+        path.start_time_s[row],
+        batch.geometry_rtol,
+        batch.roundoff_ulps,
+    )
+    if not valid:
+        return 2, 0.0, 1.0, pb, tb
+    flo, fhi, llo, lhi = _revolved_curved_facet_range(geometry, batch, row, facet)
+    lambda_budget = pb / geometry.facet_length_m[facet]
+    if revolved_facet_interval_misses_surface(flo, fhi, llo, lhi, lambda_budget):
+        return 0, math.nan, math.nan, pb, tb
+    if not batch.position_control_rows[row]:
+        kind, lo, hi = _revolved_chord_tube_parameter(
+            geometry, batch, row, facet, pb, tb, arena.revolved_work
+        )
+        return kind, lo, hi, pb, tb
+    _revolved_curved_control_bounds_into(batch, row, arena.revolved_work, False)
+    controls = arena.revolved_work[-1]
+    duration = path.target_time_s[row] - path.start_time_s[row]
+    kind, lo, hi = first_cubic_facet_parameter(
+        controls[0, :4],
+        controls[1, :4],
+        geometry.facet_start_m[facet, 0],
+        geometry.facet_start_m[facet, 1],
+        geometry.facet_end_m[facet, 0],
+        geometry.facet_end_m[facet, 1],
+        geometry.facet_normal[facet, 0],
+        geometry.facet_normal[facet, 1],
+        pb,
+        tb / duration,
+        bool(path.certify_start_contact_departure[row]),
+        arena.revolved_work,
+    )
+    return kind, lo, hi, pb, tb
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _revolved_curved_position_into(
+    batch: PreparedCurvedEventBatch, row: int, parameter: float, output: FloatArray
+) -> None:
+    """A representative point inside the certified position/timing budget."""
+    remainder = 1.0 - parameter
+    weights = (
+        remainder**3,
+        3.0 * parameter * remainder**2,
+        3.0 * parameter**2 * remainder,
+        parameter**3,
+    )
+    for axis in range(3):
+        if batch.position_control_rows[row]:
+            value = batch.position_control_origin_m[row, axis]
+            for control in range(4):
+                midpoint = (
+                    batch.relative_position_control_lower_m[row, control, axis]
+                    + batch.relative_position_control_upper_m[row, control, axis]
+                ) * 0.5
+                value += weights[control] * midpoint
+            output[axis] = value
+        else:
+            output[axis] = (
+                remainder * batch.path.start_position_m[row, axis]
+                + parameter * batch.path.end_position_m[row, axis]
+            )
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _revolved_curved_row_into(
+    geometry: EventGeometry,
+    batch: PreparedCurvedEventBatch,
+    row: int,
+    arena: EventArena,
+) -> None:
+    path, output = batch.path, arena.result
+    begin, end = arena.broad_offsets[row], arena.broad_offsets[row + 1]
+    first_lower, first_upper, uncertain_lower = math.inf, math.inf, math.inf
+    primary = -1
+    pos_budget = time_budget = 0.0
+    for offset in range(begin, end):
+        facet = arena.broad_candidate_ids[offset]
+        arena.selected_candidate_ids[offset] = -1
+        if not _revolved_facet_is_material(geometry, facet):
+            continue
+        kind, lower, upper, pb, tb = _revolved_curved_facet_parameter(
+            geometry, batch, row, facet, arena
+        )
+        if kind == 2:
+            uncertain_lower = min(uncertain_lower, lower)
+        elif kind == 1 and upper < first_upper:
+            first_lower, first_upper, primary = lower, upper, facet
+            pos_budget, time_budget = pb, tb
+    if math.isfinite(uncertain_lower) and uncertain_lower <= first_upper:
+        output.status[row] = CURVED_STATUS_SPLIT
+        return
+    if primary < 0:
+        output.start_contact_departure_certified[row] = path.certify_start_contact_departure[row]
+        return
+    _revolved_curved_position_into(batch, row, first_lower, output.position_m[row])
+    if not revolved_normal_into(
+        geometry.facet_normal[primary, 0],
+        geometry.facet_normal[primary, 1],
+        output.position_m[row],
+        output.normal[row],
+    ):
+        output.status[row], output.failure_reason[row] = (
+            CURVED_STATUS_FAILURE,
+            CURVED_FAILURE_INDETERMINATE_EVENT,
+        )
+        return
+    duration = path.target_time_s[row] - path.start_time_s[row]
+    output.status[row], output.primary_facet_id[row] = CURVED_STATUS_WALL, primary
+    output.time_s[row] = path.start_time_s[row] + first_lower * duration
+    output.position_budget_m[row], output.time_budget_s[row] = pos_budget, time_budget
+    radius = math.hypot(output.position_m[row, 0], output.position_m[row, 1])
+    output.localization_residual_m[row] = abs(
+        geometry.facet_normal[primary, 0] * (radius - geometry.facet_start_m[primary, 0])
+        + geometry.facet_normal[primary, 1]
+        * (output.position_m[row, 2] - geometry.facet_start_m[primary, 1])
+    )
+    for offset in range(begin, end):
+        facet = arena.broad_candidate_ids[offset]
+        if not _revolved_facet_is_material(geometry, facet):
+            continue
+        kind, lower, upper, _pb, tb = _revolved_curved_facet_parameter(
+            geometry, batch, row, facet, arena
+        )
+        padding = max(tb, time_budget) / duration
+        if kind == 1 and lower <= first_upper + padding and upper >= first_lower - padding:
+            arena.selected_candidate_ids[offset] = facet
+            arena.candidate_count[row] += 1
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _locate_revolved_curved_rows_into(
+    geometry: EventGeometry,
+    batch: PreparedCurvedEventBatch,
+    arena: EventArena,
+) -> None:
+    for row in range(batch.path.start_time_s.size):
+        if not batch.path.ready[row] or batch.contact_radius_m[row] != 0.0:
+            arena.result.status[row] = CURVED_STATUS_FAILURE
+            arena.result.failure_reason[row] = CURVED_FAILURE_INDETERMINATE_EVENT
+        else:
+            _revolved_curved_row_into(geometry, batch, row, arena)
+
+
 def prepare_curved_event_batch(
     geometry: PreparedGeometry,
     start_position_m: FloatArray,
@@ -1193,8 +1786,11 @@ def prepare_curved_event_batch(
         relative_position_control_upper_m,
         use_position_controls,
         row_count,
+        prepared.start_position_m.shape[1],
     )
     radii = _contact_radii(contact_radius_m, row_count)
+    if prepared.start_position_m.shape[1] == 3 and bool((radii != 0.0).any()):
+        raise ValueError("XYZ revolved events currently require point contact")
     finite_mask, separate_finite_mask = _finite_contact_mask(geometry, finite_contact_enabled)
     query_lower, query_upper = _contact_query_bounds(
         prepared.query_lower_m, prepared.query_upper_m, radii
@@ -1294,7 +1890,10 @@ def locate_curved_first_event_batch(
     projected = project_curved_event_batch(batch, row_start, stop)
     broad_count = _require_curved_candidate_capacity(projected.broad_counts, candidate_capacity)
     arena = allocate_event_arena(
-        stop - row_start, broad_count, separate_finite_mask=batch.separate_finite_mask
+        stop - row_start,
+        broad_count,
+        separate_finite_mask=batch.separate_finite_mask,
+        state_dimension=batch.path.start_position_m.shape[1],
     )
     status, rows, candidates, _ = locate_curved_first_event_into(
         prepare_event_geometry(geometry), batch, arena, row_start, stop
@@ -1422,7 +2021,7 @@ def _initialize_event_arena_result_into(
         result.time_budget_s[row] = 0.0
         result.localization_residual_m[row] = 0.0
         arena.candidate_count[row] = 0
-        for axis in range(2):
+        for axis in range(result.position_m.shape[1]):
             result.position_m[row, axis] = np.nan
             result.normal[row, axis] = 0.0
         if arena.use_point_candidates.size:
@@ -1531,6 +2130,10 @@ def locate_curved_first_event_into(
     )
     if query_status != EVENT_QUERY_OK:
         return query_status, 0, 0, broad_candidate_count
+    if not _event_motion_arena_is_valid(
+        arena, batch.path.start_position_m.shape[1], broad_candidate_count
+    ):
+        return EVENT_QUERY_ROW_CAPACITY, 0, 0, broad_candidate_count
     projected = project_curved_event_batch(batch, row_start, row_stop)
     if not _fill_event_arena_broad_candidates_into(
         geometry,
@@ -1541,6 +2144,12 @@ def locate_curved_first_event_into(
     ):
         return EVENT_QUERY_STALE_COUNTS, 0, 0, broad_candidate_count
     _initialize_event_arena_result_into(projected.path.failure_reason, CURVED_STATUS_CLEAR, arena)
+    if projected.path.start_position_m.shape[1] == 3:
+        _locate_revolved_curved_rows_into(geometry, projected, arena)
+        complete, candidate_count = _pack_revolved_candidates_into(arena, row_stop - row_start)
+        if not complete:
+            return EVENT_QUERY_INCOMPLETE_CANDIDATES, 0, 0, broad_candidate_count
+        return EVENT_QUERY_OK, row_stop - row_start, candidate_count, broad_candidate_count
     prepared = projected.path
     row_count = prepared.start_time_s.size
     radii = projected.contact_radius_m
@@ -1758,7 +2367,8 @@ def _prepare_curved_path_batch(
         use_supplied_chord,
     ) = arrays
     row_count = start_time.size
-    chord_deviation = np.empty((row_count, 2), dtype=np.float64)
+    dimension = start_position.shape[1]
+    chord_deviation = np.empty((row_count, dimension), dtype=np.float64)
     chord_valid = np.empty(row_count, dtype=np.bool_)
     query_lower = np.empty((row_count, 2), dtype=np.float64)
     query_upper = np.empty((row_count, 2), dtype=np.float64)
@@ -1768,30 +2378,47 @@ def _prepare_curved_path_batch(
     maximum_facet_length = (
         0.0 if geometry.facet_count == 0 else float(np.max(geometry.facet_length_m))
     )
-    _prepare_curved_paths_kernel(
-        start_position,
-        end_position,
-        position_lower,
-        position_upper,
-        velocity_lower,
-        velocity_upper,
-        start_time,
-        target_time,
-        root_interval,
-        supplied_chord,
-        use_supplied_chord,
-        geometry.bbox_diagonal_m,
-        maximum_facet_length,
-        geometry_rtol,
-        roundoff_ulps,
-        chord_deviation,
-        chord_valid,
-        query_lower,
-        query_upper,
-        speed_upper,
-        ready,
-        failure_reason,
-    )
+    if dimension == 3:
+        prepare_curved_revolved_paths_into(
+            position_lower,
+            position_upper,
+            velocity_lower,
+            velocity_upper,
+            supplied_chord,
+            use_supplied_chord,
+            chord_deviation,
+            chord_valid,
+            query_lower,
+            query_upper,
+            speed_upper,
+            ready,
+            failure_reason,
+        )
+    else:
+        _prepare_curved_paths_kernel(
+            start_position,
+            end_position,
+            position_lower,
+            position_upper,
+            velocity_lower,
+            velocity_upper,
+            start_time,
+            target_time,
+            root_interval,
+            supplied_chord,
+            use_supplied_chord,
+            geometry.bbox_diagonal_m,
+            maximum_facet_length,
+            geometry_rtol,
+            roundoff_ulps,
+            chord_deviation,
+            chord_valid,
+            query_lower,
+            query_upper,
+            speed_upper,
+            ready,
+            failure_reason,
+        )
     return _PreparedCurvedPathBatch(
         start_position,
         start_velocity,
@@ -1887,7 +2514,9 @@ def _validate_curved_batch_inputs(
         target_time,
         root_interval,
     )
-    if geometry.coordinate_system == "axisymmetric_rz":
+    if start_position.shape[1] == 3 and geometry.coordinate_system != "axisymmetric_rz":
+        raise ValueError("XYZ event paths require revolved RZ geometry")
+    if start_position.shape[1] == 2 and geometry.coordinate_system == "axisymmetric_rz":
         _validate_curved_rz_values(
             start_position,
             start_velocity,
@@ -1900,6 +2529,7 @@ def _validate_curved_batch_inputs(
     supplied_chord, use_supplied_chord = _curved_chord_bounds(
         chord_deviation_bound_m,
         row_count,
+        start_position.shape[1],
     )
     return (
         start_position,
@@ -1926,8 +2556,13 @@ def _validate_curved_batch_shapes(
     root_interval_s: FloatArray,
 ) -> int:
     row_count = int(start_time_s.size)
-    if start_time_s.ndim != 1 or any(value.shape != (row_count, 2) for value in point_arrays):
-        raise ValueError("curved states and enclosures must align as [N, 2]")
+    dimension = point_arrays[0].shape[1] if point_arrays[0].ndim == 2 else 0
+    if (
+        start_time_s.ndim != 1
+        or dimension not in (2, 3)
+        or any(value.shape != (row_count, dimension) for value in point_arrays)
+    ):
+        raise ValueError("curved states and enclosures must align as [N, D], D=2 or 3")
     if target_time_s.shape != (row_count,) or root_interval_s.shape != (row_count,):
         raise ValueError("curved event times must align with path rows")
     return row_count
@@ -2001,12 +2636,13 @@ def _curved_departure_flags(
 def _curved_chord_bounds(
     value: FloatArray | None,
     row_count: int,
+    state_dimension: int = 2,
 ) -> tuple[FloatArray, bool]:
     if value is None:
-        return np.zeros((row_count, 2), dtype=np.float64), False
+        return np.zeros((row_count, state_dimension), dtype=np.float64), False
     supplied = np.asarray(value, dtype=np.float64)
-    if supplied.shape != (row_count, 2):
-        raise ValueError("chord_deviation_bound_m must have shape [N, 2]")
+    if supplied.shape != (row_count, state_dimension):
+        raise ValueError("chord_deviation_bound_m must match the declared state width")
     if not bool(np.isfinite(supplied).all()) or bool((supplied < 0.0).any()):
         raise ValueError("chord_deviation_bound_m must be finite and nonnegative")
     return supplied, True
@@ -2018,6 +2654,7 @@ def _curved_position_control_bounds(
     relative_upper_m: FloatArray | None,
     use_controls: NDArray[np.bool_] | None,
     row_count: int,
+    state_dimension: int = 2,
 ) -> tuple[NDArray[np.bool_], FloatArray, FloatArray, FloatArray]:
     values = (origin_m, relative_lower_m, relative_upper_m)
     if all(value is None for value in values):
@@ -2025,9 +2662,9 @@ def _curved_position_control_bounds(
             raise ValueError("position-control rows require position-control bounds")
         return (
             np.zeros(row_count, dtype=np.bool_),
-            np.empty((0, 2), dtype=np.float64),
-            np.empty((0, 4, 2), dtype=np.float64),
-            np.empty((0, 4, 2), dtype=np.float64),
+            np.empty((0, state_dimension), dtype=np.float64),
+            np.empty((0, 4, state_dimension), dtype=np.float64),
+            np.empty((0, 4, state_dimension), dtype=np.float64),
         )
     if any(value is None for value in values):
         raise ValueError("curved position-control bounds must be supplied together")
@@ -2040,10 +2677,14 @@ def _curved_position_control_bounds(
     origin = np.asarray(origin_m, dtype=np.float64)
     lower = np.asarray(relative_lower_m, dtype=np.float64)
     upper = np.asarray(relative_upper_m, dtype=np.float64)
-    if origin.shape != (row_count, 2):
-        raise ValueError("position_control_origin_m must have shape [N, 2]")
-    if lower.shape != (row_count, 4, 2) or upper.shape != (row_count, 4, 2):
-        raise ValueError("relative position-control bounds must have shape [N, 4, 2]")
+    if origin.shape != (row_count, state_dimension):
+        raise ValueError("position_control_origin_m must match the declared state width")
+    if lower.shape != (row_count, 4, state_dimension) or upper.shape != (
+        row_count,
+        4,
+        state_dimension,
+    ):
+        raise ValueError("relative position-control bounds must have shape [N, 4, D]")
     if not bool(
         np.isfinite(origin).all() and np.isfinite(lower).all() and np.isfinite(upper).all()
     ):
@@ -4329,6 +4970,11 @@ def _prepare_exact_path_batch(
         geometry_rtol,
         roundoff_ulps,
     )
+    dimension = position.shape[1]
+    if dimension == 3 and (
+        geometry.coordinate_system != "axisymmetric_rz" or bool((contact_radius_m != 0.0).any())
+    ):
+        raise ValueError("XYZ revolved events require RZ geometry and point contact")
     departing = _exact_departing_facets(
         geometry,
         kinds,
@@ -4339,39 +4985,61 @@ def _prepare_exact_path_batch(
     )
     query_lower = np.empty((row_count, 2), dtype=np.float64)
     query_upper = np.empty((row_count, 2), dtype=np.float64)
-    linear_displacement = np.empty((row_count, 2), dtype=np.float64)
-    quadratic_displacement = np.empty((row_count, 2), dtype=np.float64)
-    path_position_bound = np.empty((row_count, 2), dtype=np.float64)
+    linear_displacement = np.empty((row_count, dimension), dtype=np.float64)
+    quadratic_displacement = np.empty((row_count, dimension), dtype=np.float64)
+    path_position_bound = np.empty((row_count, dimension), dtype=np.float64)
     speed = np.empty(row_count, dtype=np.float64)
     parameter_speed = np.empty(row_count, dtype=np.float64)
     ready = np.empty(row_count, dtype=np.bool_)
     failure_reason = np.zeros(row_count, dtype=np.uint8)
-    _prepare_exact_paths_kernel(
-        kinds,
-        position,
-        velocity,
-        acceleration,
-        start_time,
-        target_time,
-        departing,
-        geometry.bbox_diagonal_m,
-        geometry.facet_start_m,
-        geometry.facet_end_m,
-        geometry.facet_normal,
-        geometry.facet_length_m,
-        geometry.group_id,
-        geometry_rtol,
-        roundoff_ulps,
-        query_lower,
-        query_upper,
-        linear_displacement,
-        quadratic_displacement,
-        path_position_bound,
-        speed,
-        parameter_speed,
-        ready,
-        failure_reason,
-    )
+    if dimension == 3:
+        prepare_exact_revolved_paths_into(
+            kinds,
+            position,
+            velocity,
+            acceleration,
+            start_time,
+            target_time,
+            geometry.bbox_diagonal_m,
+            geometry_rtol,
+            roundoff_ulps,
+            query_lower,
+            query_upper,
+            linear_displacement,
+            quadratic_displacement,
+            path_position_bound,
+            speed,
+            parameter_speed,
+            ready,
+            failure_reason,
+        )
+    else:
+        _prepare_exact_paths_kernel(
+            kinds,
+            position,
+            velocity,
+            acceleration,
+            start_time,
+            target_time,
+            departing,
+            geometry.bbox_diagonal_m,
+            geometry.facet_start_m,
+            geometry.facet_end_m,
+            geometry.facet_normal,
+            geometry.facet_length_m,
+            geometry.group_id,
+            geometry_rtol,
+            roundoff_ulps,
+            query_lower,
+            query_upper,
+            linear_displacement,
+            quadratic_displacement,
+            path_position_bound,
+            speed,
+            parameter_speed,
+            ready,
+            failure_reason,
+        )
     return _PreparedExactPathBatch(
         kinds,
         position,
@@ -4445,8 +5113,10 @@ def _validate_exact_batch_inputs(
     )
     if bool(((path_kind != EXACT_PATH_LINEAR) & (path_kind != EXACT_PATH_QUADRATIC)).any()):
         raise ValueError("exact path kind is unsupported")
-    if geometry.coordinate_system == "axisymmetric_rz" and bool(
-        (path_kind == EXACT_PATH_QUADRATIC).any()
+    if (
+        position_m.shape[1] == 2
+        and geometry.coordinate_system == "axisymmetric_rz"
+        and bool((path_kind == EXACT_PATH_QUADRATIC).any())
     ):
         raise ValueError("quadratic exact paths require cartesian_xy geometry")
     _validate_exact_tolerances(geometry, geometry_rtol, roundoff_ulps)
@@ -4462,7 +5132,12 @@ def _validate_exact_batch_shapes(
     target_time_s: FloatArray,
 ) -> int:
     row_count = int(path_kind.size)
-    if path_kind.ndim != 1 or position_m.shape != (row_count, 2):
+    if (
+        path_kind.ndim != 1
+        or position_m.ndim != 2
+        or position_m.shape[0] != row_count
+        or position_m.shape[1] not in (2, 3)
+    ):
         raise ValueError("exact path kinds and positions must align")
     if velocity_m_s.shape != position_m.shape or acceleration_m_s2.shape != position_m.shape:
         raise ValueError("exact velocity and acceleration rows must align with positions")
@@ -4518,13 +5193,13 @@ def _exact_departing_facets(
     if departing.shape != (row_count,):
         raise ValueError("certified departing facet IDs must align with exact path rows")
     if bool(
-        (
-            (departing < EXACT_DEPARTURE_FINITE_CONTACT_SET) | (departing >= geometry.facet_count)
-        ).any()
+        ((departing < EXACT_DEPARTURE_CONTACT_SET) | (departing >= geometry.facet_count)).any()
     ):
         raise ValueError("certified departing facet ID is outside the geometry")
-    if bool(((departing == EXACT_DEPARTURE_FINITE_CONTACT_SET) & (contact_radius_m <= 0.0)).any()):
-        raise ValueError("a finite contact-set departure requires a positive contact radius")
+    if acceleration_m_s2.shape[1] == 2 and bool(
+        ((departing == EXACT_DEPARTURE_CONTACT_SET) & (contact_radius_m <= 0.0)).any()
+    ):
+        raise ValueError("a planar finite contact-set departure requires a positive contact radius")
     zero_acceleration = np.equal(acceleration_m_s2, 0.0).all(axis=1)
     if bool(((departing >= 0) & (path_kind == EXACT_PATH_QUADRATIC) & zero_acceleration).any()):
         raise ValueError("a certified quadratic departure requires nonzero acceleration")
@@ -4589,16 +5264,108 @@ def _surface_inward_departure_action(
     curved_event_path: bool,
     contact_radius_m: float,
     facet_id: int = -1,
+    revolved_point: bool = False,
 ) -> tuple[np.uint8, np.int64]:
     """Choose the one departure token consumed by the selected event path."""
 
     if curved_event_path:
         return SURFACE_ACTION_CURVED_DEPARTURE, EXACT_DEPARTURE_NONE
-    if contact_radius_m > 0.0:
-        return SURFACE_ACTION_EXACT_DEPARTURE, EXACT_DEPARTURE_FINITE_CONTACT_SET
+    if contact_radius_m > 0.0 or revolved_point:
+        return SURFACE_ACTION_EXACT_DEPARTURE, EXACT_DEPARTURE_CONTACT_SET
     if facet_id >= 0:
         return SURFACE_ACTION_EXACT_DEPARTURE, np.int64(facet_id)
     return SURFACE_ACTION_RESOLVED, EXACT_DEPARTURE_NONE
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _surface_xyz_departure_direction(
+    facet_normal: FloatArray,
+    position: FloatArray,
+    velocity: FloatArray,
+    acceleration: FloatArray,
+    has_acceleration: bool,
+    curved: bool,
+    roundoff_ulps: int,
+) -> np.uint8:
+    radius = math.hypot(position[0], position[1])
+    nr, nz = facet_normal[0], facet_normal[1]
+    if radius == 0.0 and nr != 0.0:
+        return _SURFACE_DIRECTION_INDETERMINATE
+    vr = (
+        0.0
+        if radius == 0.0
+        else (position[0] / radius) * velocity[0] + (position[1] / radius) * velocity[1]
+    )
+    normal_speed = _exact_sum2(nr * vr, nz * velocity[2])
+    speed = math.hypot(math.hypot(velocity[0], velocity[1]), velocity[2])
+    margin = roundoff_ulps * _FLOAT64_EPS * speed
+    if normal_speed < -margin:
+        return _SURFACE_DIRECTION_VELOCITY_INWARD
+    if normal_speed > margin:
+        return _SURFACE_DIRECTION_VELOCITY_OUTWARD
+    if normal_speed != 0.0 or (curved and not has_acceleration):
+        return _SURFACE_DIRECTION_INDETERMINATE
+    # A Cartesian tangent to a cylinder/cone can immediately leave it even
+    # with zero physical acceleration. Use the geometric second derivative.
+    curvature = 0.0
+    if radius != 0.0:
+        vtheta = -(position[1] / radius) * velocity[0] + (position[0] / radius) * velocity[1]
+        curvature = nr * vtheta * vtheta / radius
+    normal_acceleration = curvature
+    scale = abs(curvature)
+    if has_acceleration:
+        ar = (
+            0.0
+            if radius == 0.0
+            else (position[0] / radius) * acceleration[0] + (position[1] / radius) * acceleration[1]
+        )
+        normal_acceleration += nr * ar + nz * acceleration[2]
+        scale += math.hypot(math.hypot(acceleration[0], acceleration[1]), acceleration[2])
+    acceleration_margin = roundoff_ulps * _FLOAT64_EPS * scale
+    if normal_acceleration < -acceleration_margin:
+        return _SURFACE_DIRECTION_ACCELERATION_INWARD
+    if normal_acceleration > acceleration_margin:
+        return _SURFACE_DIRECTION_ACCELERATION_OUTWARD
+    return _SURFACE_DIRECTION_INDETERMINATE
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _surface_motion_row_metrics(
+    normal: FloatArray,
+    position: FloatArray,
+    velocity: FloatArray,
+    acceleration: FloatArray,
+    has_acceleration: bool,
+    curved: bool,
+    roundoff_ulps: int,
+) -> tuple[np.uint8, float, float, float]:
+    if position.size == 3:
+        direction = _surface_xyz_departure_direction(
+            normal,
+            position,
+            velocity,
+            acceleration,
+            has_acceleration,
+            curved,
+            roundoff_ulps,
+        )
+        return (
+            direction,
+            math.hypot(position[0], position[1]),
+            position[2],
+            math.hypot(math.hypot(velocity[0], velocity[1]), velocity[2]),
+        )
+    direction = _surface_departure_direction(
+        normal[0],
+        normal[1],
+        velocity[0],
+        velocity[1],
+        acceleration[0] if has_acceleration else 0.0,
+        acceleration[1] if has_acceleration else 0.0,
+        has_acceleration,
+        roundoff_ulps,
+    )
+    return direction, position[0], position[1], math.hypot(velocity[0], velocity[1])
 
 
 @njit(cache=True, fastmath=False, parallel=False, nogil=True)
@@ -4637,32 +5404,31 @@ def _classify_surface_release_kernel(
             # finite contact-set token belongs to that origin and must survive
             # a clear prefix before the next target time.
             action[row], departure_facet_id[row] = _surface_inward_departure_action(
-                curved_event_path, contact_radius_m[row], facet_id
+                curved_event_path,
+                contact_radius_m[row],
+                facet_id,
+                position_m.shape[1] == 3,
             )
             continue
         if facet_id < 0:
             action[row] = SURFACE_ACTION_RESOLVED
             continue
         radius = contact_radius_m[row] * facet_contact_enabled[facet_id]
-        acceleration_x = 0.0
-        acceleration_y = 0.0
-        if has_acceleration:
-            acceleration_x = acceleration_m_s2[row, 0]
-            acceleration_y = acceleration_m_s2[row, 1]
-        direction = _surface_departure_direction(
-            facet_normal[facet_id, 0],
-            facet_normal[facet_id, 1],
-            velocity_m_s[row, 0],
-            velocity_m_s[row, 1],
-            acceleration_x,
-            acceleration_y,
+        direction, position0, position1, speed = _surface_motion_row_metrics(
+            facet_normal[facet_id],
+            position_m[row],
+            velocity_m_s[row],
+            acceleration_m_s2[row] if has_acceleration else velocity_m_s[row],
             has_acceleration,
+            curved_event_path,
             roundoff_ulps,
         )
         if direction == _SURFACE_DIRECTION_VELOCITY_INWARD:
             row_action, departure_reference = _surface_inward_departure_action(
                 curved_event_path,
                 radius,
+                facet_id if position_m.shape[1] == 3 else -1,
+                position_m.shape[1] == 3,
             )
             action[row] = row_action
             departure_facet_id[row] = departure_reference
@@ -4670,7 +5436,9 @@ def _classify_surface_release_kernel(
         if direction == _SURFACE_DIRECTION_ACCELERATION_INWARD:
             action[row] = SURFACE_ACTION_EXACT_DEPARTURE
             departure_facet_id[row] = (
-                EXACT_DEPARTURE_FINITE_CONTACT_SET if radius > 0.0 else facet_id
+                EXACT_DEPARTURE_CONTACT_SET
+                if radius > 0.0 or position_m.shape[1] == 3
+                else facet_id
             )
             continue
         if direction == _SURFACE_DIRECTION_INDETERMINATE:
@@ -4682,12 +5450,11 @@ def _classify_surface_release_kernel(
             if direction == _SURFACE_DIRECTION_VELOCITY_OUTWARD
             else SURFACE_ACTION_RESPONSE_ACCELERATION
         )
-        speed = math.hypot(velocity_m_s[row, 0], velocity_m_s[row, 1])
         valid_budget, position_budget, time_budget = _exact_event_budget(
             facet_length_m[facet_id],
             geometry_bbox_diagonal_m,
-            position_m[row, 0],
-            position_m[row, 1],
+            position0,
+            position1,
             speed,
             interval_s,
             start_time_s[row],
@@ -7665,7 +8432,7 @@ def _finite_exact_facet_hit_parameter(
     parameter_budget = min(time_budget / interval_s, 0.5)
     departure_reference = departing_facet_id[row]
     skip_start = departure_reference == facet_id
-    if departure_reference == EXACT_DEPARTURE_FINITE_CONTACT_SET:
+    if departure_reference == EXACT_DEPARTURE_CONTACT_SET:
         contact_departure_is_certified = _finite_exact_contact_departure_is_certified(
             row,
             facet_id,
@@ -8380,6 +9147,26 @@ def certify_event_point_interiors(
     norm of the velocity maxima also proves every scalar speed is finite.
     """
 
+    if position_m.ndim == 2 and position_m.shape[1] == 3:
+        if geometry.coordinate_system != "axisymmetric_rz":
+            raise ValueError("XYZ point certificates require revolved RZ geometry")
+        query = np.empty((position_m.shape[0], 2), dtype=np.float64)
+        xyz_to_rz_into(position_m, query)
+        # This is a speed envelope, not a projection of the physical state.
+        envelope = np.column_stack(
+            (np.hypot(velocity_m_s[:, 0], velocity_m_s[:, 1]), velocity_m_s[:, 2])
+        )
+        return certify_event_point_interiors(
+            geometry,
+            query,
+            envelope,
+            time_s,
+            eligible,
+            volume_containment,
+            interval_s=interval_s,
+            geometry_rtol=geometry_rtol,
+            roundoff_ulps=roundoff_ulps,
+        )
     result = np.zeros(time_s.size, dtype=np.bool_)
     if geometry.facet_count == 0:
         return result
@@ -8545,8 +9332,8 @@ def _cross(first: FloatArray, second: FloatArray) -> float:
 
 def _finite_point(value: FloatArray, label: str) -> FloatArray:
     point = np.asarray(value, dtype=np.float64)
-    if point.shape != (2,):
-        raise ValueError(f"{label} must have shape (2,)")
+    if point.ndim != 1 or point.size not in (2, 3):
+        raise ValueError(f"{label} must have shape (2,) or (3,)")
     if not bool(np.isfinite(point).all()):
         raise ValueError(f"{label} must contain only finite values")
     return point

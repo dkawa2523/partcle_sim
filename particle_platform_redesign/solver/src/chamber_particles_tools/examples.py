@@ -30,22 +30,30 @@ from chamber_particles.case_format import (
 
 from .inputs import create_case
 
-EXAMPLE_REVISION = "analytic_editable_examples_v3"
+EXAMPLE_REVISION = "analytic_editable_examples_v5"
 
 
 @dataclass(frozen=True, slots=True)
 class _Example:
-    rz: bool = False
+    motion_mode: Literal["cartesian_xy", "axisymmetric_rz_meridional", "axisymmetric_rz_xyz"] = (
+        "cartesian_xy"
+    )
     electric: Literal["none", "constant", "linear_time", "reduced"] = "none"
     brownian: bool = False
+
+    @property
+    def rz(self) -> bool:
+        return self.motion_mode != "cartesian_xy"
 
 
 _EXAMPLES = {
     "xy-ballistic": _Example(),
-    "rz-charged": _Example(rz=True, electric="constant"),
+    "rz-charged": _Example("axisymmetric_rz_meridional", electric="constant"),
+    "rz-xyz-charged": _Example("axisymmetric_rz_xyz", electric="constant"),
+    "rz-xyz-brownian": _Example("axisymmetric_rz_xyz", brownian=True),
     "xy-time-field": _Example(electric="linear_time"),
     "brownian-wall": _Example(brownian=True),
-    "reduced-electrostatic": _Example(rz=True, electric="reduced"),
+    "reduced-electrostatic": _Example("axisymmetric_rz_meridional", electric="reduced"),
 }
 EXAMPLE_NAMES = tuple(_EXAMPLES)
 
@@ -61,7 +69,7 @@ def initialize(name: str, output_directory: str | Path) -> SimulationCase:
     if definition.electric == "reduced":
         bundle = _build_electrostatic(bundle)
     supporting_files = _editable_sources(bundle, settings)
-    if name == "rz-charged":
+    if name in ("rz-charged", "rz-xyz-charged", "xy-time-field"):
         supporting_files.update(_editable_electric_fields(bundle, supporting_files["recipe.yaml"]))
     if definition.electric == "reduced":
         with TemporaryDirectory(prefix="chamber-thermal-input-") as temporary:
@@ -148,12 +156,19 @@ def _bundle(name: str, definition: _Example) -> DataBundle:
                 _field("gas_mean_free_path", [1e-3], "m"),
             )
     source = _source(rz, definition.brownian)
+    if definition.motion_mode == "axisymmetric_rz_xyz":
+        source = replace(
+            source,
+            state_basis="cartesian_xyz",
+            position_m=np.asarray([[0.015, 0.0, 0.005]]),
+            velocity_m_s=np.asarray([[0.0, 0.05 if definition.brownian else 1.0, 0.0]]),
+        )
     if definition.electric == "linear_time":
         source = replace(source, charge_number=np.asarray([3.0]))
     generator_input = {
         "example": name,
         "generator_revision": EXAMPLE_REVISION,
-        "rz": definition.rz,
+        "motion_mode": definition.motion_mode,
         "electric": definition.electric,
         "brownian": definition.brownian,
     }
@@ -194,7 +209,6 @@ def _field(name: str, values: list[float], unit: str, basis: str = "scalar") -> 
 
 
 def _settings(name: str, definition: _Example) -> dict[str, Any]:
-    rz = definition.rz
     brownian = definition.brownian
     physics: dict[str, Any] = {"charge": {"model": "fixed"}}
     if definition.electric != "none":
@@ -218,7 +232,11 @@ def _settings(name: str, definition: _Example) -> dict[str, Any]:
             },
             noise={
                 "model": "inertial_langevin_fdt",
-                "revision": "inertial_langevin_fdt_epstein_linear_midpoint_2d_v2",
+                "revision": (
+                    "inertial_langevin_fdt_epstein_linear_midpoint_3d_v1"
+                    if definition.motion_mode == "axisymmetric_rz_xyz"
+                    else "inertial_langevin_fdt_epstein_linear_midpoint_2d_v2"
+                ),
                 "interval_tree_depth": 2,
                 "adaptive_max_depth": 4,
             },
@@ -226,7 +244,7 @@ def _settings(name: str, definition: _Example) -> dict[str, Any]:
     return {
         "format_version": 3,
         "case": {"name": name.replace("-", "_")},
-        "motion": {"mode": "axisymmetric_rz_meridional" if rz else "cartesian_xy"},
+        "motion": {"mode": definition.motion_mode},
         "time": {"start_s": 0.0, "end_s": 0.02, "dt_s": 0.001},
         "solver": {
             "integrator": "ou_langevin" if brownian else "rk4_fixed",
@@ -244,7 +262,16 @@ def _settings(name: str, definition: _Example) -> dict[str, Any]:
         "physics": physics,
         "sources": [{"name": "release", "type": "table", "table": "particles"}],
         "boundaries": [
-            {"boundary_group": group, "priority": index, "law": "specular" if brownian else "stick"}
+            {
+                "boundary_group": group,
+                "priority": index,
+                "law": "specular" if brownian else "stick",
+                **(
+                    {"contact_geometry": "particle_center"}
+                    if definition.motion_mode == "axisymmetric_rz_xyz"
+                    else {}
+                ),
+            }
             for index, group in enumerate(("bottom", "right", "top", "left"), 1)
         ],
         "output": {
@@ -338,14 +365,15 @@ def _csv_bytes(header: list[str], rows: list[list[object]]) -> bytes:
 
 
 def _editable_electric_fields(bundle: DataBundle, recipe_raw: bytes) -> dict[str, bytes]:
-    """Expose the existing charged example's exact mesh and field as editable CSVs."""
+    """Expose static or snapshot electric examples as caller-editable CSV inputs."""
     geometry = bundle.geometry
     assert geometry.tri3 is not None
     field = next(item for item in bundle.fields if item.name == "electric_field")
     boundary = geometry.boundary
+    coordinates = ("r", "z") if field.stored_basis == "axisymmetric_rz" else ("x", "y")
     files = {
         "field-input/vertices.csv": _csv_bytes(
-            ["vertex_id", "r_m", "z_m"],
+            ["vertex_id", *(axis + "_m" for axis in coordinates)],
             [[i + 1, *row] for i, row in enumerate(geometry.nodes_m.tolist())],
         ),
         "field-input/triangles.csv": _csv_bytes(
@@ -367,23 +395,25 @@ def _editable_electric_fields(bundle: DataBundle, recipe_raw: bytes) -> dict[str
             ["column", "expression", "unit"],
             [
                 ["vertex_id", "mesh node identity", "1"],
-                ["r", "r", "m"],
-                ["z", "z", "m"],
+                *[[axis, axis, "m"] for axis in coordinates],
                 ["inside", "selected domain", "1"],
-                ["Er", "example radial E", "V/m"],
-                ["Ez", "example axial E", "V/m"],
+                ["E0", "example first electric component", "V/m"],
+                ["E1", "example second electric component", "V/m"],
             ],
         ),
     }
-    values = io.StringIO(newline="")
-    csv.writer(values).writerows(
-        [i + 1, *point, 1, *electric]
-        for i, (point, electric) in enumerate(
-            zip(geometry.nodes_m.tolist(), field.values.tolist(), strict=True)
+    snapshots = [field.values] if field.time_s is None else list(field.values)
+    for index, snapshot in enumerate(snapshots):
+        values = io.StringIO(newline="")
+        csv.writer(values).writerows(
+            [i + 1, *point, 1, *electric]
+            for i, (point, electric) in enumerate(
+                zip(geometry.nodes_m.tolist(), snapshot.tolist(), strict=True)
+            )
         )
-    )
-    files["field-input/values.csv"] = values.getvalue().encode("utf-8")
-    mapping = _electric_field_mapping(geometry)
+        name = "values.csv" if field.time_s is None else f"values-{index:04d}.csv"
+        files[f"field-input/{name}"] = values.getvalue().encode("utf-8")
+    mapping = _electric_field_mapping(geometry, field)
     files["field-mapping.yaml"] = yaml.safe_dump(mapping, sort_keys=False).encode("utf-8")
     recipe = yaml.safe_load(recipe_raw)
     recipe["input_bundle"] = "background/bundle.h5"
@@ -391,17 +421,26 @@ def _editable_electric_fields(bundle: DataBundle, recipe_raw: bytes) -> dict[str
     files["FIELD_INPUT.md"] = (
         b"Edit field-input/ CSVs, then run from this directory:\n\n"
         b"python -m chamber_particles inputs import-csv field-mapping.yaml background\n"
-        b"python -m chamber_particles create field-recipe.yaml -o ../charged-rebuilt\n\n"
+        b"python -m chamber_particles create field-recipe.yaml -o ../field-rebuilt\n\n"
         b"The CSVs derive from this example's mesh and electric field. Units, source and settings remain explicit. "
         b"Use fresh output directories; change field-recipe.yaml if the imported bundle is elsewhere.\n"
     )
     return files
 
 
-def _electric_field_mapping(geometry: GeometryData) -> dict[str, Any]:
+def _electric_field_mapping(geometry: GeometryData, field: FieldData) -> dict[str, Any]:
     boundary = geometry.boundary
+    coordinates = ("r", "z") if field.stored_basis == "axisymmetric_rz" else ("x", "y")
+    snapshots = (
+        [{"time_s": None, "values_path": "field-input/values.csv"}]
+        if field.time_s is None
+        else [
+            {"time_s": float(time), "values_path": f"field-input/values-{index:04d}.csv"}
+            for index, time in enumerate(field.time_s)
+        ]
+    )
     return {
-        "format_version": 4,
+        "format_version": 5,
         "provider": "csv",
         "source": {
             name + "_path": "field-input/" + filename
@@ -410,12 +449,11 @@ def _electric_field_mapping(geometry: GeometryData) -> dict[str, Any]:
                 ("triangles", "triangles.csv"),
                 ("quadrilaterals", "quads.csv"),
                 ("boundary_edges", "boundaries.csv"),
-                ("field_values", "values.csv"),
                 ("field_columns", "columns.csv"),
             )
         },
         "domain": {
-            "coordinate_system": "axisymmetric_rz",
+            "coordinate_system": field.stored_basis,
             "external_id": 1,
             "layout_name": "background",
             "quadrilateral_order": "q1_reference",
@@ -430,7 +468,7 @@ def _electric_field_mapping(geometry: GeometryData) -> dict[str, Any]:
             for i, name in enumerate(geometry.group_names)
         ],
         "fields": {
-            "coordinate_columns": ["r", "z"],
+            "coordinate_columns": list(coordinates),
             "inside_column": "inside",
             "node_id_column": "vertex_id",
             "domain_scope": None,
@@ -438,20 +476,23 @@ def _electric_field_mapping(geometry: GeometryData) -> dict[str, Any]:
             "mappings": [
                 {
                     "name": "electric_field",
-                    "columns": ["Er", "Ez"],
-                    "components": ["r", "z"],
-                    "stored_basis": "axisymmetric_rz",
+                    "columns": ["E0", "E1"],
+                    "components": list(field.components),
+                    "stored_basis": field.stored_basis,
                     "association": "node",
                     "unit": "V/m",
                     "input_unit": "V/m",
                     "scale": 1.0,
                     "offset": 0.0,
+                    "snapshots": snapshots,
                     "axis_transform": None,
                     "producer_record": {
-                        "producer": "editable rz-charged analytic example",
+                        "producer": "editable electric analytic example",
                         "time": {
-                            "representation": "static",
-                            "selection": "constant analytic field",
+                            "representation": "static"
+                            if field.time_s is None
+                            else "linear_snapshots",
+                            "selection": "analytic example samples",
                         },
                         "domain_ids": [1],
                         "side": "domain",
@@ -469,6 +510,8 @@ def _electric_field_mapping(geometry: GeometryData) -> dict[str, Any]:
 
 
 def _editable_source(source: RealizedSource, coordinates: str) -> tuple[bytes, dict[str, Any]]:
+    dimension = source.velocity_m_s.shape[1]
+    xyz = source.state_basis == "cartesian_xyz"
     columns: dict[str, Any] = {
         "particle_id": "particle_id",
         "release_time_s": "release_time_s",
@@ -476,8 +519,10 @@ def _editable_source(source: RealizedSource, coordinates: str) -> tuple[bytes, d
     surface = isinstance(source, RealizedSurfaceSource)
     if surface:
         columns.update(facet_id="facet_id", facet_parameter="facet_parameter")
+        if xyz:
+            columns["azimuth_rad"] = "azimuth_rad"
     else:
-        columns["position_m"] = ["x0_m", "x1_m"]
+        columns["position_m"] = [f"x{component}_m" for component in range(dimension)]
     properties = (
         "charge_number",
         "mass_kg",
@@ -502,6 +547,8 @@ def _editable_source(source: RealizedSource, coordinates: str) -> tuple[bytes, d
     }
     if not surface:
         units["position_m"] = "m"
+    elif xyz:
+        units["azimuth_rad"] = "rad"
     configuration = {
         "format_version": 2,
         "kind": "surface" if surface else "table",
@@ -509,34 +556,57 @@ def _editable_source(source: RealizedSource, coordinates: str) -> tuple[bytes, d
         "columns": columns,
         "units": units,
         "velocity_mode": "vector",
-        "velocity_columns": ["v0_m_s", "v1_m_s"],
+        "velocity_columns": [f"v{component}_m_s" for component in range(dimension)],
         "velocity_unit": "m/s",
-        "components": ["r", "z"] if coordinates == "axisymmetric_rz" else ["x", "y"],
-        "basis_to_case": [[1, 0], [0, 1]],
+        "components": (
+            ["x", "y", "z"]
+            if xyz
+            else (["r", "z"] if coordinates == "axisymmetric_rz" else ["x", "y"])
+        ),
+        "state_basis": source.state_basis,
+        "weight_meaning": source.weight_meaning,
+        "basis_to_case": np.eye(dimension, dtype=int).tolist(),
         "frame": "inertial",
         "metadata": {"scope": "editable analytic example", "unresolved": []},
     }
     stream = io.StringIO(newline="")
     writer = None
     for index in range(source.particle_id.size):
-        row = {
-            "particle_id": int(source.particle_id[index]),
-            "release_time_s": float(source.release_time_s[index]),
-            "v0_m_s": float(source.velocity_m_s[index, 0]),
-            "v1_m_s": float(source.velocity_m_s[index, 1]),
-        }
-        if isinstance(source, RealizedSurfaceSource):
-            row.update(
-                facet_id=int(source.facet_id[index]),
-                facet_parameter=float(source.facet_parameter[index]),
-            )
-        else:
-            row.update(
-                x0_m=float(source.position_m[index, 0]), x1_m=float(source.position_m[index, 1])
-            )
-        row.update({name: getattr(source, name)[index].item() for name in properties})
+        row = _editable_source_row(source, index, properties)
         if writer is None:
             writer = csv.DictWriter(stream, fieldnames=list(row))
             writer.writeheader()
         writer.writerow(row)
     return stream.getvalue().encode("utf-8"), configuration
+
+
+def _editable_source_row(
+    source: RealizedSource, index: int, properties: tuple[str, ...]
+) -> dict[str, Any]:
+    row = {
+        "particle_id": int(source.particle_id[index]),
+        "release_time_s": float(source.release_time_s[index]),
+    }
+    row.update(
+        {
+            f"v{component}_m_s": float(source.velocity_m_s[index, component])
+            for component in range(source.velocity_m_s.shape[1])
+        }
+    )
+    if isinstance(source, RealizedSurfaceSource):
+        row.update(
+            facet_id=int(source.facet_id[index]),
+            facet_parameter=float(source.facet_parameter[index]),
+        )
+        if source.state_basis == "cartesian_xyz":
+            assert source.azimuth_rad is not None
+            row["azimuth_rad"] = float(source.azimuth_rad[index])
+    else:
+        row.update(
+            {
+                f"x{component}_m": float(source.position_m[index, component])
+                for component in range(source.position_m.shape[1])
+            }
+        )
+    row.update({name: getattr(source, name)[index].item() for name in properties})
+    return row

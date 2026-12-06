@@ -1,0 +1,507 @@
+{
+  "scope": "Current performance/helper cleanup: small executed functionality, identity and existing-oracle checks. Observation units differ by family and must not be summed.",
+  "status": "all eight completed successfully",
+  "working_directory": "particle_platform_redesign/solver",
+  "payload_digest_revision": "public_result_record_stream_v1",
+  "source_identity": {
+    "path": "performance/execution_source.json",
+    "sha256": "aa8145c7808269b4cfbf7f24e7f320eb7eac2f01268048905516e554421cabc8"
+  },
+  "checks": [
+    "Ruff affected source passed",
+    "Pyrefly affected source: 0 errors",
+    "Actual public payload inclusion, scoped manifest identity, next-read liveness, operational fault, CLI current focus: 14 passed in 8.01 s"
+  ],
+  "families": {
+    "p06": {
+      "command_argv_exact": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "-m",
+        "tests.performance.p06_baseline",
+        "--particles",
+        "32",
+        "--warmups",
+        "1",
+        "--repeats",
+        "1",
+        "--trace-memory",
+        "--json",
+        "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\retire_obsolete_20261125_01\\performance\\final\\p06.json"
+      ],
+      "exit_code": 0,
+      "report": {
+        "path": "performance/p06.json",
+        "sha256": "d0e0b278fda14fa0ac49f85da00403a33c80720e03ea76195e6ff0e6643aa32d"
+      },
+      "conditions": {
+        "particles": 32,
+        "warmups": 1,
+        "repeats": 1,
+        "trace_memory": "separate untimed allocation run, enabled"
+      },
+      "observation_unit": "8 distinct proposal/event/output workload measurements, with separate trace/calibration observations",
+      "gate": "Completed existing event and output checks in every workload; no throughput threshold",
+      "reference": [
+        "tests/performance/p06_baseline.py",
+        "tests/verification/microcases.py",
+        "tests/verification/test_microcase_pack.py"
+      ],
+      "limit": "Analytic microcase verification is separate. This run does not make the eight workloads eight independent accuracy qualifications."
+    },
+    "p09": {
+      "command_argv_exact": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "-m",
+        "tests.performance.p09_memory",
+        "--particles",
+        "32",
+        "--modes",
+        "fresh",
+        "warm",
+        "--repeats",
+        "1",
+        "--json",
+        "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\retire_obsolete_20261125_01\\performance\\final\\p09.json"
+      ],
+      "exit_code": 0,
+      "report": {
+        "path": "performance/p09.json",
+        "sha256": "eceb37e5e6617abcae53c89aed5eac5ffead93daa4fd6a3885aa890ba22a3524"
+      },
+      "conditions": {
+        "particles": 32,
+        "repeats": 1,
+        "process_modes": [
+          "fresh",
+          "warm"
+        ],
+        "scopes": [
+          "load",
+          "prepare",
+          "run"
+        ]
+      },
+      "observation_unit": "6 scope/mode observations; science identity compares the 2 run-scope results",
+      "gate": {
+        "by_particle_count": {
+          "32": {
+            "exact_match": true,
+            "observations_compared": 2,
+            "semantic_result_sha256": "sha256:fc7f92d15b8c75e6aa25106ff6db8875b74fb8c34fecc5364347ce00f86754d7"
+          }
+        },
+        "definition": "stable manifest semantics plus final/events/series/frames/probes; timing and RSS excluded"
+      },
+      "reference": [
+        "tests/performance/p09_memory.py"
+      ],
+      "limit": "Fresh means a new process; OS filesystem caches were not flushed. Process lifetime high-water RSS differs from instantaneous allocation and solver-owned plans."
+    },
+    "p10": {
+      "command_argv_exact": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "-m",
+        "tests.performance.p10_compiled",
+        "--field-particles",
+        "32",
+        "--event-particles",
+        "32",
+        "--relaxation-particles",
+        "32",
+        "--repeats",
+        "1",
+        "--warmups",
+        "1",
+        "--json",
+        "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\retire_obsolete_20261125_01\\performance\\final\\p10.json"
+      ],
+      "exit_code": 0,
+      "report": {
+        "path": "performance/p10.json",
+        "sha256": "88e9806384176b3aeba86215729dfb4fc9a650a52cf2dc6a0f8e8f2d33895a51"
+      },
+      "conditions": {
+        "particles_per_scenario": 32,
+        "warmups": 1,
+        "repeats": 1,
+        "scenarios": [
+          "field",
+          "event",
+          "relaxation"
+        ],
+        "jit_modes": [
+          "cold",
+          "warm"
+        ],
+        "relaxation_dt_over_tau": 3.0
+      },
+      "observation_unit": "6 scenario/JIT observations, with each cold/warm pair compared within its own scenario",
+      "gate": {
+        "by_scenario": {
+          "event": {
+            "exact_match": true,
+            "observations_compared": 2,
+            "semantic_result_sha256": "sha256:2d3fe45c98160cabc2e929c11a5a290e803fbcb9f18117a73827022d280ec972"
+          },
+          "field": {
+            "exact_match": true,
+            "observations_compared": 2,
+            "semantic_result_sha256": "sha256:f3624c65849cc5e949212cd2fcf901cfd97b03fb7ecc1089a4d87a99657b8215"
+          },
+          "relaxation": {
+            "exact_match": true,
+            "observations_compared": 2,
+            "semantic_result_sha256": "sha256:f3b28bb0793487ec86166e46d5604e2f69ee7b3c6702f7c1211992ead3a28811"
+          }
+        },
+        "definition": "stable manifest semantics plus final/events/series/frames/probes; timing and RSS excluded"
+      },
+      "reference": [
+        "tests/performance/p10_compiled.py",
+        "tests/verification/microcases.py:C03",
+        "tests/scenarios/test_force_coupled_run.py"
+      ],
+      "limit": "Cold/warm identity is a reproducibility check. The separately defined C03 closed-form check supplies numerical meaning; execution of this performance runner is not execution of that test."
+    },
+    "p14": {
+      "command_argv_exact": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "-m",
+        "tests.performance.p14_matrix",
+        "--suite",
+        "smoke",
+        "--repeats",
+        "1",
+        "--warmups",
+        "1",
+        "--memory-limit-mb",
+        "1024",
+        "--json",
+        "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\retire_obsolete_20261125_01\\performance\\final\\p14.json"
+      ],
+      "exit_code": 0,
+      "report": {
+        "path": "performance/p14.json",
+        "sha256": "531ad37c6dc25581b20af793b477a9d2e158d58c298abbc67c7f2e3fc591765a"
+      },
+      "conditions": {
+        "suite": "smoke",
+        "particles_per_row": 64,
+        "warmups": 1,
+        "repeats": 1,
+        "memory_limit_mb": 1024,
+        "coverage": {
+          "field_time_modes": [
+            "fixed_topology_linear",
+            "static"
+          ],
+          "hit_counts_per_particle": [
+            20
+          ],
+          "jit_modes": [
+            "cold",
+            "warm"
+          ],
+          "layouts": [
+            "p1",
+            "q1",
+            "regular"
+          ],
+          "output_modes": [
+            "all",
+            "none"
+          ],
+          "particle_counts": [
+            64
+          ],
+          "unstructured_motion": [
+            "cross",
+            "initial"
+          ]
+        }
+      },
+      "observation_unit": "8 orthogonal matrix rows; repeats, revisions and core science are checked at their defined grouping",
+      "gate": {
+        "core_definition": "final/release/boundary/failure/series payload; output frames, probes, execution partition, timing, RSS, and manifest are excluded",
+        "exact_global_algorithm_revisions": true,
+        "exact_repeats": true,
+        "exact_within_science_key": true
+      },
+      "reference": [
+        "tests/performance/p14_matrix.py"
+      ],
+      "limit": "Smoke covers selected regular/P1/Q1, static/time, crossing and output rows. It is not the 10k/100k/1M release matrix."
+    },
+    "p14u": {
+      "command_argv_exact": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "-m",
+        "tests.performance.p14u_representative",
+        "--suite",
+        "smoke",
+        "--particles",
+        "32",
+        "--memory-limit-mb",
+        "1024",
+        "--json",
+        "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\retire_obsolete_20261125_01\\performance\\final\\p14u.json"
+      ],
+      "exit_code": 0,
+      "report": {
+        "path": "performance/p14u.json",
+        "sha256": "23715064ffa9bc5d8f499c235167199a17ed2883ae82515340b64005b74f1cea"
+      },
+      "conditions": {
+        "suite": "smoke",
+        "particles": 32,
+        "performance_repeats_per_mode": 1,
+        "output_modes": [
+          "none",
+          "sample"
+        ],
+        "memory_limit_mb": 1024,
+        "xy_dt_s": [
+          0.0625,
+          0.03125,
+          0.015625
+        ],
+        "xy_reference_dt_s": 0.0078125,
+        "mesh_reference_cells": [
+          64,
+          64
+        ],
+        "rz_dt_s": [
+          0.05,
+          0.025,
+          0.0125
+        ],
+        "rz_reference_dt_s": 0.003125
+      },
+      "observation_unit": "2 timed output-mode rows, separate XY time/mesh refinements, RZ refinement/parity checks and untimed profile",
+      "gate": {
+        "output_independent_core_equal": true,
+        "sample_output_utility": {
+          "exact_requested_ids_and_times": true,
+          "probe_frames": 4,
+          "probe_rows": 128,
+          "release_events": 32,
+          "target_stick_events": 32
+        },
+        "rz_axis_crossings": [
+          1,
+          1,
+          1
+        ],
+        "rz_failures": [
+          0,
+          0,
+          0
+        ],
+        "input_parity_passes": true,
+        "release_gate_complete": false
+      },
+      "reference": [
+        "tests/performance/p14u_representative.py:_convergence_gate",
+        "tests/performance/p14u_representative.py:_rz_gate"
+      ],
+      "limit": "Refined trajectories are separate resolutions of this problem, not native or experimental truth. Fine references use the same solver. Custom N=32 leaves release completion false. Surface positions are producer-realized XY line-facet points; random/RZ source generation is not tested."
+    },
+    "b03": {
+      "command_argv_exact": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "-m",
+        "tests.performance.b03_characterization",
+        "--particles",
+        "32",
+        "--repeats",
+        "1",
+        "--warmups",
+        "1",
+        "--tree-depth",
+        "1",
+        "--adaptive-max-depth",
+        "3",
+        "--json",
+        "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\retire_obsolete_20261125_01\\performance\\final\\b03.json"
+      ],
+      "exit_code": 0,
+      "report": {
+        "path": "performance/b03.json",
+        "sha256": "26204208988876b320b2fd24b26493b8614583f8a9e1e7941a631c61fcd7a0bb"
+      },
+      "conditions": {
+        "brownian_adaptive_max_depth": 3,
+        "brownian_interval_tree_depth": 1,
+        "case_materialization_in_measured_scope": false,
+        "dt_s": 0.02,
+        "end_s": 0.2,
+        "macro_steps": 10,
+        "maximum_leaves_per_root": 8,
+        "memory_limit_mb": 512,
+        "output_schedule": "none for every row",
+        "particle_counts": [
+          32
+        ],
+        "repeats_per_row": 1,
+        "same_process_warmups_per_observation": 1,
+        "seed": 1741,
+        "time_grid_note": "The original decimal 0.2/0.02 ten-step grid is retained to exercise the indexed macro-grid endpoint handling; engine revision is read from each result manifest.",
+        "uniform_leaves_per_root": 2
+      },
+      "observation_unit": "4 distinct Brownian scenarios, including a translated XY/RZ pair and an RZ axis-restart case; separate traced/RSS observations",
+      "gate": {
+        "named_scratch_checks": {
+          "all_rows_use_current_memory_plan": true,
+          "all_scratch_components_match_slab_formula": true,
+          "conservative_named_array_bound_fits_stage_scratch": true
+        },
+        "translated_pair_charge_exact": true,
+        "translated_pair_max_position_difference_m": 2.831068712794149e-15
+      },
+      "reference": [
+        "tests/performance/b03_characterization.py",
+        "tests/verification/ou_reference.py",
+        "tests/verification/test_stochastic.py",
+        "tests/verification/test_workspace_ownership.py"
+      ],
+      "limit": "The translated pair characterizes coordinate/floating-point effects; its measured difference is not a fitted acceptance threshold. OU analytic covariance/conditioning tests and ensemble qualification are separate."
+    },
+    "p19l": {
+      "command_argv_exact": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "-m",
+        "tests.performance.p19l_local_applicability",
+        "--particles",
+        "32",
+        "--repeats",
+        "1",
+        "--json",
+        "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\retire_obsolete_20261125_01\\performance\\final\\p19l.json"
+      ],
+      "exit_code": 0,
+      "report": {
+        "path": "performance/p19l.json",
+        "sha256": "ca1362a8f1fd5bc946dcf06494f6613f949c373ab0f1cae13daf48b9dd3f0034"
+      },
+      "conditions": {
+        "particles": 32,
+        "repeats_per_mode": 1,
+        "macro_steps": 20,
+        "pair": {
+          "global_fast_expected_path": "global applicability proof; no local cell ranges",
+          "local_fallback_expected_path": "global proof inconclusive; bounded left-cell applicability proof",
+          "only_input_difference": "unused far-right gas-velocity x component is 0 m/s for global_fast and 100 m/s for local_fallback",
+          "shared": "safe left-cell Stokes-Cunningham XY cohort; dt=5e-6 s; end=1e-4 s; fixed-step general RK4; no trajectory output"
+        }
+      },
+      "observation_unit": "1 global/local safe-cohort pair with 1 timed repetition per mode; independent cProfile/tracemalloc observations",
+      "gate": {
+        "active_final_rows": 32,
+        "bitwise_identical": true,
+        "boundary_event_rows": 0,
+        "failure_event_rows": 0,
+        "included": [
+          "final particles",
+          "release events",
+          "boundary events",
+          "failure events",
+          "lifecycle series"
+        ],
+        "manifest_excluded_because_input_content_hashes_intentionally_differ": true,
+        "sha256_by_mode": {
+          "global_fast": "sha256:2da7285514de6c2ba7a4095cc8c26524b411bc57c7d9fdae7c6048d96a6ca442",
+          "local_fallback": "sha256:2da7285514de6c2ba7a4095cc8c26524b411bc57c7d9fdae7c6048d96a6ca442"
+        }
+      },
+      "reference": [
+        "tests/performance/p19l_local_applicability.py"
+      ],
+      "limit": "Core records only; no frames or probes requested. The unused field region intentionally differs. Equality is not physical validation or a pre-change speed comparison."
+    },
+    "process": {
+      "command_argv_exact": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "-m",
+        "tests.performance.process_workers",
+        "--output",
+        "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\retire_obsolete_20261125_01\\performance\\final\\process",
+        "--particles",
+        "32",
+        "--macro-steps",
+        "64",
+        "--workers",
+        "1",
+        "2",
+        "--repeats",
+        "1",
+        "--output-mode",
+        "sample"
+      ],
+      "exit_code": 0,
+      "report": {
+        "path": "performance/process.json",
+        "sha256": "c3e67259dee8c5dd241151dfbbd22452f0c926e84525c6d6bd79ef99f8eb25ac"
+      },
+      "conditions": {
+        "particles": 32,
+        "macro_steps": 64,
+        "workers": [
+          1,
+          2
+        ],
+        "repeats_per_worker_count": 1,
+        "output_mode": "sample",
+        "serial_warmup": 1
+      },
+      "observation_unit": "2 worker-count observations with separately timed I/O, outcome reads, full payload hashing and content verification",
+      "gate": {
+        "full_public_payload_identical": true,
+        "known_target_and_lifecycle": true,
+        "failure_events": [
+          0,
+          0
+        ],
+        "live_children_after_return": [
+          0,
+          0
+        ]
+      },
+      "reference": {
+        "known_target": "one retained capture per ID at x=1, interior y, 0<t<4s, zero failure",
+        "accuracy": "P14-U separate time/mesh refinement and RZ gates; worker equality is not accuracy certification"
+      },
+      "limit": "Worker equality is reproducibility, with a separate known-target condition. Small N and shared host do not establish worker speedup/scaling or broad accuracy."
+    }
+  },
+  "limits": [
+    "Windows 11, Python 3.12.13; exact per-family runtime/host metadata remains in raw reports.",
+    "Shared host had unrelated workspace pytest processes. Root also ran 2.7 s static and 2.19 s input-only parser/recipe/manifest checks during the measurement period.",
+    "No full-scale release matrix, native parity, physical/experimental validation, portable timing threshold, speedup/scaling or causal regression claim.",
+    "Full-suite and installed-wheel checks are tracked separately by the root evidence record."
+  ],
+  "raw_execution_material": "The generated editable inputs, run outputs, stdout/stderr, interim recovery and full audit remain in .artifacts/retire_obsolete_20261125_01/performance/. Canonical raw JSON below is a byte-identical copy; original embedded paths and source identities were retained."
+}

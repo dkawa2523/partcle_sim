@@ -1,0 +1,39 @@
+{
+  "scope": "Saved A/P XYZ visualization only; all50000 no-path animation and fixed2000 path view with actual geometry",
+  "created_utc": "2026-11-27T00:35:36.364318+00:00",
+  "all_50000_every121_saved_frame": true,
+  "exact_source_population_not_resimulated": true,
+  "sample2000_shared_ids": true,
+  "production_and_locked_metadata77_files_unchanged": true,
+  "all121_web_npz_identity_independently_verified": true,
+  "browser_ui_final_html_sha_bound": true,
+  "independent_review": "animation_evidence_review plus actual animation_browser_qa and static_companions rendering QA; no required findings remain",
+  "local_references_checked": 30,
+  "artifacts": {
+    "metadata.json": "2593a7772bc1b124b1b94c8d90eec37f11087d1fcd0be6c763357b0225ba3e69",
+    "display_data.npz": "746019821fe1f3f146c74ddb8ceddbcb19857f16dc54aba08c851beaad860c6d",
+    "prepare_3d_view_data_executed.py": "f2d6edc9d9574dda8fd7288b36fc9d0d2f808e025b9021759c90e378722f6ade",
+    "all_particles_animation.html": "c2fbc2f0af102af4d39bbc44b7cc34042e066376ad196c66da23be71999263c9",
+    "trajectories_2000.html": "3c3492464532a2ab47c7afffa669c2d57d38dcec6107421db9514dfcca942a9c",
+    "index.html": "ab498284a48298bebf78e6c94b3eeefaa72673d8786841ed0561228eccc06e05",
+    "README.md": "a4ac61f1b65ea9332499a90bf4a218e5e025829b93040d3378020aa4b9ce82e0",
+    "browser_qa\\browser_qa.json": "6643a438383977152221c0343d41c80f232f269ed5f1b4626dec5251c752b646",
+    "browser_qa\\browser_qa_final_init.json": "127597bb32211ce8a9fb3f0ffa1433fd62c9257aecefb1729f4334b02f534213",
+    "companions\\static_receipt.json": "c5fedd6fec0dc91fb2304141efb9b7a47356b53df15df8e605745943d2bb747b",
+    "companions\\all50000_particles_no_lines.gif": "d01318377e6cd7aa8ca5403c5cd73548cf77777708dd5adbbe1183a84ded003a",
+    "companions\\trajectories2000_geometry.png": "c121deb12a52a116bbe96d7208f56a173ffb817e5976a837d9e8f0adaf290092"
+  },
+  "source_helpers": {
+    "prepare_3d_view_data.py": "e19d505fb07abe41f6b94c3bb5f5be1323d107bc0e119f8c73a5f7fb41329bc8",
+    "build_static_companions.py": "b89bd3788633dc254644c835e5f4465daddc01be6f18f9936b8de820d11c0e53",
+    "saved_3d_viewer_template.html": "c67584b319521f374a4936b9ef044ce658ea51937fc307df1ba1653bf412af4d"
+  },
+  "limits": [
+    "Rendered points can overlap even though no ID was omitted",
+    "Escaped markers represent exact event positions, not post-escape states",
+    "No interpolation of unsaved motion",
+    "Static/GIF clock playback differs explicitly from physical-time HTML playback",
+    "One-ID focus halo is a duplicate display mark of that parent, not an additional particle",
+    "No new physical or numerical qualification"
+  ]
+}

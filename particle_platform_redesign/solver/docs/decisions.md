@@ -70,19 +70,25 @@ module path、完了・未実施はその判断時点に限定し、現在の入
 
 ## P17 axisymmetric field / Cartesian 3-D implementation decision
 
-P17は現行`0.3.0`へ実装済みではない。case/canonical/result schema v4とcheckpoint schema v3を伴う
-将来の単一work packageとして実装する。提供versionは実装完了後に決める。次を同じchangeで閉じられない限り、production selectorや幅3の配列だけを
-先行追加しない。
+P17は未実装の採用方針である。次の対象を静的なRZ場と回転形状を使うXYZ粒子運動とし、
+第一到達点と、用途に必要な3D確率物理・時間場の後続工程を[implementation plan](../../implementation_plan.md)で区別する。
+基盤全体の採用目標には、RZ変換を経由しないnative 3D geometry/field入力と、その固定topology時間場も含む。
+共通prepare/stage/engineへ接続する責務とdirectoryはarchitecture、fieldの契約は[空間・時間場設計](spacetime_field_design.md)が所有する。
+数理・幾何・数値手法の採用設計は[rz_xyz_design](rz_xyz_design.md)、変更の受渡しは
+[architecture](../../architecture_proposal.md)が所有する。幅3の配列やselectorだけを先行公開しない。
+以下は設計判断であり、現在の対応能力・形式・実行結果ではない。
 
 | 項目 | 判断 |
 |---|---|
 | 解く利用case | 2-D RZの固定topology geometry/fieldを使い、粒子状態だけをCartesian XYZで積分する。3-D voxelや回転triangle meshは生成しない |
 | 既存modelで解けない理由 | 現行schema、source、integrator、event、boundary、result/checkpoint、memory planは幅2を科学契約として持つ。座標helperだけの追加では方位速度をforce/event/outputの一部が失う |
-| schema/source | canonical schema v4でrealized source state basisを必須化する。tableは`cartesian_xyz [N,3]`、surfaceはRZ facetを`2*pi*r*ds`で選び独立counterの一様thetaでXYZへ写す。v3互換readerはcoreへ置かない |
+| schema/source | RZ geometry/fieldとXYZ realized stateの基底・次元を分離する。samplingは入力clientが回転測度と方位分布を指定して行い、coreは実現済みjoint rowを保持する。surfaceのfacet選択だけでなくfacet内parameterも面積測度へ対応させる |
+| 2D結果の準備とmesh | 場・密度・既存row・保存pathの回転を別処理にする。計算用RZ、表示/交換surface、条件付き3D volumeの用途・identityを分離する。[準備設計](rz_xyz_preparation.md)を採用し、Jacobianの二重適用やmesh exportのrunnable偽装をしない |
+| 直接3Dと時間場の骨格 | geometry/query/basis/state/time/storageを分離。tet4/tri3・P1tetから直接3Dを閉じ、regular3Dを別確認する。既存linear-timeをactual stageへ再利用し、通常snapshot入力、区間proof、派生量の時間意味まで結線する。layout tagをnode数と共用せず、第二engineや自動変換DAGを作らない |
 | 初回physics | deterministic fixed charge、no-swirl RZ electric field、軸方向gravity、linear Epsteinだけ。Brownian、continuous charge、finite-speed/Stokes、ion drag、lift、Maxwell diffuseは3-D式・適用域・RNGが閉じるまで明示拒否する |
-| field/coordinate | `r=hypot(x,y)`でRZ scalarをsampleし、radial vectorをCartesian基底へ回転する。軸到達可能場は既存axis regularity certificateを共有する |
+| field/coordinate | `r=hypot(x,y)`でRZ場をsampleし、vectorをCartesian基底へ回転する。field supportと運動次元を分離し、XYZの軸通過にmeridional foldを適用しない。既存axis節点条件に加え、XYZ pathに必要な正則性・方向変化を含むboundを証明する |
 | event/boundary | XYZ dense pathの保守boxを厳密なRZ radial intervalへ写し、既存facet BVH候補をleft-firstに局在する。円筒・平面・円錐を解析oracleとし、axis apex/cornerで方位極限が一意でなければfail-closedにする。初回wall lawはstick/escape/hold/specular/restitutionだけ |
-| result/resume/memory | result schema v4とcheckpoint schema v3へ`motion_mode`、`state_dimension=3`、幅3 state/event列を一形式で保存し、resume identityとslab byte計画を同時更新する |
+| result/resume/memory | motion/state basis/dimension、XYZ state/event、RZ geometry contextを一形式で明示し、resident/exact-origin/replay/checkpoint/IPC/writerの容量を同時更新する。版番号は実装時の各形式ownerが決める。過去案のresult v4等は予約番号として使わず、置換readerを併存させない |
 | 受入 | 方位回転共変な解析軌道、cylinder/plane/cone first hit、3-D鏡面energy、surface theta/面積moment、axis passage、apex/corner fail-closed、frame/tile/checkpoint identity、resident/scratch byte実測 |
 | 置換・削除 | 一般可変次元framework、第二engine、2-D列へのz/phi sidecar、schema v2互換分岐、未対応physicsの成分dropを作らない |
 
@@ -1233,7 +1239,7 @@ builder v3は、実際のtriangle外周の全非軸facetへ明示potential条件
 | 解く利用case | COMSOL等の外部producerが出したaxisymmetric mixed triangle/Q1-quad mesh、boundary entity、thermal-flow node fieldをcanonical P1へ変換し、F01 builderと既存particle solverへ一貫して渡す |
 | 既存modelで解けない理由 | F01はcanonical triangle-only P1を前提とし、参照packageは2,127 triangle＋826 quad、producer固有ID/列/axis seamを持つ。これをbuilder/coreへ直接読ませるとprovider syntaxと数値責務が混ざる |
 | 所有module | `chamber_particles_tools.csv_import`がstrict CSV/YAML、domain抽出、P1化、boundary再構築、field転記を所有する。F01 builderがfield equation、`tools/vv/comsol/compare_reduced_fields.py`が外部差分、core公開APIが完成fieldの粒子計算を所有する |
-| 数値規則 | Q1 node順を明示し、二対角の最小triangle品質が高い方を選び、完全同点だけexternal node IDでtie-breakする。外周/ownerはP1 incidenceから再構築する。新規exportはtopology ID結合を原則とし、node IDがないlegacy CSVだけは設定tolerance内のexactly-one全単射を証明して許可する。補間・埋めはしない。axis radial velocityは明示上限内だけ0へ投影する |
+| 数値規則 | Q1 node順を明示し、二対角の最小triangle品質が高い方を選び、完全同点だけexternal node IDでtie-breakする。外周/ownerはP1 incidenceから再構築する。新規exportはtopology ID結合を原則とし、node IDのない外部CSVは設定tolerance内のexactly-one全単射を証明して許可する。補間・埋めはしない。axis radial velocityは明示上限内だけ0へ投影する |
 | representative gate | 1,987 node / 3,779 P1 cell、1,826 free nodeで最終relative residual `1.8441e-13`、charge-balance error `5.8498e-21 C`、GMRES storage 1,235,088 B、solve-only 0.689/0.737 s。現GMRESを維持し、fallbackを追加しない |
 | integration | wafer surfaceから32粒子をfixed charge＋Coulombだけで10 macro step進め、3 frame/96 row、failure/wall event 0。これは生成fieldが既存RZ solverで消費されることのsmokeであり、COMSOL trajectoryまたはFreeze parityではない |
 | external V&V | `reduced_field_comparison_v1`はaxisymmetric lumped-volume norm、semantic boundary trace、builder charge balanceを記述する。同一export nodeだけTESTED、独立mesh convergenceは`NOT_TESTED_SINGLE_REFERENCE_MESH`、trajectory parityはN/A。差を消すcore/builder分岐を作らない |
@@ -1301,7 +1307,7 @@ P09の`solver_owned_memory_plan_v1`がこの下限をload/prepare/run phase plan
 release eventは`(release_time_s, particle_id)`順、frameとfinalの行は`particle_id`順とする。ballistic
 proposalはmacro-step開始状態からの累積演算ではなくtableの解析的release原点を保持し、`dt_s`やframe
 scheduleを変えても共通時刻の状態をbitwiseで変えない。resultのdataset、dtype、公開readerは
-[`result_format_v5.md`](result_format_v5.md)が所有する。
+[`result_format.md`](result_format.md)が所有する。
 
 HDF5側のdata座標表現とYAML側のparticle motion modeは別のauthorityにする。v1で有効な組合せは
 `cartesian_xy + cartesian_xy`と`axisymmetric_rz + axisymmetric_rz_meridional`だけで、prepareが一度だけ

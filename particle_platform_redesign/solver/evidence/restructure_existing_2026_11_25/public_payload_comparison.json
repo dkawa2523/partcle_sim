@@ -1,0 +1,40 @@
+{
+  "scope": "Five small installed examples; final/release/boundary/failure/lifecycle and all frames/probes; metadata or container bytes are not equalized",
+  "baseline_head": "d8d8bbf9c02939d6e283fe016244bf4b2c16e342",
+  "baseline_wheel_sha256": "d6450b983f85dddc8b3034e56c452c1286848e6d9b5657f2e2326c88efee9348",
+  "current_wheel_sha256": "f4f57e952c39766b7ed2ffc33c20d405eecaa5228247e6bbff15dcee206a383a",
+  "examples": {
+    "xy-ballistic": {
+      "before_sha256": "sha256:af5e13b895e5706fda6dc187995b7ae2298b168457a71c71127f227083b047e0",
+      "after_sha256": "sha256:af5e13b895e5706fda6dc187995b7ae2298b168457a71c71127f227083b047e0",
+      "before_planned_bytes": 17699961,
+      "after_planned_bytes": 17699961
+    },
+    "rz-charged": {
+      "before_sha256": "sha256:b3b408510916ed7803e27aa41283b6a5c4faa4a288f8dd9c748ceb8a5d39b50c",
+      "after_sha256": "sha256:b3b408510916ed7803e27aa41283b6a5c4faa4a288f8dd9c748ceb8a5d39b50c",
+      "before_planned_bytes": 15345837,
+      "after_planned_bytes": 15345837
+    },
+    "xy-time-field": {
+      "before_sha256": "sha256:21c93235eef5b8ffe5a158e0839e75c79e9e2e72c27805ba18b5b8878c761be1",
+      "after_sha256": "sha256:21c93235eef5b8ffe5a158e0839e75c79e9e2e72c27805ba18b5b8878c761be1",
+      "before_planned_bytes": 15345891,
+      "after_planned_bytes": 15345891
+    },
+    "brownian-wall": {
+      "before_sha256": "sha256:568fa6ec05bd118309d79e6eb79d6e41380d3bdd12f4fa3e94b5ee6e7f3bfcee",
+      "after_sha256": "sha256:568fa6ec05bd118309d79e6eb79d6e41380d3bdd12f4fa3e94b5ee6e7f3bfcee",
+      "before_planned_bytes": 15344457,
+      "after_planned_bytes": 15344457
+    },
+    "reduced-electrostatic": {
+      "before_sha256": "sha256:6936bf39e3775703bab698d8421bbb9118b6fff73ef1eebfa2d4d10e3ae70fe3",
+      "after_sha256": "sha256:6936bf39e3775703bab698d8421bbb9118b6fff73ef1eebfa2d4d10e3ae70fe3",
+      "before_planned_bytes": 15346305,
+      "after_planned_bytes": 15346305
+    }
+  },
+  "all_science_and_owned_plans_equal": true,
+  "limits": "Preservation evidence; independent analytic/OU/event tests establish numerical properties. No native parity/accuracy or matched timing claim."
+}

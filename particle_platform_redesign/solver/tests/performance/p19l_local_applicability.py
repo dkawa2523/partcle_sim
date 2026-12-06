@@ -12,27 +12,27 @@ from __future__ import annotations
 import argparse
 import cProfile
 import gc
-import hashlib
 import json
-import os
-import platform
 import pstats
 import statistics
-import sys
 import tempfile
 import time
 import tracemalloc
 from dataclasses import fields, replace
-from importlib import metadata
 from pathlib import Path
 from typing import Any
 
-import h5py
 import numpy as np
 import yaml
 
 from chamber_particles import load_case, open_result, simulate
 from chamber_particles.case_format import RealizedTableSource, write
+from tests.performance.process_memory import machine_metadata
+from tests.performance.result_payload import (
+    RESULT_PAYLOAD_DIGEST_REVISION,
+    core_records,
+    record_payload_digest,
+)
 from tests.scenarios.test_stokes_cunningham_run import _local_applicability_case
 
 _DEFAULT_PARTICLES = 4_096
@@ -100,6 +100,7 @@ def _run_benchmark(particle_count: int, repeats: int) -> dict[str, object]:
 
     medians = {name: statistics.median(values) for name, values in timings.items()}
     return {
+        "payload_digest_revision": RESULT_PAYLOAD_DIGEST_REVISION,
         "benchmark_role": "machine_local_non_gating_public_api_global_fast_vs_local_fallback",
         "particle_count": particle_count,
         "macro_steps": 20,
@@ -136,7 +137,7 @@ def _run_benchmark(particle_count: int, repeats: int) -> dict[str, object]:
         "scientific_payload_identity": identity,
         "memory_accounting": memory,
         "revisions": revisions,
-        "environment": _environment(),
+        "environment": machine_metadata(driver_path=Path(__file__).resolve()),
         "scope_limit": (
             "Current-tree fast-versus-local observation only; not a pre-P19 comparison, "
             "portable speed threshold, RSS measurement, or COMSOL/physics validation."
@@ -273,7 +274,7 @@ def _compare_scientific_payloads(results: dict[str, Any]) -> dict[str, object]:
     identical = _payloads_equal(payloads[names[0]], payloads[names[1]])
     if not identical:
         raise RuntimeError("P19-L public pair changed the scientific output payload")
-    digests = {name: _payload_digest(payload) for name, payload in payloads.items()}
+    digests = {name: record_payload_digest(payload.items()) for name, payload in payloads.items()}
     if len(set(digests.values())) != 1:
         raise RuntimeError("P19-L equal payloads produced different digests")
     final = payloads["global_fast"]["final"]
@@ -297,13 +298,7 @@ def _compare_scientific_payloads(results: dict[str, Any]) -> dict[str, object]:
 
 
 def _scientific_payload(result: Any) -> dict[str, Any]:
-    return {
-        "final": result.read_final(),
-        "release_events": result.read_release_events(),
-        "boundary_events": result.read_boundary_events(),
-        "failure_events": result.read_failure_events(),
-        "lifecycle_series": result.read_lifecycle_series(),
-    }
+    return dict(core_records(result))
 
 
 def _payloads_equal(first: dict[str, Any], second: dict[str, Any]) -> bool:
@@ -316,26 +311,6 @@ def _payloads_equal(first: dict[str, Any], second: dict[str, Any]) -> bool:
             ):
                 return False
     return True
-
-
-def _payload_digest(payload: dict[str, Any]) -> str:
-    digest = hashlib.sha256()
-    for section, value in payload.items():
-        digest.update(section.encode("utf-8"))
-        for field in fields(value):
-            array = np.asarray(getattr(value, field.name))
-            digest.update(field.name.encode("utf-8"))
-            digest.update(str(array.dtype).encode("ascii"))
-            digest.update(json.dumps(array.shape).encode("ascii"))
-            if array.dtype.kind in "OSU":
-                digest.update(
-                    json.dumps(array.tolist(), ensure_ascii=False, separators=(",", ":")).encode(
-                        "utf-8"
-                    )
-                )
-            else:
-                digest.update(np.ascontiguousarray(array).tobytes())
-    return f"sha256:{digest.hexdigest()}"
 
 
 def _memory_accounting(results: dict[str, Any], particle_count: int) -> dict[str, object]:
@@ -395,30 +370,6 @@ def _revisions(manifest: Any) -> dict[str, object]:
     revisions = {key: manifest[key] for key in keys}
     revisions["memory_plan_revision"] = manifest["memory_plan"]["revision"]
     return revisions
-
-
-def _environment() -> dict[str, object]:
-    repository = Path(__file__).resolve().parents[2]
-    return {
-        "platform": platform.platform(),
-        "machine": platform.machine(),
-        "processor": platform.processor() or "unreported",
-        "logical_cpu_count": os.cpu_count(),
-        "python": sys.version.split()[0],
-        "numpy": np.__version__,
-        "h5py": h5py.__version__,
-        "chamber_particles": metadata.version("chamber-particles"),
-        "uv_lock_sha256": _file_sha256(repository / "uv.lock"),
-        "driver_sha256": _file_sha256(Path(__file__).resolve()),
-    }
-
-
-def _file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return f"sha256:{digest.hexdigest()}"
 
 
 if __name__ == "__main__":

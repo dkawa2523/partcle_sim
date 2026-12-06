@@ -47,7 +47,7 @@ def test_summary_and_svg_tools_read_one_completed_result(tmp_path: Path) -> None
 
     summary: dict[str, Any] = summarize_result(result_path, event_batch_rows=1)
 
-    assert summary["analysis_revision"] == "result_population_interaction_terminal_v4"
+    assert summary["analysis_revision"] == "result_population_spatial_interaction_terminal_v5"
     assert summary["parameters"]["event_batch_rows"] == 1
     assert summary["fate"] == [{"lifecycle": "stuck", "particles": 1, "model_weight": 1.0}]
     assert summary["deposition"] == [
@@ -88,7 +88,7 @@ def test_summary_and_svg_tools_read_one_completed_result(tmp_path: Path) -> None
         max_event_points=1,
     )
 
-    assert report["visualization_revision"] == "result_context_population_svg_v5"
+    assert report["visualization_revision"] == "result_xyz_revolved_population_v6"
     assert report["parameters"]["event_batch_rows"] == 1
     assert report["trajectory_source"] == "frames"
     assert report["focus_particle_id"] == 801
@@ -100,7 +100,7 @@ def test_summary_and_svg_tools_read_one_completed_result(tmp_path: Path) -> None
     metadata_json = Path(str(report["metadata_json"]))
     assert "Trajectory detail: particle 801" in trajectory_svg.read_text(encoding="utf-8")
     assert "Boundary interactions: 1 rendered of 2" in events_svg.read_text(encoding="utf-8")
-    assert '"visualization_revision": "result_context_population_svg_v5"' in (
+    assert '"visualization_revision": "result_xyz_revolved_population_v6"' in (
         metadata_json.read_text(encoding="utf-8")
     )
 
@@ -274,7 +274,7 @@ def test_release_names_and_exact_id_file_share_one_population_across_clients(
         == view["population"]["selected_particles"]
         == 1
     )
-    assert receipt["source_names"] == ("later",) and receipt["source_ids"] == (1,)
+    assert receipt["source_names"] == ["later"] and receipt["source_ids"] == [1]
     assert receipt["particle_ids"] is None
     assert receipt["particle_ids_file"] == {
         "path": str(selection_path.resolve()),

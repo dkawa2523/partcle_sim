@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from chamber_particles.output import RESULT_SCHEMA_VERSION
 from chamber_particles.physics.catalog import describe_models
 from chamber_particles_tools.examples import EXAMPLE_NAMES
 
@@ -41,8 +42,8 @@ AUTHORITY_PATHS = (
     "technical_research.md",
     "solver/pyproject.toml",
     "solver/README.md",
-    "solver/docs/case_format_v3.md",
-    "solver/docs/result_format_v5.md",
+    "solver/docs/case_format.md",
+    "solver/docs/result_format.md",
     "solver/docs/physics_models.md",
     "solver/docs/numerics.md",
     "solver/docs/decisions.md",
@@ -51,6 +52,20 @@ AUTHORITY_PATHS = (
     "solver/tests/performance/README.md",
     "solver/tools/vv/comsol/README.md",
     "solver/src/chamber_particles/physics/catalog.py",
+    "solver/src/chamber_particles/preparation.py",
+    "solver/src/chamber_particles/dynamics.py",
+    "solver/src/chamber_particles/coordinates.py",
+    "solver/src/chamber_particles/fields/binding.py",
+    "solver/src/chamber_particles/fields/runtime.py",
+    "solver/src/chamber_particles/fields/temporal.py",
+    "solver/src/chamber_particles/geometry/domain.py",
+    "solver/src/chamber_particles/geometry/runtime.py",
+    "solver/src/chamber_particles_tools/csv_import/configuration.py",
+    "solver/src/chamber_particles_tools/csv_import/field_series.py",
+    "reviews/foundation_spacetime_design_2026-11-25.md",
+    "solver/docs/spacetime_field_design.md",
+    "solver/docs/rz_xyz_design.md",
+    "solver/docs/rz_xyz_preparation.md",
     "solver/src/chamber_particles/time_grid.py",
     "solver/src/chamber_particles/lifecycle.py",
     "solver/src/chamber_particles/output.py",
@@ -211,7 +226,7 @@ def _design_queries(catalog: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         },
         {
             "area": "result_reuse",
-            "decision": "Result schema 5, nested immutable manifest and reusable ResultCohort",
+            "decision": f"Result schema {RESULT_SCHEMA_VERSION}, explicit state basis, nested immutable manifest and reusable ResultCohort",
             "reason": "One source identity and exact selected population across analysis/export/view",
         },
         {
@@ -227,6 +242,7 @@ def _design_queries(catalog: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
             "limits": "; ".join(item["notes"])
             or "Declared coordinate/integrator and parameter requirements apply",
             "coordinates": list(item["coordinate_systems"]),
+            "motion_modes": list(item["motion_modes"]),
             "integrators": list(item["integrators"]),
             "required_parameters": list(item["required_parameters"]),
             "field_parameters": list(item["field_parameters"]),
@@ -237,13 +253,18 @@ def _design_queries(catalog: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     ]
     modules = [
         {
+            "module": "chamber_particles.preparation / dynamics / coordinates",
+            "owns": "Shared check/run preparation, resolved motion/query roles, same-stage field/physics and interval proofs",
+            "must_not": "Parent clock, accepted commit, writer or a second capability registry",
+        },
+        {
             "module": "chamber_particles.case / case_format",
             "owns": "Settings, canonical schema and logical hash",
             "must_not": "Provider interpretation or particle integration",
         },
         {
-            "module": "chamber_particles.fields / field_numerics",
-            "owns": "Support, stage sampling and one numerical field owner",
+            "module": "chamber_particles.fields: runtime/binding, spatial/temporal/intervals, element kernels",
+            "owns": "Required-field binding, spatial/time sampling, support and bounded ranges; element identity separate from node count",
             "must_not": "Field production or mesh repair",
         },
         {
@@ -252,7 +273,7 @@ def _design_queries(catalog: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
             "must_not": "I/O, field location or wall policy",
         },
         {
-            "module": "chamber_particles.geometry / events / boundaries",
+            "module": "chamber_particles.geometry: domain/runtime/connectivity/aabb_index/planar/revolved; events / boundaries",
             "owns": "First hit, event continuation and explicit post-hit law",
             "must_not": "Endpoint-only passage, nudge or invented event",
         },
@@ -338,12 +359,12 @@ def _design_queries(catalog: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         {
             "layer": "ResultView",
             "contents": "Final, interactions, saved frames/probes, context and immutable nested manifest",
-            "rule": "manifest_document() copies JSON; source_identity() owns derived receipts; strict result schema 5",
+            "rule": f"manifest_document() copies JSON; source_identity() owns derived receipts; strict result schema {RESULT_SCHEMA_VERSION}",
         },
         {
             "layer": "analysis",
             "contents": "ResultCohort, fates, first hit, terminal and repeated interactions",
-            "rule": "Reuse final/context and exact selection; computational count/weight, no inferred adhesion/flux",
+            "rule": "Reuse final/context and exact selection; physical density/flux requires explicit weight meaning, measure and capture window; no inferred adhesion",
         },
         {
             "layer": "visualization / report",
@@ -355,7 +376,7 @@ def _design_queries(catalog: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         {
             "package": "Installed input flow",
             "capability": "Own CSV mesh/field/source to runnable case",
-            "deliverable": "Mapping4 + source2 + recipe2 with explicit complete source-table set",
+            "deliverable": "Mapping5 with per-field snapshots + source2 + recipe2 with explicit complete source-table set",
             "gate": "Load/check/run from installed wheel",
         },
         {
@@ -380,7 +401,7 @@ def _design_queries(catalog: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     roadmap = [
         {
             "phase": "current",
-            "name": "0.5 CLI/Python input → result reuse",
+            "name": "0.5: XY/RZ, static RZ-to-XYZ, explicit sources and result reuse",
             "exit": "Bound final quality and installed-wheel receipts",
             "example_count": len(EXAMPLE_NAMES),
         },
@@ -390,8 +411,13 @@ def _design_queries(catalog: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
             "exit": "Inspect equations, prepare primitives, independent comparison; no fitted defaults",
         },
         {
+            "phase": "next",
+            "name": "Native tet4/P1tet, XYZ time fields and additional physical profiles",
+            "exit": "Independent input-to-result numerical/resource checks; static RZ-to-XYZ is a separate implemented profile",
+        },
+        {
             "phase": "future",
-            "name": "Full materials/floating V/Q, 3D, moving geometry, GPU",
+            "name": "Full materials/floating V/Q, moving geometry, GPU",
             "exit": "Separate model/design and independent scientific/resource evidence",
         },
     ]

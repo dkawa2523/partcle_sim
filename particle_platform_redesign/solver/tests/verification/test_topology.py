@@ -13,12 +13,10 @@ from chamber_particles.case_format import (
     Q1QuadLayout,
     RegularLayout,
 )
-from chamber_particles.fields import (
-    FieldLocationError,
-    PreparedFieldSet,
-    validate_periodic_field_seams,
-)
-from chamber_particles.geometry import PreparedGeometry, prepare_geometry
+from chamber_particles.fields.conditioning import FieldLocationError
+from chamber_particles.fields.runtime import PreparedFieldSet, validate_periodic_field_seams
+from chamber_particles.geometry.domain import PreparedGeometry
+from chamber_particles.geometry.runtime import prepare_geometry
 from chamber_particles.topology import (
     PreparedPeriodicTopology,
     TopologyPreparationError,

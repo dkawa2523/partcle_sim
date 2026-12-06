@@ -8,8 +8,8 @@ import pytest
 
 from chamber_particles import load_case
 from chamber_particles.case_format import BoundaryData, GeometryData
-from chamber_particles.geometry import (
-    GeometryPreparationError,
+from chamber_particles.geometry.domain import GeometryPreparationError
+from chamber_particles.geometry.runtime import (
     centers_respect_contact_radius,
     classify_point,
     contact_normals_for_candidates,

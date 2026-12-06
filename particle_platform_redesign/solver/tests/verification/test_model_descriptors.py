@@ -70,7 +70,12 @@ def test_advertised_selector_keys_resolve_and_describe_the_selected_model(
     descriptor: ModelDescriptor,
 ) -> None:
     for coordinate in descriptor.coordinate_systems:
-        plan = resolve_physics_plan(_models(descriptor), coordinate)
+        motion = (
+            descriptor.motion_modes[0]
+            if descriptor.motion_modes == ("axisymmetric_rz_xyz",)
+            else None
+        )
+        plan = resolve_physics_plan(_models(descriptor), coordinate, motion_mode=motion)
         selected = plan.resolved_models()[descriptor.category]
         assert selected["model"] == descriptor.model
         assert selected["revision"] == descriptor.revision
@@ -99,6 +104,26 @@ def test_advertised_selector_keys_resolve_and_describe_the_selected_model(
         certificate_roles = descriptor.certificates
         assert set(certificate_roles.local_applicability_fields) <= set(descriptor.field_parameters)
         assert set(certificate_roles.local_additive_fields) <= set(descriptor.field_parameters)
+
+
+@pytest.mark.parametrize(
+    "descriptor",
+    [item for item in describe_models() if "axisymmetric_rz_xyz" in item.motion_modes],
+    ids=lambda item: item.revision,
+)
+def test_advertised_xyz_motion_keeps_rz_input_roles_and_resolves_all_selected_categories(
+    descriptor,
+):
+    models = _models(descriptor)
+    if descriptor.category == "gravity_buoyancy":
+        models[descriptor.category]["gravity_m_s2"] = [0.0, 0.0, -9.80665]
+    plan = resolve_physics_plan(models, "axisymmetric_rz", motion_mode="axisymmetric_rz_xyz")
+    assert plan.state_dimension == 3
+    assert plan.resolved_models()[descriptor.category]["revision"] == descriptor.revision
+    assert all(
+        field.stored_basis in ("scalar", "axisymmetric_rz") for field in plan.required_fields
+    )
+    assert all(len(field.components) in (1, 2) for field in plan.required_fields)
 
 
 def test_model_descriptions_are_immutable_serializable_and_include_pair_constraints() -> None:

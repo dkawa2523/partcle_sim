@@ -1,0 +1,208 @@
+{
+  "scope": "static axisymmetric RZ background / Cartesian XYZ state; Windows local verification",
+  "source_condition": "Frozen production src, pyproject and uv.lock; bound A/P sensitivity plan and installed wheel source checks",
+  "gates": {
+    "lock": {
+      "exit_code": 0,
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/final_lock.log",
+      "sha256": "5b3e04a21050b7ef7c503d6b2006acf3e7ebe4d79c0332693971f5758ab8a134"
+    },
+    "ruff_format": {
+      "exit_code": 0,
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/final_ruff_format.log",
+      "sha256": "0abc1416b14ddce586274ce2e150ffe55a202d99980c9da5aa04644899b2ace9"
+    },
+    "ruff_check": {
+      "exit_code": 0,
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/final_ruff_check.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    "type": {
+      "exit_code": 0,
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/final_type.log",
+      "sha256": "328f918ffa44c11b8981f199e79085d70866da46d1e548910699963c22042199"
+    },
+    "imports": {
+      "exit_code": 0,
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/final_imports.log",
+      "sha256": "d0c3c6ce3885b6887fc7081463e7ec9d8b8f7f0fca2b83f9a456ea30b88762d4"
+    },
+    "complexity": {
+      "exit_code": 0,
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/final_complexity.log",
+      "sha256": "3f4a894e282f8a6bb1e94bb72958dc87f996f36b7cbbb0eee9a52ac4f6e0d117"
+    },
+    "docs": {
+      "exit_code": 0,
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/final_docs.log",
+      "sha256": "fb1b968506aeeaa1dabdd168afe4a239791ec4a4db089995e2c41d72d644d24e"
+    }
+  },
+  "core_scenarios": {
+    "passed": 1483,
+    "skipped": 1,
+    "warnings": 1,
+    "elapsed_s": 718.84,
+    "path": ".artifacts/rz_xyz_goal_2026_11_26/full_suite_final.log",
+    "sha256": "12a04c3bfba37c00966fc3a69e5306041e0937d187919a32634b11419ebb0c7f"
+  },
+  "skip_scope": {
+    "reason": "Windows denies replacing a file while its original read handle is open",
+    "independent_rerun": {
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/windows_integrity_scope_verified.log",
+      "sha256": "e9c68208c53e77a60ded1bc6b09777c6ff920ceeef81be8fc1be129d3b153b25"
+    }
+  },
+  "warning_scope": "Existing invalid scalar-budget rejection test deliberately supplies an overflowing time scale; RuntimeWarning retained",
+  "external_tools": {
+    "passed": 168,
+    "elapsed_s": 66.06,
+    "path": ".artifacts/rz_xyz_goal_2026_11_26/external_suite_corrected.log",
+    "sha256": "6f1309fb34e065f0802b27979fef7cece035672b271609af9fe3b278bc1b2d89"
+  },
+  "external_initial_failure": {
+    "failed": 8,
+    "passed": 160,
+    "reason": "RZ fixture basis transfer and reviewed deterministic execution-policy revisions needed explicit current binding",
+    "log": {
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/external_suite_final.log",
+      "sha256": "57b715f0dc5072f364f313e056dc7c90d3df2dcad351cac6d9b2a8fc13a2b0e0"
+    },
+    "test_semantics_preserved": true
+  },
+  "documents_report": {
+    "passed": 24,
+    "documents": 48,
+    "skills": 4,
+    "log": {
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/final_doc_report_tests.log",
+      "sha256": "f4ed0da80526b14be4dce158d8fc13b01682a3d11f4a18ad1070ad3daddaa790"
+    }
+  },
+  "installed_distribution": {
+    "review": "evidence/rz_xyz_2026_11_26/distribution_review.md",
+    "wheel_sha256": "8ff90e5e109a5fc043f772b939cbe24059be50864919c82915fb142c0753aefe",
+    "seven_examples_and_own_xyz_generation_expansion": true
+  },
+  "ap_final_full_window": {
+    "path": ".artifacts/rz_xyz_goal_2026_11_26/ap/current/final_public_workflows.json",
+    "sha256": "682d94cba929183412d69308cd26c167c78473a97d2dc27071a5d485c75c1470"
+  },
+  "report": {
+    "snapshot_sha256": "010f50126c112dbfb1360d457f56d3c5f8524797ccf5a23c0ee5a96fbebcb935",
+    "build_manifest": {
+      "path": "../report_app/dist/data-app-build.json",
+      "sha256": "4cc0b528cc0157b0b2f4412a97cff43a25939a262d4bc2fa02dc65f73787bbe9"
+    },
+    "build_log": {
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/report_build_final.log",
+      "sha256": "12b52acf92f93d5e5f70b193137fc71ac42b7511017a81dbe1119c5947b4099b"
+    },
+    "build_kind": "separate-data-v1",
+    "served_snapshot_bytes_equal": true,
+    "official_runtime": "Data prebuilt via existing WSL Linux Node 24.22.3; Windows path validation rejection retained, guards unchanged",
+    "ui_checked": [
+      "Chrome desktop ~833px window",
+      "390px responsive layout",
+      "current source-generate paragraph",
+      "state/geometry and schema explanation",
+      "Source overview and Evidence flow on earlier same-layout build",
+      "A full-case XYZ viewer:251 eligible of287,36escaped,3D rotate"
+    ],
+    "source_menu_scope": "Latest copy/authority changes preserved existing component/query bindings; no publication or sharing change",
+    "live_preview": "http://127.0.0.1:8766/"
+  },
+  "reviews": {
+    "user": "evidence/rz_xyz_2026_11_26/user_review.md",
+    "implementation_physics_distribution": "evidence/rz_xyz_2026_11_26/distribution_review.md",
+    "scientific_readout": "ap/pre_event_native_clock/case{A,P}_final_deterministic_readout_v2.json",
+    "adopted_R0_R1_R2_gap_review": "Independent review compared adopted acceptance to public paths, equations/events/source/results/installed use; no new executable MUST beyond ongoing aggregation/record closeout"
+  },
+  "not_claimed": [
+    "remote CI / Linux solver execution",
+    "whole-scale performance matrix",
+    "common-noise/full-wall 3D COMSOL population parity",
+    "continuous OU first-passage certification",
+    "device adhesion / experimental validation"
+  ],
+  "ap_xyz_numerical_sensitivity": {
+    "runs": 80,
+    "particle_failures": 0,
+    "all287_complete_each_run": true,
+    "summary": {
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/ap_xyz_sensitivity/summary.json",
+      "sha256": "48cc130d3235bfeb3658515b8f99abb0969e1e1a4817bf0990d86c060b1ec6a5"
+    },
+    "plan": {
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/ap_xyz_sensitivity/plan.json",
+      "sha256": "b3139e746512b4300d086dd454819462b2e8238c81ba5eeefccbc1af2ff5300b"
+    },
+    "source_before": {
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/ap_xyz_sensitivity/source_before.json",
+      "sha256": "359aa7efd3ad5e873e6823ff4edec2ed2c2cee8bf4052c64e6b25f5c7cb0ef97"
+    },
+    "source_after": {
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/ap_xyz_sensitivity/source_after.json",
+      "sha256": "d1d8ff15922359f71c3913324f785eb1e6c9daf41289ec918baa54244e4b9225"
+    },
+    "source_unchanged": true,
+    "source_map_current_bytes_match": true,
+    "adjacent_contrasts": {
+      "A": {
+        "h1us_d2__h0p5us_d2": {
+          "point_screen": "PASS",
+          "all_seed_precision_resolved": false
+        },
+        "h0p5us_d2__h0p25us_d2": {
+          "point_screen": "PASS",
+          "all_seed_precision_resolved": false
+        },
+        "h0p25us_d2__h0p25us_d3": {
+          "point_screen": "PASS",
+          "all_seed_precision_resolved": false
+        },
+        "h0p25us_d3__h0p25us_d4": {
+          "point_screen": "PASS",
+          "all_seed_precision_resolved": false
+        }
+      },
+      "P": {
+        "h1us_d2__h0p5us_d2": {
+          "point_screen": "PASS",
+          "all_seed_precision_resolved": false
+        },
+        "h0p5us_d2__h0p25us_d2": {
+          "point_screen": "PASS",
+          "all_seed_precision_resolved": false
+        },
+        "h0p25us_d2__h0p25us_d3": {
+          "point_screen": "PASS",
+          "all_seed_precision_resolved": false
+        },
+        "h0p25us_d3__h0p25us_d4": {
+          "point_screen": "PASS",
+          "all_seed_precision_resolved": false
+        }
+      }
+    },
+    "meaning": "Preregistered provisional point screening only; some seed-level uncertainty remains wider than margin. No formal statistical equivalence, strong-path convergence or native accuracy certification.",
+    "limits": [
+      "5/9 native white-limit evidence was 2D; no new native 3D Brownian covariance qualification",
+      "RZ P1 field/native recovery and literal-force model differences held fixed, not tested by h/depth study",
+      "same seed label across h does not couple Brownian paths; no particlewise trajectory RMS/strong order",
+      "only 8 independent replica seeds per profile; pointwise t intervals are approximate seed-level indicators, not distribution-free or simultaneous equivalence confidence",
+      "source weight is computational model weight; no adhesion/physical flux claim",
+      "Zero empirical seed variance is not a probability bound on unobserved rare outcomes; pointwise t intervals are not a simultaneous equivalence test."
+    ]
+  },
+  "ap_native_deterministic_readouts": {
+    "A": {
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/ap/pre_event_native_clock/caseA_final_deterministic_readout_v2.json",
+      "sha256": "aaf1f7f6a915b4f56d73825d9689d5020b4b316ae0cb64510c2c43e5c711e56a"
+    },
+    "P": {
+      "path": ".artifacts/rz_xyz_goal_2026_11_26/ap/pre_event_native_clock/caseP_final_deterministic_readout_v2.json",
+      "sha256": "797cd7ae1386db307cc15826feb75442f7ff69dc21837cb17fbbc30da1e3ecbe"
+    }
+  }
+}

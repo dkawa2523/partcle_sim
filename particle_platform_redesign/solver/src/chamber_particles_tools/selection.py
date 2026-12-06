@@ -46,9 +46,9 @@ class ResultCohort:
     def selection_document(self) -> dict[str, object]:
         """Return independent JSON metadata for the resolved selection inputs."""
         return {
-            "source_ids": self.source_ids,
-            "source_names": self.source_names,
-            "particle_ids": self.particle_ids,
+            "source_ids": None if self.source_ids is None else list(self.source_ids),
+            "source_names": None if self.source_names is None else list(self.source_names),
+            "particle_ids": None if self.particle_ids is None else list(self.particle_ids),
             "particle_ids_file": None
             if self.particle_ids_file is None
             else asdict(self.particle_ids_file),
@@ -182,6 +182,9 @@ def result_labels(context: ResultContext) -> dict[str, object]:
             for item in context.boundaries
         ],
         "axis_policy": context.axis_policy,
+        "motion_mode": context.motion_mode,
+        "state_basis": context.state_basis,
+        "state_components": list(context.state_components),
     }
 
 

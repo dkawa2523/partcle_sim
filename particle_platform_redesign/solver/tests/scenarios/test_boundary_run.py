@@ -9,8 +9,13 @@ import pytest
 import yaml
 
 from chamber_particles import SimulationError, load_case, open_result, simulate
-from chamber_particles.boundaries import half_range_maxwell_flux_velocity
+from chamber_particles.boundaries import (
+    BOUNDARY_ALGORITHM_REVISION,
+    half_range_maxwell_flux_velocity,
+)
 from chamber_particles.case_format import BoundaryData, write
+from chamber_particles.events import EVENT_ALGORITHM_REVISION
+from chamber_particles.geometry.runtime import GEOMETRY_ALGORITHM_REVISION
 from chamber_particles.rng import (
     WALL_MAXWELL_NORMAL_STREAM,
     WALL_MAXWELL_TANGENTIAL_STREAM,
@@ -68,11 +73,9 @@ def test_c07_stick_event_and_terminal_state_are_published_by_public_api(
     np.testing.assert_array_equal(final.kinematics_valid, [1])
     assert result.manifest["counts"]["boundary_events"] == 1
     assert result.manifest["lifecycle_counts"]["stuck"] == 1
-    assert result.manifest["geometry_algorithm_revision"] == "line_boundary_capsule_contact_bvh_v8"
-    assert result.manifest["event_algorithm_revision"] == (
-        "line_quadratic_curved_capsule_periodic_first_hit_v23"
-    )
-    assert result.manifest["boundary_algorithm_revision"] == "contact_wall_laws_v8"
+    assert result.manifest["geometry_algorithm_revision"] == GEOMETRY_ALGORITHM_REVISION
+    assert result.manifest["event_algorithm_revision"] == (EVENT_ALGORITHM_REVISION)
+    assert result.manifest["boundary_algorithm_revision"] == BOUNDARY_ALGORITHM_REVISION
     memory_plan = result.manifest_document()["memory_plan"]
     assert memory_plan["geometry_preparation_transient_bytes"] > 0
     assert memory_plan["components"]["prepared_geometry"] > 0
@@ -247,7 +250,7 @@ def test_maxwell_thermal_reflection_is_output_schedule_independent(
         scheduled.read_final().velocity_m_s,
         disabled.read_final().velocity_m_s,
     )
-    assert scheduled.manifest["boundary_algorithm_revision"] == "contact_wall_laws_v8"
+    assert scheduled.manifest["boundary_algorithm_revision"] == BOUNDARY_ALGORITHM_REVISION
     assert scheduled.manifest["rng_algorithm_revision"] == "philox4x32_10_v2"
     assert scheduled.manifest["random_draw_kinds"]["wall_maxwell_normal"] == (
         WALL_MAXWELL_NORMAL_STREAM
@@ -505,6 +508,7 @@ def _make_rz_axis_seam_case(
         case.data.sources[0],
         position_m=np.asarray([position_m], dtype="<f8"),
         velocity_m_s=np.asarray([velocity_m_s], dtype="<f8"),
+        state_basis="cylindrical_rz",
     )
     data_path = path.parent / "rz-case.h5"
     info = write(

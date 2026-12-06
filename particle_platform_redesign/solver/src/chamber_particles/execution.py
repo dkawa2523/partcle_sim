@@ -26,13 +26,13 @@ from .cpu import (
     CpuMemoryPlan,
     ParticleState,
 )
+from .errors import EngineError
 from .output import (
     BoundaryEvents,
     FailureEvents,
     ResultWriter,
 )
 from .transport import (
-    EngineError,
     PreparedTransport,
     _advance_active_slabs,
     _advance_particle_slab,

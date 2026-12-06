@@ -469,7 +469,9 @@ def _stokes_case(
         fields.append(updated)
 
     source = replace(
-        case.data.sources[0], position_m=case.data.sources[0].position_m + radial_shift
+        case.data.sources[0],
+        position_m=case.data.sources[0].position_m + radial_shift,
+        state_basis="cylindrical_rz" if coordinate_system == "axisymmetric_rz" else "cartesian_xy",
     )
     data_path = paths.case_path.with_name("stokes-cunningham.h5")
     info = write(

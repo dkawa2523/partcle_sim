@@ -10,6 +10,7 @@ import yaml
 
 from chamber_particles import CaseError, load_case, open_result, simulate
 from chamber_particles.case_format import RealizedSurfaceSource, write
+from chamber_particles.sources import SOURCE_ALGORITHM_REVISION
 from tests.verification.microcases import materialize_microcase
 
 
@@ -36,9 +37,7 @@ def test_c08_surface_departure_reflection_and_reimpact_use_one_event_path(
     np.testing.assert_array_equal(boundary.velocity_post_m_s, [[-1.0, 0.0], [0.0, 0.0]])
     np.testing.assert_allclose(final.position_m, [[0.0, 0.5]], rtol=0.0, atol=3.0e-16)
     np.testing.assert_array_equal(final.lifecycle, [2])
-    assert result.manifest["source_algorithm_revision"] == (
-        "realized_internal_surface_contact_schedule_v5"
-    )
+    assert result.manifest["source_algorithm_revision"] == (SOURCE_ALGORITHM_REVISION)
     assert result.manifest["rng_algorithm_revision"] == "philox4x32_10_v2"
     assert result.manifest["boundary_interactions"]["wall_events"] == 2
     memory_plan = result.manifest["memory_plan"]

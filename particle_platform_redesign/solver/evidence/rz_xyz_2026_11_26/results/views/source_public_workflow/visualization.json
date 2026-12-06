@@ -1,0 +1,123 @@
+{
+  "boundary_events": 32,
+  "boundary_events_svg": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\xyz_source_public_workflow_20261126\\view\\boundary_events.svg",
+  "context": {
+    "content_hash": "sha256:c3a0d22a33bca5005540914b36c0df99eb7d7a684050ca4d244ea1d0cce5b186",
+    "file_sha256": "sha256:126ec8f4d327cf8f76228b54f44787504e33bbeb1f43341ee9966b8df24f415f",
+    "path": "context.h5",
+    "state_dimension": 3
+  },
+  "event_selection": {
+    "boundary_map": "smallest BLAKE2b-128 ranks of time_s/particle_id/event_ordinal",
+    "display_order": "time_s/particle_id/event_ordinal",
+    "max_points_per_view": 5000,
+    "trajectory": "first physical events by time_s/particle_id/event_ordinal"
+  },
+  "focus_particle_id": 100,
+  "index_html": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\xyz_source_public_workflow_20261126\\view\\index.html",
+  "labels": {
+    "axis_policy": "none",
+    "boundaries": [
+      {
+        "boundary_id": 10,
+        "group_name": "outlet",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 20,
+        "group_name": "outlet",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 30,
+        "group_name": "outlet",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 40,
+        "group_name": "outlet",
+        "material_id": 0
+      }
+    ],
+    "boundary_conditions": [
+      {
+        "contact_geometry": "particle_center",
+        "group_name": "outlet",
+        "law": "escape",
+        "parameters": {},
+        "priority": 10
+      }
+    ],
+    "motion_mode": "axisymmetric_rz_xyz",
+    "sources": [
+      {
+        "kind": "table",
+        "name": "population",
+        "particle_count": 32,
+        "source_id": 0,
+        "table": "generated",
+        "weight_meaning": "physical_particle_count"
+      }
+    ],
+    "state_basis": "cartesian_xyz",
+    "state_components": [
+      "x",
+      "y",
+      "z"
+    ]
+  },
+  "metadata_json": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\xyz_source_public_workflow_20261126\\view\\visualization.json",
+  "parameters": {
+    "detail": true,
+    "event_batch_rows": 4096,
+    "max_event_points": 5000,
+    "max_particle_points": 5000,
+    "max_surface_triangles": 100000,
+    "max_trajectory_points": 5000,
+    "particle_ids": null,
+    "particle_ids_file": null,
+    "requested_focus_particle_id": null,
+    "source_ids": null,
+    "source_names": null,
+    "surface_angular_sectors": 12
+  },
+  "population": {
+    "binned_positions": 0,
+    "cells_per_axis": 70,
+    "finite_valid_positions": 0,
+    "meaning": "all finite active/stuck/held final positions binned; dominant lifecycle color; computational counts, not concentration",
+    "omitted_nonspatial_or_pending": 32,
+    "outside_geometry_bounds": 0,
+    "rendered_cells": 0,
+    "selected_particles": 32
+  },
+  "population_svg": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\xyz_source_public_workflow_20261126\\view\\population.svg",
+  "projection_basis": "cylindrical_rz",
+  "rendered_boundary_points": 32,
+  "source_manifest_sha256": "sha256:29ff301331cbc39e388ad2076c25656ba6512cfa7e1f4883eaa3a5005f1f8152",
+  "surface_mesh_json": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\xyz_source_public_workflow_20261126\\view\\surface_mesh.json",
+  "trajectory_meaning": "saved positions only; gaps and recorded interactions break chords; no reconstructed Brownian path",
+  "trajectory_points": 1,
+  "trajectory_source": "frames",
+  "trajectory_svg": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\xyz_source_public_workflow_20261126\\view\\trajectory.svg",
+  "trajectory_truncated": false,
+  "verification": {
+    "content_files": {
+      "context.h5": "sha256:126ec8f4d327cf8f76228b54f44787504e33bbeb1f43341ee9966b8df24f415f",
+      "final.h5": "sha256:1610bd4dd4da66b0830998a7976bfb5852948724dba9b39bae7b9bcbbaf6f721",
+      "segments/epoch-000000.h5": "sha256:b813c3dfcf5cc590e378fd6fed1f92cc2d0f90cd0581267077554b3934bcd764"
+    },
+    "scope": "all_payload_file_bytes",
+    "semantics": "SHA-256 checked on the same open handle as each read; no guarantee against concurrent in-place writes."
+  },
+  "visualization_revision": "result_xyz_revolved_population_v6",
+  "xyz_view": {
+    "displayed_particles": 0,
+    "eligible_particles": 0,
+    "max_chord_deviation_m": 0.0681483474218634,
+    "selection": "evenly spaced indices in canonical particle-ID order; display sampling only",
+    "surface_triangles": 96,
+    "surface_vertices": 48,
+    "trajectory_meaning": "saved XYZ positions; breaks at gaps, terminal states and recorded interactions"
+  }
+}

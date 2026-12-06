@@ -1,0 +1,1123 @@
+{
+  "scope": "Additional observed quantities and static-figure QA from frozen main50kresults; no simulation or production/source edits",
+  "producer_sha256": "555fdc0cfed248d80a5b8810614ccd6d16caf0fe960457937efd184acfcbff6b",
+  "cases": {
+    "A": {
+      "rz": {
+        "primary_metrics": {
+          "fate.pending": 0.0,
+          "fate.active": 0.0,
+          "fate.stuck": 0.88172,
+          "fate.escaped": 0.11828,
+          "fate.failed": 0.0,
+          "fate.held": 0.0,
+          "capture_boundary.6": 0.14184,
+          "capture_boundary.8": 0.2409,
+          "capture_boundary.28": 0.00178,
+          "capture_boundary.29": 0.00526,
+          "capture_boundary.32": 0.00128,
+          "capture_boundary.33": 0.29258,
+          "capture_boundary.34": 0.00714,
+          "capture_boundary.36": 0.00582,
+          "capture_boundary.37": 0.03424,
+          "capture_boundary.38": 0.00832,
+          "capture_boundary.40": 0.00782,
+          "capture_boundary.41": 0.11594,
+          "capture_boundary.45": 0.00716,
+          "capture_boundary.46": 0.00528,
+          "capture_boundary.47": 0.00636,
+          "escape_boundary.35": 0.11828,
+          "restricted_active_time_s": 0.00020379440633235967,
+          "capture_median_s": 0.00014822701636221368,
+          "first_hit_median_s": 7.000525645093871E-05
+        },
+        "wall_reflection_diagnostics": {
+          "coverage": {
+            "probabilistic_stick_reflections": 41958,
+            "excluded_multiple_incident_facets": 0,
+            "excluded_zero_or_nonfinite_speed_normal": 0,
+            "cosine_outside_roundoff_tolerant_unit_interval": 0,
+            "maximum_absolute_speed_ratio_error": 4.440892098500626E-16
+          },
+          "eligible_events": 41958,
+          "particles_with_eligible_reflections": 23525,
+          "mu": {
+            "event_weighted_mean": 0.6363634652172167,
+            "particle_cluster_se_approx": 0.00150153409233884
+          },
+          "mu_squared": {
+            "event_weighted_mean": 0.4995091147891994,
+            "particle_cluster_se_approx": 0.001721572754485806
+          },
+          "speed_ratio": {
+            "event_weighted_mean": 1.0,
+            "particle_cluster_se_approx": 4.1563491806596427E-19
+          },
+          "normalization": "mu=-(v_post dot outward_normal)/|v_pre|; single-facet nonterminal probabilistic_stick reflections only",
+          "uncertainty": "ratio-of-sums particle-cluster approximate SE; repeated hits are not independent samples",
+          "independent_law_moments": {
+            "mean_mu": 0.6366197723675814,
+            "mean_mu_squared": 0.5,
+            "mean_speed_ratio": 1.0,
+            "law": "uniform inward planar angle"
+          }
+        }
+      },
+      "xyz": {
+        "primary_metrics": {
+          "fate.pending": 0.0,
+          "fate.active": 0.0,
+          "fate.stuck": 0.8611,
+          "fate.escaped": 0.1389,
+          "fate.failed": 0.0,
+          "fate.held": 0.0,
+          "capture_boundary.6": 0.09114,
+          "capture_boundary.8": 0.19606,
+          "capture_boundary.28": 0.0017,
+          "capture_boundary.29": 0.0052,
+          "capture_boundary.32": 0.00086,
+          "capture_boundary.33": 0.29488,
+          "capture_boundary.34": 0.0063,
+          "capture_boundary.36": 0.00772,
+          "capture_boundary.37": 0.04944,
+          "capture_boundary.38": 0.01156,
+          "capture_boundary.40": 0.01142,
+          "capture_boundary.41": 0.16576,
+          "capture_boundary.45": 0.00664,
+          "capture_boundary.46": 0.00498,
+          "capture_boundary.47": 0.00744,
+          "escape_boundary.35": 0.1389,
+          "restricted_active_time_s": 0.00018543673849750819,
+          "capture_median_s": 0.0001409400605451883,
+          "first_hit_median_s": 6.974876586559548E-05
+        },
+        "wall_reflection_diagnostics": {
+          "coverage": {
+            "probabilistic_stick_reflections": 40334,
+            "excluded_multiple_incident_facets": 0,
+            "excluded_zero_or_nonfinite_speed_normal": 0,
+            "cosine_outside_roundoff_tolerant_unit_interval": 0,
+            "maximum_absolute_speed_ratio_error": 6.661338147750939E-16
+          },
+          "eligible_events": 40334,
+          "particles_with_eligible_reflections": 23366,
+          "mu": {
+            "event_weighted_mean": 0.5012449096992078,
+            "particle_cluster_se_approx": 0.0014426367571081361
+          },
+          "mu_squared": {
+            "event_weighted_mean": 0.3348115461018298,
+            "particle_cluster_se_approx": 0.0014920058443535513
+          },
+          "speed_ratio": {
+            "event_weighted_mean": 1.0,
+            "particle_cluster_se_approx": 5.531244396502467E-19
+          },
+          "normalization": "mu=-(v_post dot outward_normal)/|v_pre|; single-facet nonterminal probabilistic_stick reflections only",
+          "uncertainty": "ratio-of-sums particle-cluster approximate SE; repeated hits are not independent samples",
+          "independent_law_moments": {
+            "mean_mu": 0.5,
+            "mean_mu_squared": 0.3333333333333333,
+            "mean_speed_ratio": 1.0,
+            "law": "uniform inward solid angle"
+          }
+        }
+      },
+      "paired_primary": {
+        "capture_boundary.28": {
+          "xyz_minus_rz": -8E-05,
+          "paired_particle_se_approx": 0.0002622999199865691,
+          "approximate_normal_95_interval": [
+            -0.0005941078431736754,
+            0.0004341078431736754
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.29": {
+          "xyz_minus_rz": -6E-05,
+          "paired_particle_se_approx": 0.00045122499939609026,
+          "approximate_normal_95_interval": [
+            -0.0009444009988163369,
+            0.0008244009988163368
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.32": {
+          "xyz_minus_rz": -0.00042,
+          "paired_particle_se_approx": 0.00020687515062606948,
+          "approximate_normal_95_interval": [
+            -0.0008254752952270962,
+            -1.4524704772903854E-05
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.33": {
+          "xyz_minus_rz": 0.0023,
+          "paired_particle_se_approx": 0.002543152286527696,
+          "approximate_normal_95_interval": [
+            -0.0026845784815942844,
+            0.007284578481594284
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.34": {
+          "xyz_minus_rz": -0.00084,
+          "paired_particle_se_approx": 0.0005138007082744792,
+          "approximate_normal_95_interval": [
+            -0.0018470493882179794,
+            0.0001670493882179793
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.36": {
+          "xyz_minus_rz": 0.0019,
+          "paired_particle_se_approx": 0.0005187804763709341,
+          "approximate_normal_95_interval": [
+            0.0008831902663129693,
+            0.0029168097336870306
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.37": {
+          "xyz_minus_rz": 0.0152,
+          "paired_particle_se_approx": 0.0012365313502680003,
+          "approximate_normal_95_interval": [
+            0.012776398553474719,
+            0.01762360144652528
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.38": {
+          "xyz_minus_rz": 0.00324,
+          "paired_particle_se_approx": 0.0006246581880973299,
+          "approximate_normal_95_interval": [
+            0.0020156699513292336,
+            0.004464330048670766
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.40": {
+          "xyz_minus_rz": 0.0036,
+          "paired_particle_se_approx": 0.0006168860599561472,
+          "approximate_normal_95_interval": [
+            0.0023909033224859513,
+            0.004809096677514049
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.41": {
+          "xyz_minus_rz": 0.04982,
+          "paired_particle_se_approx": 0.002103437149276588,
+          "approximate_normal_95_interval": [
+            0.04569726318741789,
+            0.05394273681258212
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.45": {
+          "xyz_minus_rz": -0.00052,
+          "paired_particle_se_approx": 0.000519230184022154,
+          "approximate_normal_95_interval": [
+            -0.0015376911606834217,
+            0.000497691160683422
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.46": {
+          "xyz_minus_rz": -0.0003,
+          "paired_particle_se_approx": 0.0004503357148229761,
+          "approximate_normal_95_interval": [
+            -0.0011826580010530332,
+            0.0005826580010530331
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.47": {
+          "xyz_minus_rz": 0.00108,
+          "paired_particle_se_approx": 0.0005192129270745027,
+          "approximate_normal_95_interval": [
+            6.234266293397481E-05,
+            0.0020976573370660254
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.6": {
+          "xyz_minus_rz": -0.0507,
+          "paired_particle_se_approx": 0.001904379881550597,
+          "approximate_normal_95_interval": [
+            -0.05443258456783917,
+            -0.04696741543216083
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.8": {
+          "xyz_minus_rz": -0.04484,
+          "paired_particle_se_approx": 0.002564511458812467,
+          "approximate_normal_95_interval": [
+            -0.049866442459272436,
+            -0.03981355754072756
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "escape_boundary.35": {
+          "xyz_minus_rz": 0.02062,
+          "paired_particle_se_approx": 0.0019384456307643167,
+          "approximate_normal_95_interval": [
+            0.016820646563701937,
+            0.02441935343629806
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "fate.active": {
+          "xyz_minus_rz": 0.0,
+          "paired_particle_se_approx": 0.0,
+          "approximate_normal_95_interval": [
+            0.0,
+            0.0
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "fate.escaped": {
+          "xyz_minus_rz": 0.02062,
+          "paired_particle_se_approx": 0.0019384456307643167,
+          "approximate_normal_95_interval": [
+            0.016820646563701937,
+            0.02441935343629806
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "fate.failed": {
+          "xyz_minus_rz": 0.0,
+          "paired_particle_se_approx": 0.0,
+          "approximate_normal_95_interval": [
+            0.0,
+            0.0
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "fate.held": {
+          "xyz_minus_rz": 0.0,
+          "paired_particle_se_approx": 0.0,
+          "approximate_normal_95_interval": [
+            0.0,
+            0.0
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "fate.pending": {
+          "xyz_minus_rz": 0.0,
+          "paired_particle_se_approx": 0.0,
+          "approximate_normal_95_interval": [
+            0.0,
+            0.0
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "fate.stuck": {
+          "xyz_minus_rz": -0.02062,
+          "paired_particle_se_approx": 0.0019384456307643167,
+          "approximate_normal_95_interval": [
+            -0.02441935343629806,
+            -0.016820646563701937
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "restricted_active_time_s": {
+          "xyz_minus_rz": -1.8357667834851474E-05,
+          "paired_particle_se_approx": 8.168496636800254E-07,
+          "approximate_normal_95_interval": [
+            -1.9958693175664323E-05,
+            -1.6756642494038624E-05
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_median_s": {
+          "rz": 0.00014822701636221368,
+          "xyz": 0.0001409400605451883,
+          "xyz_minus_rz": -7.286955817025392E-06,
+          "meaning": "conditional quantiles of each run's own eligible subpopulation; no paired quantile SE asserted"
+        },
+        "first_hit_median_s": {
+          "rz": 7.000525645093871E-05,
+          "xyz": 6.974876586559548E-05,
+          "xyz_minus_rz": -2.564905853432288E-07,
+          "meaning": "conditional quantiles of each run's own eligible subpopulation; no paired quantile SE asserted"
+        }
+      },
+      "curve_differences": {
+        "active_fraction": {
+          "maximum_absolute_difference_pp": 3.900000000000001,
+          "signed_difference_at_maximum_pp": -3.900000000000001,
+          "time_s": 0.00033999999999999997
+        },
+        "first_hit_cdf": {
+          "maximum_absolute_difference_pp": 1.8320000000000003,
+          "signed_difference_at_maximum_pp": 1.8320000000000003,
+          "time_s": 0.00022999999999999998
+        },
+        "capture_cdf": {
+          "maximum_absolute_difference_pp": 2.415999999999996,
+          "signed_difference_at_maximum_pp": 2.415999999999996,
+          "time_s": 0.0003
+        },
+        "escape_cdf": {
+          "maximum_absolute_difference_pp": 2.1679999999999993,
+          "signed_difference_at_maximum_pp": 2.1679999999999993,
+          "time_s": 0.00049
+        }
+      },
+      "xyz_active_angular_and_state": {
+        "0": {
+          "actual_time_s": 0.0,
+          "active_particles": 50000,
+          "circular_sd_degrees": 0.0802154378625376,
+          "azimuthal_velocity_m_s_quantiles_p10_p50_p90": [
+            -6.621757616586264E-22,
+            0.0,
+            6.62134651411668E-22
+          ],
+          "charge_e_quantiles_p10_p50_p90": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "conditioning": "own finite active survivors"
+        },
+        "1e-05": {
+          "actual_time_s": 9.999999999999999E-06,
+          "active_particles": 49064,
+          "circular_sd_degrees": 0.5123178579702029,
+          "azimuthal_velocity_m_s_quantiles_p10_p50_p90": [
+            -314.02618220309125,
+            1.3629353161880204,
+            315.93807303808455
+          ],
+          "charge_e_quantiles_p10_p50_p90": [
+            -1.4926238681467372,
+            -1.2818278906039775,
+            -1.1168007089453778
+          ],
+          "conditioning": "own finite active survivors"
+        },
+        "5e-05": {
+          "actual_time_s": 4.9999999999999996E-05,
+          "active_particles": 37177,
+          "circular_sd_degrees": 5.25155521209964,
+          "azimuthal_velocity_m_s_quantiles_p10_p50_p90": [
+            -678.8172061487668,
+            1.7815624692364955,
+            679.2532612100696
+          ],
+          "charge_e_quantiles_p10_p50_p90": [
+            -4.664987657089611,
+            -3.764257067257647,
+            -1.9830110540817811
+          ],
+          "conditioning": "own finite active survivors"
+        },
+        "0.0001": {
+          "actual_time_s": 9.999999999999999E-05,
+          "active_particles": 33303,
+          "circular_sd_degrees": 15.115041489733878,
+          "azimuthal_velocity_m_s_quantiles_p10_p50_p90": [
+            -970.4007290034049,
+            -3.438254029444211,
+            984.4070988578102
+          ],
+          "charge_e_quantiles_p10_p50_p90": [
+            -7.889830678930173,
+            -7.067668646725069,
+            -5.188748101282036
+          ],
+          "conditioning": "own finite active survivors"
+        },
+        "0.00025": {
+          "actual_time_s": 0.00025,
+          "active_particles": 13552,
+          "circular_sd_degrees": 60.03144934177737,
+          "azimuthal_velocity_m_s_quantiles_p10_p50_p90": [
+            -1254.614189242003,
+            6.948101579717969,
+            1258.5496317819545
+          ],
+          "charge_e_quantiles_p10_p50_p90": [
+            -14.231868745194628,
+            -13.520713215139523,
+            -12.087799001205257
+          ],
+          "conditioning": "own finite active survivors"
+        },
+        "0.0005": {
+          "actual_time_s": 0.0005,
+          "active_particles": 2404,
+          "circular_sd_degrees": 106.80708690103086,
+          "azimuthal_velocity_m_s_quantiles_p10_p50_p90": [
+            -1345.3105906777994,
+            -47.653807083210694,
+            1247.4095871119266
+          ],
+          "charge_e_quantiles_p10_p50_p90": [
+            -20.238707391742807,
+            -19.67107791190341,
+            -18.72024919106114
+          ],
+          "conditioning": "own finite active survivors"
+        }
+      },
+      "xyz_terminal_capture_angular": {
+        "defined_particles": 43055,
+        "undefined_axis_particles": 0,
+        "mean_rad": 0.0020888336289414575,
+        "resultant_length": 0.7579405759284737,
+        "sd_rad": 0.7445136564034381,
+        "sd_degrees": 42.657490301770125,
+        "mean_degrees": 0.11968135104334136
+      },
+      "xyz_terminal_capture_wrapped_angle_degrees_p10_p50_p90": [
+        -46.941106375578165,
+        0.020452761283595796,
+        47.70108998188396
+      ],
+      "capture_position_final_vs_exact_terminal_event_max_difference_m": 0.0,
+      "selected_boundary_geometric_ranges_mm": {
+        "6": {
+          "r_min_max": [
+            0.0,
+            150.0
+          ],
+          "z_min_max": [
+            20.500000000000004,
+            22.000000000000004
+          ]
+        },
+        "8": {
+          "r_min_max": [
+            0.0,
+            240.0
+          ],
+          "z_min_max": [
+            130.0,
+            130.0
+          ]
+        },
+        "35": {
+          "r_min_max": [
+            182.0,
+            250.0
+          ],
+          "z_min_max": [
+            0.0,
+            0.0
+          ]
+        },
+        "37": {
+          "r_min_max": [
+            239.99999999999997,
+            240.0
+          ],
+          "z_min_max": [
+            108.00000000000001,
+            123.00000000000001
+          ]
+        },
+        "41": {
+          "r_min_max": [
+            250.0,
+            250.0
+          ],
+          "z_min_max": [
+            0.0,
+            100.0
+          ]
+        }
+      }
+    },
+    "P": {
+      "rz": {
+        "primary_metrics": {
+          "fate.pending": 0.0,
+          "fate.active": 0.0,
+          "fate.stuck": 0.88442,
+          "fate.escaped": 0.11558,
+          "fate.failed": 0.0,
+          "fate.held": 0.0,
+          "capture_boundary.6": 0.1432,
+          "capture_boundary.8": 0.23996,
+          "capture_boundary.28": 0.00186,
+          "capture_boundary.29": 0.00614,
+          "capture_boundary.32": 0.00102,
+          "capture_boundary.33": 0.2967,
+          "capture_boundary.34": 0.00734,
+          "capture_boundary.36": 0.00598,
+          "capture_boundary.37": 0.03336,
+          "capture_boundary.38": 0.00778,
+          "capture_boundary.40": 0.00776,
+          "capture_boundary.41": 0.11514,
+          "capture_boundary.45": 0.00712,
+          "capture_boundary.46": 0.00528,
+          "capture_boundary.47": 0.00578,
+          "escape_boundary.35": 0.11558,
+          "restricted_active_time_s": 0.00020206000114025293,
+          "capture_median_s": 0.00014480760698436807,
+          "first_hit_median_s": 6.575743843897892E-05
+        },
+        "wall_reflection_diagnostics": {
+          "coverage": {
+            "probabilistic_stick_reflections": 42100,
+            "excluded_multiple_incident_facets": 0,
+            "excluded_zero_or_nonfinite_speed_normal": 0,
+            "cosine_outside_roundoff_tolerant_unit_interval": 0,
+            "maximum_absolute_speed_ratio_error": 4.440892098500626E-16
+          },
+          "eligible_events": 42100,
+          "particles_with_eligible_reflections": 23567,
+          "mu": {
+            "event_weighted_mean": 0.6364707676758,
+            "particle_cluster_se_approx": 0.0014950442403056886
+          },
+          "mu_squared": {
+            "event_weighted_mean": 0.49955094434599495,
+            "particle_cluster_se_approx": 0.0017150856372269308
+          },
+          "speed_ratio": {
+            "event_weighted_mean": 1.0,
+            "particle_cluster_se_approx": 4.2411832665699216E-19
+          },
+          "normalization": "mu=-(v_post dot outward_normal)/|v_pre|; single-facet nonterminal probabilistic_stick reflections only",
+          "uncertainty": "ratio-of-sums particle-cluster approximate SE; repeated hits are not independent samples",
+          "independent_law_moments": {
+            "mean_mu": 0.6366197723675814,
+            "mean_mu_squared": 0.5,
+            "mean_speed_ratio": 1.0,
+            "law": "uniform inward planar angle"
+          }
+        }
+      },
+      "xyz": {
+        "primary_metrics": {
+          "fate.pending": 0.0,
+          "fate.active": 0.0,
+          "fate.stuck": 0.86538,
+          "fate.escaped": 0.13462,
+          "fate.failed": 0.0,
+          "fate.held": 0.0,
+          "capture_boundary.6": 0.09298,
+          "capture_boundary.8": 0.19452,
+          "capture_boundary.28": 0.00168,
+          "capture_boundary.29": 0.00576,
+          "capture_boundary.32": 0.00112,
+          "capture_boundary.33": 0.29926,
+          "capture_boundary.34": 0.00624,
+          "capture_boundary.36": 0.00756,
+          "capture_boundary.37": 0.04756,
+          "capture_boundary.38": 0.01102,
+          "capture_boundary.40": 0.01126,
+          "capture_boundary.41": 0.1666,
+          "capture_boundary.45": 0.00734,
+          "capture_boundary.46": 0.00456,
+          "capture_boundary.47": 0.00792,
+          "escape_boundary.35": 0.13462,
+          "restricted_active_time_s": 0.00018381836503962795,
+          "capture_median_s": 0.00013831915629569267,
+          "first_hit_median_s": 6.55426998204134E-05
+        },
+        "wall_reflection_diagnostics": {
+          "coverage": {
+            "probabilistic_stick_reflections": 40582,
+            "excluded_multiple_incident_facets": 0,
+            "excluded_zero_or_nonfinite_speed_normal": 0,
+            "cosine_outside_roundoff_tolerant_unit_interval": 0,
+            "maximum_absolute_speed_ratio_error": 6.661338147750939E-16
+          },
+          "eligible_events": 40582,
+          "particles_with_eligible_reflections": 23377,
+          "mu": {
+            "event_weighted_mean": 0.5011357603649789,
+            "particle_cluster_se_approx": 0.0014360513963677134
+          },
+          "mu_squared": {
+            "event_weighted_mean": 0.3347781931199613,
+            "particle_cluster_se_approx": 0.0014825683780278235
+          },
+          "speed_ratio": {
+            "event_weighted_mean": 1.0,
+            "particle_cluster_se_approx": 5.596648141525582E-19
+          },
+          "normalization": "mu=-(v_post dot outward_normal)/|v_pre|; single-facet nonterminal probabilistic_stick reflections only",
+          "uncertainty": "ratio-of-sums particle-cluster approximate SE; repeated hits are not independent samples",
+          "independent_law_moments": {
+            "mean_mu": 0.5,
+            "mean_mu_squared": 0.3333333333333333,
+            "mean_speed_ratio": 1.0,
+            "law": "uniform inward solid angle"
+          }
+        }
+      },
+      "paired_primary": {
+        "capture_boundary.28": {
+          "xyz_minus_rz": -0.00018,
+          "paired_particle_se_approx": 0.0002660841370983252,
+          "approximate_normal_95_interval": [
+            -0.0007015249087127174,
+            0.00034152490871271733
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.29": {
+          "xyz_minus_rz": -0.00038,
+          "paired_particle_se_approx": 0.0004812501886076312,
+          "approximate_normal_95_interval": [
+            -0.0013232503696709572,
+            0.0005632503696709571
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.32": {
+          "xyz_minus_rz": 0.0001,
+          "paired_particle_se_approx": 0.00020688319412924834,
+          "approximate_normal_95_interval": [
+            -0.00030549106049332673,
+            0.0005054910604933268
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.33": {
+          "xyz_minus_rz": 0.00256,
+          "paired_particle_se_approx": 0.0025584369916018643,
+          "approximate_normal_95_interval": [
+            -0.0024545365035396533,
+            0.007574536503539654
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.34": {
+          "xyz_minus_rz": -0.0011,
+          "paired_particle_se_approx": 0.0005180551781647901,
+          "approximate_normal_95_interval": [
+            -0.0021153881492029887,
+            -8.461185079701146E-05
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.36": {
+          "xyz_minus_rz": 0.00158,
+          "paired_particle_se_approx": 0.0005180303457412338,
+          "approximate_normal_95_interval": [
+            0.0005646605223471818,
+            0.0025953394776528182
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.37": {
+          "xyz_minus_rz": 0.0142,
+          "paired_particle_se_approx": 0.0012185224232396869,
+          "approximate_normal_95_interval": [
+            0.011811696050450215,
+            0.016588303949549788
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.38": {
+          "xyz_minus_rz": 0.00324,
+          "paired_particle_se_approx": 0.0006064630276843585,
+          "approximate_normal_95_interval": [
+            0.002051332465738657,
+            0.0044286675342613425
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.40": {
+          "xyz_minus_rz": 0.0035,
+          "paired_particle_se_approx": 0.0006133208974512976,
+          "approximate_normal_95_interval": [
+            0.002297891040995457,
+            0.004702108959004543
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.41": {
+          "xyz_minus_rz": 0.05146,
+          "paired_particle_se_approx": 0.0021018862306306048,
+          "approximate_normal_95_interval": [
+            0.04734030298796402,
+            0.05557969701203598
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.45": {
+          "xyz_minus_rz": 0.00022,
+          "paired_particle_se_approx": 0.0005272614077398818,
+          "approximate_normal_95_interval": [
+            -0.0008134323591701683,
+            0.0012534323591701683
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.46": {
+          "xyz_minus_rz": -0.00072,
+          "paired_particle_se_approx": 0.00043817059676504703,
+          "approximate_normal_95_interval": [
+            -0.0015788143696594923,
+            0.00013881436965949216
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.47": {
+          "xyz_minus_rz": 0.00214,
+          "paired_particle_se_approx": 0.0005210698976881754,
+          "approximate_normal_95_interval": [
+            0.0011187030005311762,
+            0.0031612969994688237
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.6": {
+          "xyz_minus_rz": -0.05022,
+          "paired_particle_se_approx": 0.0019144796516669307,
+          "approximate_normal_95_interval": [
+            -0.05397238011726718,
+            -0.04646761988273282
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_boundary.8": {
+          "xyz_minus_rz": -0.04544,
+          "paired_particle_se_approx": 0.0025553932630212853,
+          "approximate_normal_95_interval": [
+            -0.05044857079552172,
+            -0.04043142920447828
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "escape_boundary.35": {
+          "xyz_minus_rz": 0.01904,
+          "paired_particle_se_approx": 0.0019189640998372873,
+          "approximate_normal_95_interval": [
+            0.015278830364318919,
+            0.022801169635681084
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "fate.active": {
+          "xyz_minus_rz": 0.0,
+          "paired_particle_se_approx": 0.0,
+          "approximate_normal_95_interval": [
+            0.0,
+            0.0
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "fate.escaped": {
+          "xyz_minus_rz": 0.01904,
+          "paired_particle_se_approx": 0.0019189640998372873,
+          "approximate_normal_95_interval": [
+            0.015278830364318919,
+            0.022801169635681084
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "fate.failed": {
+          "xyz_minus_rz": 0.0,
+          "paired_particle_se_approx": 0.0,
+          "approximate_normal_95_interval": [
+            0.0,
+            0.0
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "fate.held": {
+          "xyz_minus_rz": 0.0,
+          "paired_particle_se_approx": 0.0,
+          "approximate_normal_95_interval": [
+            0.0,
+            0.0
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "fate.pending": {
+          "xyz_minus_rz": 0.0,
+          "paired_particle_se_approx": 0.0,
+          "approximate_normal_95_interval": [
+            0.0,
+            0.0
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "fate.stuck": {
+          "xyz_minus_rz": -0.01904,
+          "paired_particle_se_approx": 0.0019189640998372873,
+          "approximate_normal_95_interval": [
+            -0.022801169635681084,
+            -0.015278830364318919
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "restricted_active_time_s": {
+          "xyz_minus_rz": -1.824163610062499E-05,
+          "paired_particle_se_approx": 8.232224257268154E-07,
+          "approximate_normal_95_interval": [
+            -1.9855152055049547E-05,
+            -1.6628120146200434E-05
+          ],
+          "paired_particles": 50000,
+          "excluded_nonfinite_pairs": 0
+        },
+        "capture_median_s": {
+          "rz": 0.00014480760698436807,
+          "xyz": 0.00013831915629569267,
+          "xyz_minus_rz": -6.488450688675395E-06,
+          "meaning": "conditional quantiles of each run's own eligible subpopulation; no paired quantile SE asserted"
+        },
+        "first_hit_median_s": {
+          "rz": 6.575743843897892E-05,
+          "xyz": 6.55426998204134E-05,
+          "xyz_minus_rz": -2.1473861856551556E-07,
+          "meaning": "conditional quantiles of each run's own eligible subpopulation; no paired quantile SE asserted"
+        }
+      },
+      "curve_differences": {
+        "active_fraction": {
+          "maximum_absolute_difference_pp": 3.855999999999998,
+          "signed_difference_at_maximum_pp": -3.855999999999998,
+          "time_s": 0.00033
+        },
+        "first_hit_cdf": {
+          "maximum_absolute_difference_pp": 1.7420000000000102,
+          "signed_difference_at_maximum_pp": 1.7420000000000102,
+          "time_s": 0.00025
+        },
+        "capture_cdf": {
+          "maximum_absolute_difference_pp": 2.417999999999998,
+          "signed_difference_at_maximum_pp": 2.417999999999998,
+          "time_s": 0.00029
+        },
+        "escape_cdf": {
+          "maximum_absolute_difference_pp": 2.002,
+          "signed_difference_at_maximum_pp": 2.002,
+          "time_s": 0.0005
+        }
+      },
+      "xyz_active_angular_and_state": {
+        "0": {
+          "actual_time_s": 0.0,
+          "active_particles": 50000,
+          "circular_sd_degrees": 0.0802154378625376,
+          "azimuthal_velocity_m_s_quantiles_p10_p50_p90": [
+            -6.621757616586264E-22,
+            0.0,
+            6.62134651411668E-22
+          ],
+          "charge_e_quantiles_p10_p50_p90": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "conditioning": "own finite active survivors"
+        },
+        "1e-05": {
+          "actual_time_s": 9.999999999999999E-06,
+          "active_particles": 49057,
+          "circular_sd_degrees": 0.5123367050998807,
+          "azimuthal_velocity_m_s_quantiles_p10_p50_p90": [
+            -314.0322250441265,
+            1.4293968267195798,
+            315.9075501653333
+          ],
+          "charge_e_quantiles_p10_p50_p90": [
+            -1.0459596059269476,
+            -1.0403502860549676,
+            -1.0370201259149565
+          ],
+          "conditioning": "own finite active survivors"
+        },
+        "5e-05": {
+          "actual_time_s": 4.9999999999999996E-05,
+          "active_particles": 36926,
+          "circular_sd_degrees": 5.240205533347148,
+          "azimuthal_velocity_m_s_quantiles_p10_p50_p90": [
+            -679.4466414990814,
+            2.2940421487341895,
+            679.6897849269435
+          ],
+          "charge_e_quantiles_p10_p50_p90": [
+            -5.107471417650279,
+            -2.0875641131457368,
+            -1.2145653282132325
+          ],
+          "conditioning": "own finite active survivors"
+        },
+        "0.0001": {
+          "actual_time_s": 9.999999999999999E-05,
+          "active_particles": 32925,
+          "circular_sd_degrees": 15.0846878283174,
+          "azimuthal_velocity_m_s_quantiles_p10_p50_p90": [
+            -974.3646047918897,
+            -0.32388159130806143,
+            985.7551224269143
+          ],
+          "charge_e_quantiles_p10_p50_p90": [
+            -14.017214335348914,
+            -8.442907738007404,
+            -2.807712171414647
+          ],
+          "conditioning": "own finite active survivors"
+        },
+        "0.00025": {
+          "actual_time_s": 0.00025,
+          "active_particles": 13341,
+          "circular_sd_degrees": 60.492655701104596,
+          "azimuthal_velocity_m_s_quantiles_p10_p50_p90": [
+            -1265.1739482176745,
+            1.8153509421396912,
+            1254.401334638356
+          ],
+          "charge_e_quantiles_p10_p50_p90": [
+            -23.28761090884274,
+            -19.0608020036877,
+            -11.337273462032748
+          ],
+          "conditioning": "own finite active survivors"
+        },
+        "0.0005": {
+          "actual_time_s": 0.0005,
+          "active_particles": 2384,
+          "circular_sd_degrees": 109.46898737349706,
+          "azimuthal_velocity_m_s_quantiles_p10_p50_p90": [
+            -1355.7666167765458,
+            -15.82008085031387,
+            1265.1527163637572
+          ],
+          "charge_e_quantiles_p10_p50_p90": [
+            -26.9120519063133,
+            -24.223833290901965,
+            -19.463616785863955
+          ],
+          "conditioning": "own finite active survivors"
+        }
+      },
+      "xyz_terminal_capture_angular": {
+        "defined_particles": 43269,
+        "undefined_axis_particles": 0,
+        "mean_rad": -0.0003940396260071947,
+        "resultant_length": 0.7576621478060123,
+        "sd_rad": 0.7450069905656611,
+        "sd_degrees": 42.68575626715512,
+        "mean_degrees": -0.022576807531125648
+      },
+      "xyz_terminal_capture_wrapped_angle_degrees_p10_p50_p90": [
+        -47.07798188320439,
+        0.0187569212591245,
+        47.01411943011669
+      ],
+      "capture_position_final_vs_exact_terminal_event_max_difference_m": 0.0,
+      "selected_boundary_geometric_ranges_mm": {
+        "6": {
+          "r_min_max": [
+            0.0,
+            150.0
+          ],
+          "z_min_max": [
+            20.500000000000004,
+            22.000000000000004
+          ]
+        },
+        "8": {
+          "r_min_max": [
+            0.0,
+            240.0
+          ],
+          "z_min_max": [
+            130.0,
+            130.0
+          ]
+        },
+        "35": {
+          "r_min_max": [
+            182.0,
+            250.0
+          ],
+          "z_min_max": [
+            0.0,
+            0.0
+          ]
+        },
+        "37": {
+          "r_min_max": [
+            239.99999999999997,
+            240.0
+          ],
+          "z_min_max": [
+            108.00000000000001,
+            123.00000000000001
+          ]
+        },
+        "41": {
+          "r_min_max": [
+            250.0,
+            250.0
+          ],
+          "z_min_max": [
+            0.0,
+            100.0
+          ]
+        }
+      }
+    }
+  },
+  "static_visual_qa": {
+    "method": "Static SVG raster export and view_image inspection; no interactive browser automation",
+    "viewed": [
+      "population_outcomes.png",
+      "xyz_spot_capture_xy.png",
+      "terminal_capture_rz.png",
+      "caseA_rz_active_panels.png"
+    ],
+    "findings": "All4 N50000 labels/counts agree, early/fullclock andfirsthit/capturecurves distinguished, sourcecircle actuallylocalized atx160mm,y0,terminalXYcombinesz/surfacesexplicitly,countcoloursharedaxesandunitsreadable",
+    "interactive_browser_qa": false
+  }
+}

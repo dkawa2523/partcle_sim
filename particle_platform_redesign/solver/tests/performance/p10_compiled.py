@@ -28,9 +28,8 @@ import yaml
 
 from chamber_particles import load_case, open_result, simulate
 from chamber_particles.cpu import CPU_RUNTIME_LAYOUT_REVISION, MEMORY_PLAN_REVISION
-from chamber_particles.engine import COMPILED_CPU_TILE_REVISION, ENGINE_ALGORITHM_REVISION
 from chamber_particles.events import EVENT_ALGORITHM_REVISION
-from chamber_particles.fields import FIELD_LOCATION_REVISION
+from chamber_particles.fields.spatial import FIELD_LOCATION_REVISION
 from chamber_particles.integrators import (
     EXPONENTIAL_MIDPOINT_ENCLOSURE_REVISION,
     EXPONENTIAL_MIDPOINT_REVISION,
@@ -41,13 +40,10 @@ from chamber_particles.integrators import (
 )
 from chamber_particles.output import RESULT_ALGORITHM_REVISION
 from chamber_particles.physics.runtime import PHYSICS_RUNTIME_REVISION
+from chamber_particles.preparation import COMPILED_CPU_TILE_REVISION, ENGINE_ALGORITHM_REVISION
 from tests.performance.p06_baseline import _build_scenarios, _expanded_definition, _materialize
-from tests.performance.p09_memory import (
-    _directory_bytes,
-    _machine_metadata,
-    _process_memory_bytes,
-    _semantic_result_digest,
-)
+from tests.performance.process_memory import directory_bytes, machine_metadata, process_memory_bytes
+from tests.performance.result_payload import RESULT_PAYLOAD_DIGEST_REVISION, semantic_result_digest
 from tests.verification.microcases import build_microcase
 
 _SCENARIOS = ("field", "event", "relaxation")
@@ -167,6 +163,7 @@ def _driver(arguments: argparse.Namespace) -> None:
         _validate_observations(observations, scenarios, arguments.repeats)
         summaries = _summaries(observations)
         report = {
+            "payload_digest_revision": RESULT_PAYLOAD_DIGEST_REVISION,
             "benchmark": "compiled_cpu_workloads_cold_warm_v3",
             "captured_at_utc": datetime.now(UTC).isoformat(),
             "non_gating": True,
@@ -368,7 +365,7 @@ def _execute_run(
     *,
     include_digest: bool,
 ) -> dict[str, Any]:
-    peak_before, rss_before, rss_source = _process_memory_bytes()
+    peak_before, rss_before, rss_source = process_memory_bytes()
     total_started = time.perf_counter()
     load_started = time.perf_counter()
     case = load_case(case_path)
@@ -380,7 +377,7 @@ def _execute_run(
     result = open_result(output)
     open_elapsed = time.perf_counter() - open_started
     total_elapsed = time.perf_counter() - total_started
-    peak_after, rss_after, _ = _process_memory_bytes()
+    peak_after, rss_after, _ = process_memory_bytes()
 
     if summary.particle_count != expected_particle_count:
         raise RuntimeError(f"{scenario}: unexpected particle count")
@@ -457,9 +454,9 @@ def _execute_run(
             "numba_disable_jit": os.environ.get("NUMBA_DISABLE_JIT"),
             "numba_num_threads": os.environ.get("NUMBA_NUM_THREADS"),
         },
-        "semantic_result_sha256": _semantic_result_digest(result) if include_digest else None,
-        "case_artifact_bytes": _directory_bytes(case_path.parent),
-        "result_artifact_bytes": _directory_bytes(output),
+        "semantic_result_sha256": semantic_result_digest(result) if include_digest else None,
+        "case_artifact_bytes": directory_bytes(case_path.parent),
+        "result_artifact_bytes": directory_bytes(output),
     }
 
 
@@ -595,7 +592,7 @@ def _mapping_value(value: Mapping[str, Any], key: str) -> Mapping[str, Any]:
 
 
 def _compiled_machine_metadata() -> dict[str, Any]:
-    machine = _machine_metadata()
+    machine = machine_metadata()
     machine["numba"] = metadata.version("numba")
     return machine
 

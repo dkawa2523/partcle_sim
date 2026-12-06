@@ -1,0 +1,689 @@
+{
+  "scope": "Read-only numeric scales from checked main A/P XYZ canonical inputs, not trajectory maxima or accuracy proof",
+  "h_s": 5e-07,
+  "base_leaf_s": 1.25e-07,
+  "finest_leaf_s": 1.5625e-08,
+  "mass_authority": "uniform mass_kg from realized source, not reconstructed from diameter",
+  "nodal_scope": "all7752 canonical P1 nodes; min/median/max unweighted by volume",
+  "initial_scope": "all50000 realized XYZ spot rows sampled at projected r=hypot(x,y),z and t=0 using existing prepared P1 sampler",
+  "frozen_OU_scope": "exact frozen-coefficient single-component endpoint covariance; not dense-path first-passage or state-dependent full-step accuracy",
+  "source_inventory_sha256": "c2dc5295b8dd26e3e737d19c7f55c6146735cbbd994307fa5ddc6244d19ec4e3",
+  "cases": {
+    "A": {
+      "case_yaml": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\main\\xyz\\h0p5us_d2\\case.yaml",
+      "case_yaml_sha256": "534d022710e3e74a2c209e0ee078310cb0fb7d2b843a195f2fc5128a84154a34",
+      "logical_content_hash": "sha256:f58ba0008e3e2036af539fac2553181f308d9c5b64e6cec742482e3a69904bf6",
+      "mass_kg": 1.1519173063162575e-21,
+      "nodal": {
+        "beta": {
+          "unit": "kg/s",
+          "count": 7752,
+          "minimum": 3.747972429739106e-18,
+          "median": 4.912257947244927e-18,
+          "maximum": 5.1650862279191e-18
+        },
+        "D_used": {
+          "unit": "N^2*s",
+          "count": 7752,
+          "minimum": 7.506061794371207e-33,
+          "median": 8.6855971056602e-33,
+          "maximum": 2.1790243015422375e-32
+        },
+        "gamma": {
+          "unit": "1/s",
+          "count": 7752,
+          "minimum": 3253.6818478097457,
+          "median": 4264.418912980783,
+          "maximum": 4483.9036618319815
+        },
+        "tau_v": {
+          "unit": "s",
+          "count": 7752,
+          "minimum": 0.00022301995658654083,
+          "median": 0.00023449853788024255,
+          "maximum": 0.00030734412483296783
+        },
+        "theta": {
+          "unit": "m^2/s^2",
+          "count": 7752,
+          "minimum": 630846.1834172858,
+          "median": 767449.282860488,
+          "maximum": 2523564.372294386
+        },
+        "sigma_component": {
+          "unit": "m/s",
+          "count": 7752,
+          "minimum": 794.2582598986842,
+          "median": 876.0418214908738,
+          "maximum": 1588.5730616796905
+        },
+        "h_over_tau_v": {
+          "unit": "1",
+          "count": 7752,
+          "minimum": 0.0016268409239048728,
+          "median": 0.002132209456490391,
+          "maximum": 0.002241951830915991
+        },
+        "frozen_OU_component_sigma_delta_x_at_h": {
+          "unit": "m",
+          "count": 7752,
+          "minimum": 1.53396941418577e-05,
+          "median": 1.650158707609326e-05,
+          "maximum": 2.614202371983738e-05
+        },
+        "frozen_OU_component_sigma_delta_v_at_h": {
+          "unit": "m/s",
+          "count": 7752,
+          "minimum": 53.123488880627676,
+          "median": 57.1479530970323,
+          "maximum": 90.54022463544861
+        }
+      },
+      "initial_spot": {
+        "beta": {
+          "unit": "kg/s",
+          "count": 50000,
+          "minimum": 4.963340655917572e-18,
+          "median": 4.988979734555774e-18,
+          "maximum": 5.014888866899611e-18
+        },
+        "D_used": {
+          "unit": "N^2*s",
+          "count": 50000,
+          "minimum": 8.098701724611312e-33,
+          "median": 8.242297862921173e-33,
+          "maximum": 8.387800526216774e-33
+        },
+        "gamma": {
+          "unit": "1/s",
+          "count": 50000,
+          "minimum": 4308.764725299555,
+          "median": 4331.0224676718735,
+          "maximum": 4353.514648492293
+        },
+        "tau_v": {
+          "unit": "s",
+          "count": 50000,
+          "minimum": 0.000229699468301162,
+          "median": 0.00023089236028312518,
+          "maximum": 0.00023208507861391243
+        },
+        "theta": {
+          "unit": "m^2/s^2",
+          "count": 50000,
+          "minimum": 700975.4242772881,
+          "median": 717110.1999353188,
+          "maximum": 733538.1594201368
+        },
+        "sigma_component": {
+          "unit": "m/s",
+          "count": 50000,
+          "minimum": 837.2427511046532,
+          "median": 846.8235943425889,
+          "maximum": 856.46842289727
+        },
+        "h_over_tau_v": {
+          "unit": "1",
+          "count": 50000,
+          "minimum": 0.0021543823626497772,
+          "median": 0.002165511233835936,
+          "maximum": 0.0021767573242461465
+        },
+        "frozen_OU_component_sigma_delta_x_at_h": {
+          "unit": "m",
+          "count": 50000,
+          "minimum": 1.5934056075009724e-05,
+          "median": 1.607476458318618e-05,
+          "maximum": 1.6216096814344263e-05
+        },
+        "frozen_OU_component_sigma_delta_v_at_h": {
+          "unit": "m/s",
+          "count": 50000,
+          "minimum": 55.18218536937667,
+          "median": 55.66955952019441,
+          "maximum": 56.159094374482024
+        }
+      },
+      "initial_fields": {
+        "electric_field": {
+          "components": {
+            "r": {
+              "unit": "V/m",
+              "count": 50000,
+              "minimum": -1199.0244471519077,
+              "median": -798.4226516883052,
+              "maximum": -496.8246314470843
+            },
+            "z": {
+              "unit": "V/m",
+              "count": 50000,
+              "minimum": -7104.790121352013,
+              "median": -4661.33583955617,
+              "maximum": -2324.19645349405
+            }
+          },
+          "vector_norm": {
+            "unit": "V/m",
+            "count": 50000,
+            "minimum": 2376.704413436145,
+            "median": 4729.421739144394,
+            "maximum": 7202.813916016835
+          }
+        },
+        "gas_velocity": {
+          "components": {
+            "r": {
+              "unit": "m/s",
+              "count": 50000,
+              "minimum": 0.01928431994763709,
+              "median": 0.024578794287324762,
+              "maximum": 0.02988844838396822
+            },
+            "z": {
+              "unit": "m/s",
+              "count": 50000,
+              "minimum": -0.0012315874246771532,
+              "median": -0.0008357810496960772,
+              "maximum": -0.0005058661369888867
+            }
+          },
+          "vector_norm": {
+            "unit": "m/s",
+            "count": 50000,
+            "minimum": 0.019291284407153348,
+            "median": 0.024593883577260382,
+            "maximum": 0.029909791922855727
+          }
+        },
+        "reference_friction": {
+          "components": {
+            "value": {
+              "unit": "kg/s",
+              "count": 50000,
+              "minimum": 4.963340655917572e-18,
+              "median": 4.988979734555774e-18,
+              "maximum": 5.014888866899611e-18
+            }
+          }
+        },
+        "reference_force_diffusion": {
+          "components": {
+            "value": {
+              "unit": "N^2*s",
+              "count": 50000,
+              "minimum": 8.098701724611312e-33,
+              "median": 8.242297862921173e-33,
+              "maximum": 8.387800526216774e-33
+            }
+          }
+        },
+        "reference_electron_offset": {
+          "components": {
+            "value": {
+              "unit": "1",
+              "count": 50000,
+              "minimum": -1.9979210976074613,
+              "median": -1.245895092834619,
+              "maximum": -0.771546579558642
+            }
+          }
+        },
+        "reference_alpha": {
+          "components": {
+            "value": {
+              "unit": "1",
+              "count": 50000,
+              "minimum": 0.07199822734312185,
+              "median": 0.07199822734312188,
+              "maximum": 0.0719982273431219
+            }
+          }
+        },
+        "reference_ion_rate": {
+          "components": {
+            "value": {
+              "unit": "1/s",
+              "count": 50000,
+              "minimum": 12.886734842409986,
+              "median": 15.335046946364004,
+              "maximum": 17.950927806507604
+            }
+          }
+        },
+        "reference_beta_z": {
+          "components": {
+            "value": {
+              "unit": "1",
+              "count": 50000,
+              "minimum": 10.680147400781767,
+              "median": 10.790759644253264,
+              "maximum": 10.903153562526132
+            }
+          }
+        },
+        "gas_temperature": {
+          "components": {
+            "value": {
+              "unit": "K",
+              "count": 50000,
+              "minimum": 306.530655046178,
+              "median": 309.7182762775793,
+              "maximum": 312.9234153090124
+            }
+          }
+        },
+        "gas_density": {
+          "components": {
+            "value": {
+              "unit": "kg/m^3",
+              "count": 50000,
+              "minimum": 5.909874676165138e-05,
+              "median": 5.971092226050995e-05,
+              "maximum": 6.033291419237121e-05
+            }
+          }
+        }
+      },
+      "charge": {
+        "initial_Z": {
+          "unit": "e",
+          "count": 50000,
+          "minimum": -1.0,
+          "median": -1.0,
+          "maximum": -1.0
+        },
+        "electron_rate_reference_number_s": 105125.41846007187,
+        "G_initial": {
+          "unit": "1/s",
+          "count": 50000,
+          "minimum": -45013.395575630144,
+          "median": -27961.256507520477,
+          "maximum": -13113.015661452717
+        },
+        "J_initial": {
+          "unit": "1/s",
+          "count": 50000,
+          "minimum": -3447.798281370396,
+          "median": -2191.6671915773713,
+          "maximum": -1095.6555864050706
+        },
+        "h_abs_J_initial": {
+          "unit": "1",
+          "count": 50000,
+          "minimum": 0.0005478277932025353,
+          "median": 0.0010958335957886856,
+          "maximum": 0.001723899140685198
+        },
+        "invariant_and_bounds_from_existing_charge_owner": {
+          "charge_number_lower": -95.00000000000136,
+          "charge_number_upper": 1.0000000000000144,
+          "charge_rate_abs_upper_number_s": 113366.82716333374,
+          "charge_rate_derivative_abs_upper_s_inv": 8565.145324444313
+        },
+        "bounds_scope": "existing charge-owner function on conservative prepared-field component ranges; public check exposes selected model parameters but not this invariant as a dedicated field",
+        "public_checked_charge_model": {
+          "model": "prescribed_exponential_linear",
+          "revision": "prescribed_exponential_linear_collection_v1",
+          "parameters": {
+            "electron_charge_slope_field": "reference_alpha",
+            "electron_exponent_offset_field": "reference_electron_offset",
+            "ion_charge_slope_field": "reference_beta_z",
+            "ion_rate_field": "reference_ion_rate",
+            "electron_rate_reference_number_s": 105125.41846007187,
+            "particle_properties.mass_kg": 1.1519173063162575e-21,
+            "particle_properties.drag_diameter_m": 1e-08,
+            "particle_properties.electrostatic_radius_m": 5e-09,
+            "particle_properties.displaced_volume_m3": 5.235987755982989e-25
+          }
+        },
+        "local_linearized_charge_time": {
+          "unit": "s",
+          "count": 50000,
+          "minimum": 0.0002900401701002444,
+          "median": 0.0004562736549948948,
+          "maximum": 0.0009126955700386434
+        }
+      },
+      "initial_P1_support_rows": 50000,
+      "D_interpretation": "retained existing literal 5/9 native white-limit coefficient, independently per Cartesian component; not new native3D Brownian qualification"
+    },
+    "P": {
+      "case_yaml": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\main\\xyz\\h0p5us_d2\\case.yaml",
+      "case_yaml_sha256": "7a5221655bf9e42c167c0f27da23355fd1fe9afabbe0473ff8e670f5940fe85d",
+      "logical_content_hash": "sha256:9671c469fb8fe4772248a579de78e65db3e2dfb773858440f6727bf2be7f1804",
+      "mass_kg": 1.1519173063162575e-21,
+      "nodal": {
+        "beta": {
+          "unit": "kg/s",
+          "count": 7752,
+          "minimum": 3.747972429739106e-18,
+          "median": 4.912257947244927e-18,
+          "maximum": 5.1650862279191e-18
+        },
+        "D_used": {
+          "unit": "N^2*s",
+          "count": 7752,
+          "minimum": 7.506061794371207e-33,
+          "median": 8.6855971056602e-33,
+          "maximum": 2.1790243015422375e-32
+        },
+        "gamma": {
+          "unit": "1/s",
+          "count": 7752,
+          "minimum": 3253.6818478097457,
+          "median": 4264.418912980783,
+          "maximum": 4483.9036618319815
+        },
+        "tau_v": {
+          "unit": "s",
+          "count": 7752,
+          "minimum": 0.00022301995658654083,
+          "median": 0.00023449853788024255,
+          "maximum": 0.00030734412483296783
+        },
+        "theta": {
+          "unit": "m^2/s^2",
+          "count": 7752,
+          "minimum": 630846.1834172858,
+          "median": 767449.282860488,
+          "maximum": 2523564.372294386
+        },
+        "sigma_component": {
+          "unit": "m/s",
+          "count": 7752,
+          "minimum": 794.2582598986842,
+          "median": 876.0418214908738,
+          "maximum": 1588.5730616796905
+        },
+        "h_over_tau_v": {
+          "unit": "1",
+          "count": 7752,
+          "minimum": 0.0016268409239048728,
+          "median": 0.002132209456490391,
+          "maximum": 0.002241951830915991
+        },
+        "frozen_OU_component_sigma_delta_x_at_h": {
+          "unit": "m",
+          "count": 7752,
+          "minimum": 1.53396941418577e-05,
+          "median": 1.650158707609326e-05,
+          "maximum": 2.614202371983738e-05
+        },
+        "frozen_OU_component_sigma_delta_v_at_h": {
+          "unit": "m/s",
+          "count": 7752,
+          "minimum": 53.123488880627676,
+          "median": 57.1479530970323,
+          "maximum": 90.54022463544861
+        }
+      },
+      "initial_spot": {
+        "beta": {
+          "unit": "kg/s",
+          "count": 50000,
+          "minimum": 4.963340655917572e-18,
+          "median": 4.988979734555776e-18,
+          "maximum": 5.014888866899612e-18
+        },
+        "D_used": {
+          "unit": "N^2*s",
+          "count": 50000,
+          "minimum": 8.098701724611312e-33,
+          "median": 8.242297862921173e-33,
+          "maximum": 8.387800526216774e-33
+        },
+        "gamma": {
+          "unit": "1/s",
+          "count": 50000,
+          "minimum": 4308.764725299555,
+          "median": 4331.022467671874,
+          "maximum": 4353.514648492293
+        },
+        "tau_v": {
+          "unit": "s",
+          "count": 50000,
+          "minimum": 0.000229699468301162,
+          "median": 0.00023089236028312512,
+          "maximum": 0.00023208507861391243
+        },
+        "theta": {
+          "unit": "m^2/s^2",
+          "count": 50000,
+          "minimum": 700975.424277288,
+          "median": 717110.1999353187,
+          "maximum": 733538.1594201368
+        },
+        "sigma_component": {
+          "unit": "m/s",
+          "count": 50000,
+          "minimum": 837.242751104653,
+          "median": 846.8235943425889,
+          "maximum": 856.46842289727
+        },
+        "h_over_tau_v": {
+          "unit": "1",
+          "count": 50000,
+          "minimum": 0.0021543823626497772,
+          "median": 0.0021655112338359373,
+          "maximum": 0.0021767573242461465
+        },
+        "frozen_OU_component_sigma_delta_x_at_h": {
+          "unit": "m",
+          "count": 50000,
+          "minimum": 1.5934056075009724e-05,
+          "median": 1.607476458318618e-05,
+          "maximum": 1.6216096814344263e-05
+        },
+        "frozen_OU_component_sigma_delta_v_at_h": {
+          "unit": "m/s",
+          "count": 50000,
+          "minimum": 55.182185369376654,
+          "median": 55.66955952019442,
+          "maximum": 56.159094374482024
+        }
+      },
+      "initial_fields": {
+        "electric_field": {
+          "components": {
+            "r": {
+              "unit": "V/m",
+              "count": 50000,
+              "minimum": -1925.0933879675822,
+              "median": -1764.202244729178,
+              "maximum": -1491.4348727762927
+            },
+            "z": {
+              "unit": "V/m",
+              "count": 50000,
+              "minimum": -7365.015684444185,
+              "median": -6409.452403279158,
+              "maximum": -4951.758226177026
+            }
+          },
+          "vector_norm": {
+            "unit": "V/m",
+            "count": 50000,
+            "minimum": 5173.925885588949,
+            "median": 6649.841854520424,
+            "maximum": 7609.489422960622
+          }
+        },
+        "gas_velocity": {
+          "components": {
+            "r": {
+              "unit": "m/s",
+              "count": 50000,
+              "minimum": 0.01928431994763709,
+              "median": 0.024578794287324762,
+              "maximum": 0.02988844838396822
+            },
+            "z": {
+              "unit": "m/s",
+              "count": 50000,
+              "minimum": -0.0012315874246771532,
+              "median": -0.0008357810496960772,
+              "maximum": -0.0005058661369888867
+            }
+          },
+          "vector_norm": {
+            "unit": "m/s",
+            "count": 50000,
+            "minimum": 0.019291284407153348,
+            "median": 0.024593883577260382,
+            "maximum": 0.029909791922855727
+          }
+        },
+        "reference_friction": {
+          "components": {
+            "value": {
+              "unit": "kg/s",
+              "count": 50000,
+              "minimum": 4.963340655917572e-18,
+              "median": 4.988979734555776e-18,
+              "maximum": 5.014888866899612e-18
+            }
+          }
+        },
+        "reference_force_diffusion": {
+          "components": {
+            "value": {
+              "unit": "N^2*s",
+              "count": 50000,
+              "minimum": 8.098701724611312e-33,
+              "median": 8.242297862921173e-33,
+              "maximum": 8.387800526216774e-33
+            }
+          }
+        },
+        "reference_electron_offset": {
+          "components": {
+            "value": {
+              "unit": "1",
+              "count": 50000,
+              "minimum": -5.271916696909089,
+              "median": -5.225722853192348,
+              "maximum": -5.153704078903706
+            }
+          }
+        },
+        "reference_alpha": {
+          "components": {
+            "value": {
+              "unit": "1",
+              "count": 50000,
+              "minimum": 0.04489819490679166,
+              "median": 0.05669543866406038,
+              "maximum": 0.07030072343573414
+            }
+          }
+        },
+        "reference_ion_rate": {
+          "components": {
+            "value": {
+              "unit": "1/s",
+              "count": 50000,
+              "minimum": 2.3612694615184884,
+              "median": 2.5353280167846632,
+              "maximum": 2.72748492555776
+            }
+          }
+        },
+        "reference_beta_z": {
+          "components": {
+            "value": {
+              "unit": "1",
+              "count": 50000,
+              "minimum": 10.680147400781767,
+              "median": 10.790759644253264,
+              "maximum": 10.903153562526132
+            }
+          }
+        },
+        "gas_temperature": {
+          "components": {
+            "value": {
+              "unit": "K",
+              "count": 50000,
+              "minimum": 306.530655046178,
+              "median": 309.7182762775793,
+              "maximum": 312.9234153090124
+            }
+          }
+        },
+        "gas_density": {
+          "components": {
+            "value": {
+              "unit": "kg/m^3",
+              "count": 50000,
+              "minimum": 5.909874676165139e-05,
+              "median": 5.971092226050996e-05,
+              "maximum": 6.033291419237122e-05
+            }
+          }
+        }
+      },
+      "charge": {
+        "initial_Z": {
+          "unit": "e",
+          "count": 50000,
+          "minimum": -1.0,
+          "median": -1.0,
+          "maximum": -1.0
+        },
+        "electron_rate_reference_number_s": 787789.7222144434,
+        "G_initial": {
+          "unit": "1/s",
+          "count": 50000,
+          "minimum": -4231.031290392081,
+          "median": -3972.9833604539535,
+          "maximum": -3801.6668684517513
+        },
+        "J_initial": {
+          "unit": "1/s",
+          "count": 50000,
+          "minimum": -321.93674627901845,
+          "median": -253.8264553022128,
+          "maximum": -203.74047402959383
+        },
+        "h_abs_J_initial": {
+          "unit": "1",
+          "count": 50000,
+          "minimum": 0.00010187023701479691,
+          "median": 0.0001269132276511064,
+          "maximum": 0.00016096837313950922
+        },
+        "invariant_and_bounds_from_existing_charge_owner": {
+          "charge_number_lower": -767.000000000011,
+          "charge_number_upper": 1.0000000000000144,
+          "charge_rate_abs_upper_number_s": 12145738.362396743,
+          "charge_rate_derivative_abs_upper_s_inv": 123658.15085329814
+        },
+        "bounds_scope": "existing charge-owner function on conservative prepared-field component ranges; public check exposes selected model parameters but not this invariant as a dedicated field",
+        "public_checked_charge_model": {
+          "model": "prescribed_exponential_linear",
+          "revision": "prescribed_exponential_linear_collection_v1",
+          "parameters": {
+            "electron_charge_slope_field": "reference_alpha",
+            "electron_exponent_offset_field": "reference_electron_offset",
+            "ion_charge_slope_field": "reference_beta_z",
+            "ion_rate_field": "reference_ion_rate",
+            "electron_rate_reference_number_s": 787789.7222144434,
+            "particle_properties.mass_kg": 1.1519173063162575e-21,
+            "particle_properties.drag_diameter_m": 1e-08,
+            "particle_properties.electrostatic_radius_m": 5e-09,
+            "particle_properties.displaced_volume_m3": 5.235987755982989e-25
+          }
+        },
+        "local_linearized_charge_time": {
+          "unit": "s",
+          "count": 50000,
+          "minimum": 0.0031062002444831593,
+          "median": 0.003939699661380833,
+          "maximum": 0.004908204934551921
+        }
+      },
+      "initial_P1_support_rows": 50000,
+      "D_interpretation": "retained existing literal 5/9 native white-limit coefficient, independently per Cartesian component; not new native3D Brownian qualification"
+    }
+  }
+}

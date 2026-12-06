@@ -13,9 +13,15 @@ from .forces import (
     WALDMANN_GALLIS_MAX_SPEED_OVER_MEAN_THERMAL,
 )
 
-PHYSICS_CATALOG_REVISION = "declared_primitive_physics_catalog_v25"
+PHYSICS_CATALOG_REVISION = "declared_primitive_physics_catalog_v26"
 
 BROWNIAN_MIDPOINT_2D_REVISION = "inertial_langevin_fdt_epstein_linear_midpoint_2d_v2"
+BROWNIAN_MIDPOINT_3D_REVISION = "inertial_langevin_fdt_epstein_linear_midpoint_3d_v1"
+PRESCRIBED_FORCE_DIFFUSION_3D_REVISION = "prescribed_force_diffusion_midpoint_3d_v1"
+PRESCRIBED_ROTATIONAL_LIFT_3D_REVISION = "prescribed_rotational_lift_axisymmetric_xyz_v1"
+
+_PLANAR_MOTIONS = ("cartesian_xy", "axisymmetric_rz_meridional")
+_XYZ_MOTION = "axisymmetric_rz_xyz"
 
 _EPSTEIN_LINEAR_REVISION = "epstein_linear_v1"
 _EPSTEIN_LINEAR_EFFECTIVE_GAS_REVISION = "epstein_linear_effective_gas_sensitivity_v1"
@@ -90,6 +96,7 @@ class ModelDescriptor:
     notes: tuple[str, ...]
     certificates: ModelCertificateRoles
     fields: tuple[ModelFieldDescriptor, ...] = ()
+    motion_modes: tuple[str, ...] = (*_PLANAR_MOTIONS, _XYZ_MOTION)
 
 
 def _descriptor(
@@ -555,6 +562,37 @@ _MODEL_DESCRIPTORS = (
         certificates=ModelCertificateRoles((), (), True),
     ),
 )
+_MODEL_DESCRIPTORS = tuple(
+    replace(item, motion_modes=_PLANAR_MOTIONS)
+    if item.category in ("noise", "lift")
+    or (item.category == "ion_drag" and item.model != "prescribed_charge_polynomial")
+    else item
+    for item in _MODEL_DESCRIPTORS
+)
+_MODEL_DESCRIPTORS += tuple(
+    replace(
+        item,
+        revision=(
+            BROWNIAN_MIDPOINT_3D_REVISION
+            if item.model == "inertial_langevin_fdt"
+            else PRESCRIBED_FORCE_DIFFUSION_3D_REVISION
+        ),
+        motion_modes=(_XYZ_MOTION,),
+        coordinate_systems=("axisymmetric_rz",),
+    )
+    for item in _MODEL_DESCRIPTORS
+    if item.category == "noise"
+)
+_MODEL_DESCRIPTORS += tuple(
+    replace(
+        item,
+        revision=PRESCRIBED_ROTATIONAL_LIFT_3D_REVISION,
+        motion_modes=(_XYZ_MOTION,),
+        coordinate_systems=("axisymmetric_rz",),
+    )
+    for item in _MODEL_DESCRIPTORS
+    if item.category == "lift" and item.model == "prescribed_rotational_lift"
+)
 SUPPORTED_PHYSICS_CATEGORIES = frozenset(model.category for model in _MODEL_DESCRIPTORS)
 
 
@@ -896,7 +934,7 @@ class GravityBuoyancyPlan:
     """Resolved inputs for ``gravity_buoyancy_standard_v1``."""
 
     gas_density_field: str
-    gravity_m_s2: tuple[float, float]
+    gravity_m_s2: tuple[float, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -969,7 +1007,8 @@ class SelectedModel:
                 for authority in fields(value):
                     result[f"particle_properties.{authority.name}"] = getattr(value, authority.name)
             elif item.name == "gravity_m_s2":
-                result["gravity_m_s2[0]"], result["gravity_m_s2[1]"] = value
+                for component, number in enumerate(value):
+                    result[f"gravity_m_s2[{component}]"] = number
             elif isinstance(value, str | float | int):
                 result[item.name] = value
             else:
@@ -992,6 +1031,12 @@ class PhysicsPlan:
     gravity_buoyancy: GravityBuoyancyPlan | None
     required_fields: tuple[RequiredField, ...]
     selected_models: tuple[SelectedModel, ...]
+    motion_mode: str = ""
+
+    @property
+    def state_dimension(self) -> int:
+        """Motion width is independent of the required input fields' RZ widths."""
+        return 3 if self.motion_mode == _XYZ_MOTION else 2
 
     @property
     def has_force(self) -> bool:
@@ -1039,10 +1084,22 @@ def compatible_integrators(plan: PhysicsPlan) -> tuple[str, ...]:
 
 
 def resolve_physics_plan(
-    models: Mapping[str, Mapping[str, object]], coordinate_system: CoordinateSystem
+    models: Mapping[str, Mapping[str, object]],
+    coordinate_system: CoordinateSystem,
+    *,
+    motion_mode: str | None = None,
 ) -> PhysicsPlan:
     """Validate selected model revisions and return their static execution plan."""
 
+    motion = motion_mode or (
+        "cartesian_xy" if coordinate_system == "cartesian_xy" else "axisymmetric_rz_meridional"
+    )
+    if (coordinate_system, motion) not in {
+        ("cartesian_xy", "cartesian_xy"),
+        ("axisymmetric_rz", "axisymmetric_rz_meridional"),
+        ("axisymmetric_rz", _XYZ_MOTION),
+    }:
+        raise PhysicsConfigurationError("unsupported field coordinate system and particle motion")
     unsupported = set(models) - SUPPORTED_PHYSICS_CATEGORIES
     if unsupported:
         raise PhysicsConfigurationError(
@@ -1057,6 +1114,11 @@ def resolve_physics_plan(
         descriptors["charge"] = _validate_model_structure(
             "charge", {"model": "fixed"}, coordinate_system
         )
+    for descriptor in descriptors.values():
+        if motion not in descriptor.motion_modes:
+            raise PhysicsConfigurationError(
+                f"{descriptor.revision} does not support {motion} motion"
+            )
     charge = _resolve_charge(models.get("charge"))
     drag = _resolve_drag(models.get("drag"))
     noise = _resolve_noise(models.get("noise"))
@@ -1067,7 +1129,7 @@ def resolve_physics_plan(
     lift = _resolve_lift(models.get("lift"), coordinate_system)
     electric = _resolve_electric(models.get("electric"))
     _require_matching_electric_field(ion_drag, electric)
-    gravity = _resolve_gravity(models.get("gravity_buoyancy"), coordinate_system)
+    gravity = _resolve_gravity(models.get("gravity_buoyancy"), coordinate_system, motion)
     _require_matching_neutral_gas(drag, thermophoresis, lift, gravity)
     _require_noise_compatibility(noise, drag)
     _require_matching_reference_particles(charge, drag, noise, ion_drag, lift)
@@ -1111,6 +1173,7 @@ def resolve_physics_plan(
         gravity,
         _deduplicate_requirements(requirements),
         selected_models,
+        motion,
     )
 
 
@@ -1540,9 +1603,9 @@ def _resolve_noise(
     if _text(model["model"], "physics.noise.model") != "inertial_langevin_fdt":
         raise PhysicsConfigurationError("physics.noise model must be inertial_langevin_fdt")
     revision = _text(model["revision"], "physics.noise.revision")
-    if revision != BROWNIAN_MIDPOINT_2D_REVISION:
+    if revision not in (BROWNIAN_MIDPOINT_2D_REVISION, BROWNIAN_MIDPOINT_3D_REVISION):
         raise PhysicsConfigurationError(
-            f"inertial_langevin_fdt revision must be {BROWNIAN_MIDPOINT_2D_REVISION}"
+            "inertial_langevin_fdt requires a supported dimension-specific revision"
         )
     interval_tree_depth = _bounded_integer(
         model["interval_tree_depth"], "physics.noise.interval_tree_depth", minimum=0, maximum=10
@@ -2297,7 +2360,7 @@ def _resolve_electric(model: Mapping[str, object] | None) -> ElectricPlan | None
 
 
 def _resolve_gravity(
-    model: Mapping[str, object] | None, coordinate_system: CoordinateSystem
+    model: Mapping[str, object] | None, coordinate_system: CoordinateSystem, motion_mode: str = ""
 ) -> GravityBuoyancyPlan | None:
     if model is None:
         return None
@@ -2310,7 +2373,19 @@ def _resolve_gravity(
         raise PhysicsConfigurationError(
             "physics.gravity_buoyancy revision must be gravity_buoyancy_standard_v1"
         )
-    gravity = _pair(model["gravity_m_s2"], "physics.gravity_buoyancy.gravity_m_s2")
+    if motion_mode == _XYZ_MOTION:
+        vector = model["gravity_m_s2"]
+        if not isinstance(vector, list | tuple) or len(vector) != 3:
+            raise PhysicsConfigurationError(
+                "XYZ gravity_m_s2 must contain three Cartesian components"
+            )
+        gravity = _finite_vector(vector, "gravity_m_s2", 3)
+        if gravity[0] != 0.0 or gravity[1] != 0.0:
+            raise PhysicsConfigurationError(
+                "initial axisymmetric XYZ profile requires axial Cartesian gravity"
+            )
+    else:
+        gravity = _pair(model["gravity_m_s2"], "physics.gravity_buoyancy.gravity_m_s2")
     if coordinate_system == "axisymmetric_rz" and gravity[0] != 0.0:
         raise PhysicsConfigurationError(
             "axisymmetric_rz gravity_buoyancy_standard_v1 requires gravity_m_s2[0] = 0; a nonzero radial body acceleration is not a spatially uniform gravity vector"
@@ -2378,7 +2453,12 @@ def _resolve_prescribed_drag(model: Mapping[str, object]) -> PrescribedLinearFri
 
 
 def _resolve_prescribed_noise(model: Mapping[str, object]) -> PrescribedForceDiffusionNoisePlan:
-    revision = "prescribed_force_diffusion_midpoint_2d_v1"
+    revision = _text(model["revision"], "physics.noise.revision")
+    if revision not in (
+        "prescribed_force_diffusion_midpoint_2d_v1",
+        PRESCRIBED_FORCE_DIFFUSION_3D_REVISION,
+    ):
+        raise PhysicsConfigurationError("unsupported prescribed force-diffusion revision")
     properties = _reference_model_properties(model, revision)
     depth = _bounded_integer(
         model["interval_tree_depth"], "interval_tree_depth", minimum=0, maximum=10
@@ -2428,7 +2508,9 @@ def _resolve_prescribed_ion_drag(
 
 
 def _resolve_prescribed_lift(model: Mapping[str, object]) -> PrescribedRotationalLiftPlan:
-    revision = "prescribed_rotational_lift_v1"
+    revision = _text(model["revision"], "physics.lift.revision")
+    if revision not in ("prescribed_rotational_lift_v1", PRESCRIBED_ROTATIONAL_LIFT_3D_REVISION):
+        raise PhysicsConfigurationError("unsupported prescribed rotational-lift revision")
     properties = _reference_model_properties(model, revision)
     return PrescribedRotationalLiftPlan(
         revision,
@@ -2562,8 +2644,13 @@ def _bounded_integer(
 
 
 def _pair(value: object, location: str) -> tuple[float, float]:
-    if not isinstance(value, list | tuple) or len(value) != 2:
-        raise PhysicsConfigurationError(f"{location} must contain exactly two numbers")
+    result = _finite_vector(value, location, 2)
+    return result[0], result[1]
+
+
+def _finite_vector(value: object, location: str, dimension: int) -> tuple[float, ...]:
+    if not isinstance(value, list | tuple) or len(value) != dimension:
+        raise PhysicsConfigurationError(f"{location} must contain exactly {dimension} numbers")
     result = []
     for item in value:
         if isinstance(item, bool) or not isinstance(item, int | float):
@@ -2575,4 +2662,4 @@ def _pair(value: object, location: str) -> tuple[float, float]:
         if not math.isfinite(number):
             raise PhysicsConfigurationError(f"{location} must contain finite numbers")
         result.append(number)
-    return result[0], result[1]
+    return tuple(result)

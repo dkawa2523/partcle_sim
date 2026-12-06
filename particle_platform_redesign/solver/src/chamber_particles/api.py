@@ -9,8 +9,8 @@ from typing import Literal
 
 from .case import SimulationCase
 from .case import load_case as _load_case
-from .engine import _prepare, run_simulation
-from .errors import CaseError, IncompleteResultError, SimulationError
+from .engine import run_simulation
+from .errors import CaseError, EngineError, IncompleteResultError, SimulationError
 from .output import (
     IncompleteResult,
     ResultOpenError,
@@ -19,7 +19,7 @@ from .output import (
     RunSummary,
     open_result_store,
 )
-from .transport import EngineError
+from .preparation import prepare_run
 
 type _PathInput = str | PathLike[str]
 
@@ -77,6 +77,9 @@ class CaseCheckReport:
     prepare_peak_bytes: int
     run_peak_bytes: int
     required_field_metadata: tuple[CheckedField, ...]
+    field_query_coordinate_system: str
+    motion_state_components: tuple[str, ...]
+    axis_policy: str
     status: Literal["valid"] = "valid"
 
 
@@ -95,7 +98,7 @@ def check_case(case: SimulationCase, *, workers: int = 1) -> CaseCheckReport:
     It does not qualify physical accuracy or reserve operating-system resources.
     """
     try:
-        run = _prepare(case, workers=workers)
+        run = prepare_run(case, workers=workers)
     except (EngineError, OSError, ValueError) as exc:
         raise CaseError(f"cannot prepare case {case.spec.name}: {exc}") from exc
     spec = case.spec
@@ -139,6 +142,9 @@ def check_case(case: SimulationCase, *, workers: int = 1) -> CaseCheckReport:
             CheckedField(name, item.unit, item.components, item.stored_basis, item.layout)
             for name, item in prepared.fields.fields.items()
         ),
+        prepared.motion.field_query_coordinate_system,
+        prepared.motion.state_components,
+        prepared.motion.axis_policy,
     )
 
 

@@ -17,10 +17,11 @@ from chamber_particles.case_format import (
     Q1QuadLayout,
     RealizedTableSource,
     RegularLayout,
+    field_identity,
     read,
     write,
 )
-from chamber_particles.fields import FieldLocationError
+from chamber_particles.fields.conditioning import FieldLocationError
 from chamber_particles_tools.field_preprocessor.workflow import preprocess_from_configuration
 from tests.verification.microcases import build_microcase
 
@@ -58,7 +59,10 @@ def _p1_bundle(
         base.geometry,
         (layout,),
         (field,),
-        base.sources,
+        tuple(
+            replace(source, state_basis="cylindrical_rz" if rz else "cartesian_xy")
+            for source in base.sources
+        ),
     )
 
 
@@ -130,12 +134,62 @@ def test_static_p1_regular_publication_preserves_source_and_uses_true_norms(tmp_
     assert cached.fields[1].components == bundle.fields[0].components
     assert cached.fields[1].stored_basis == bundle.fields[0].stored_basis
     assert json.loads((tmp_path / "cache" / "report.json").read_text()) == summary
+    expected_identity = field_identity(
+        bundle.fields[0], bundle.layouts[0], bundle.coordinate_system
+    )
+    assert summary["resampled_fields"][0]["source_field_identity"] == expected_identity
+    provenance = json.loads(cached.provenance_json)
+    assert (
+        provenance["producer_metadata"]["resampled_fields"][0]["source_field_identity"]
+        == expected_identity
+    )
     assert summary["validation_resources"]["workspace_rows"] == 32
     for name in ("value", "gradient", "boundary_value"):
         assert _metrics(summary)[name]["relative_l2"] < 2e-14
         assert _metrics(summary)[name]["relative_l2_upper"] < 1e-10
     assert _metrics(summary)["value"]["measure"] == pytest.approx(1.0)
     assert _metrics(summary)["gradient"]["squared_reference_integral"] == pytest.approx(13.0)
+
+
+@pytest.mark.parametrize("change", ["layout", "coordinates", "time"])
+def test_cache_source_identity_binds_layout_coordinate_and_clock(
+    tmp_path: Path, change: str
+) -> None:
+    bundle = _p1_bundle([0.0, 0.2, 1.0])
+    field = replace(bundle.fields[0], values=np.ones_like(bundle.fields[0].values))
+    bundle = replace(bundle, fields=(field,))
+    modified = bundle
+    if change == "layout":
+        layout = cast(P1TriLayout, bundle.layouts[0])
+        nodes = layout.nodes_m.copy()
+        nodes[nodes[:, 0] == 0.2, 0] = 0.4
+        modified = replace(bundle, layouts=(replace(layout, nodes_m=nodes),))
+    elif change == "coordinates":
+        modified = replace(
+            bundle,
+            coordinate_system="axisymmetric_rz",
+            sources=tuple(
+                replace(source, state_basis="cylindrical_rz") for source in bundle.sources
+            ),
+        )
+    else:
+        timed = replace(
+            field, values=np.stack((field.values, field.values)), time_s=np.array([0.0, 1.0])
+        )
+        modified = replace(bundle, fields=(timed,))
+    before_directory, after_directory = tmp_path / "before", tmp_path / "after"
+    before_directory.mkdir()
+    after_directory.mkdir()
+    before = _run(before_directory, bundle)
+    after = _run(after_directory, modified)
+    assert (
+        before["resampled_fields"][0]["source_field_identity"]
+        != after["resampled_fields"][0]["source_field_identity"]
+    )
+    # Both representations are the same constant physical field. Identity must
+    # still change when its actual mesh, coordinate meaning or clock changes.
+    assert _metrics(before)["value"]["relative_l2"] < 2e-14
+    assert _metrics(after)["value"]["relative_l2"] < 2e-14
 
 
 @pytest.mark.parametrize("rz", [False, True])

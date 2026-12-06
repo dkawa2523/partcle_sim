@@ -192,7 +192,7 @@ def _rz_result(
         owner_cell_local_index=boundary.owner_cell_local_index[:3],
         orientation=boundary.orientation[:3],
     )
-    sources = case.data.sources
+    sources = tuple(replace(source, state_basis="cylindrical_rz") for source in case.data.sources)
     if immediate:
         source = sources[0]
         assert isinstance(source, RealizedSurfaceSource)
@@ -372,7 +372,7 @@ def test_failed_suffix_is_known_from_failure_ledger_and_excluded_from_lifetime(
     assert isinstance(source, RealizedTableSource)
     position = source.position_m.copy()
     position[:, 0] += 1.0
-    source = replace(source, position_m=position)
+    source = replace(source, position_m=position, state_basis="cylindrical_rz")
     info = write(
         paths.case_path.parent / "rz.h5",
         replace(

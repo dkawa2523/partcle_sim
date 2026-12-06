@@ -20,8 +20,9 @@ from chamber_particles.lifecycle import ACTIVE, ESCAPED, FAILED, HELD, NAMES, PE
 from chamber_particles.output import ResultContext
 
 from ..selection import ResultCohort, ResultInput, result_labels, select_result
+from .xyz import validate_revolution_angles, write_revolved_path_view, write_xyz_view
 
-VISUALIZATION_REVISION = "result_context_population_svg_v5"
+VISUALIZATION_REVISION = "result_xyz_revolved_population_v6"
 _WIDTH, _HEIGHT, _MARGIN = 900, 620, 70
 _COLORS = {
     PENDING: "#94a3b8",
@@ -57,6 +58,9 @@ def render_result(
     max_particle_points: int = 5000,
     max_trajectory_points: int = 5000,
     detail: bool = False,
+    surface_angular_sectors: int = 24,
+    max_surface_triangles: int = 100_000,
+    revolution_angles_rad: tuple[float, ...] | None = None,
 ) -> dict[str, object]:
     """Render all selected particles as bounded occupancy; detail is explicit.
 
@@ -72,6 +76,8 @@ def render_result(
         particle_ids=particle_ids,
         particle_ids_file=particle_ids_file,
     )
+    if revolution_angles_rad is not None:
+        revolution_angles_rad = validate_revolution_angles(cohort.context, revolution_angles_rad)
     destination = Path(output_directory).expanduser().resolve()
     if destination == cohort.result.path or cohort.result.path in destination.parents:
         raise ValueError("visualization output must be outside the source result directory")
@@ -91,6 +97,9 @@ def render_result(
             max_particle_points=max_particle_points,
             max_trajectory_points=max_trajectory_points,
             detail=detail,
+            surface_angular_sectors=surface_angular_sectors,
+            max_surface_triangles=max_surface_triangles,
+            revolution_angles_rad=revolution_angles_rad,
         )
         if destination.exists():
             destination.rmdir()
@@ -109,6 +118,9 @@ def _render_result(
     max_particle_points: int,
     max_trajectory_points: int,
     detail: bool,
+    surface_angular_sectors: int,
+    max_surface_triangles: int,
+    revolution_angles_rad: tuple[float, ...] | None,
 ) -> dict[str, object]:
     result, context, final, selected, ids = (
         cohort.result,
@@ -119,7 +131,7 @@ def _render_result(
     )
     selected_particle = _detail_particle(ids, focus_particle_id, detail)
     points, trajectory_source, truncated = _detail_points(
-        result, selected_particle, max_trajectory_points
+        result, selected_particle, max_trajectory_points, context
     )
     event_points, trajectory_events, event_total, breaks = _boundary_points(
         result.iter_boundary_event_batches(batch_rows=event_batch_rows),
@@ -127,6 +139,7 @@ def _render_result(
         selected_particle,
         max_event_points,
         points,
+        context,
     )
     digest = result.manifest_sha256
     transform = _plot_transform(context)
@@ -198,6 +211,11 @@ def _render_result(
             "max_particle_points": max_particle_points,
             "max_trajectory_points": max_trajectory_points,
             "detail": detail,
+            "surface_angular_sectors": surface_angular_sectors,
+            "max_surface_triangles": max_surface_triangles,
+            "revolution_angles_rad": None
+            if revolution_angles_rad is None
+            else list(revolution_angles_rad),
         },
         "source_manifest_sha256": digest,
         "verification": result.verification_document(),
@@ -217,9 +235,29 @@ def _render_result(
             "max_points_per_view": max_event_points,
         },
         "trajectory_meaning": "saved positions only; gaps and recorded interactions break chords; no reconstructed Brownian path",
+        "projection_basis": "cylindrical_rz"
+        if context.state_basis == "cartesian_xyz"
+        else context.state_basis,
         **{name: str(published_directory / file.name) for name, file in files.items()},
         "metadata_json": str(published_directory / "visualization.json"),
     }
+    if context.state_basis == "cartesian_xyz" or revolution_angles_rad is not None:
+        writer = write_xyz_view if revolution_angles_rad is None else write_revolved_path_view
+        options = {} if revolution_angles_rad is None else {"angles_rad": revolution_angles_rad}
+        report["xyz_view"] = writer(
+            cohort,
+            destination,
+            sectors=surface_angular_sectors,
+            triangle_limit=max_surface_triangles,
+            particle_limit=max_particle_points,
+            trajectory_limit=max_trajectory_points,
+            particle_id=selected_particle,
+            trajectory_source=trajectory_source,
+            breaks=breaks,
+            **options,
+        )
+        report["index_html"] = str(published_directory / "index.html")
+        report["surface_mesh_json"] = str(published_directory / "surface_mesh.json")
     (destination / "visualization.json").write_text(
         json.dumps(report, allow_nan=False, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
@@ -241,19 +279,19 @@ def _detail_particle(ids: np.ndarray, requested: int | None, detail: bool) -> in
 
 
 def _detail_points(
-    result: Any, particle_id: int | None, limit: int
+    result: Any, particle_id: int | None, limit: int, context: ResultContext
 ) -> tuple[list[_Point], str, bool]:
     if particle_id is None:
         return [], "unrequested", False
-    points, truncated = _trajectory_points(result.iter_probes(), particle_id, limit)
+    points, truncated = _trajectory_points(result.iter_probes(), particle_id, limit, context)
     if any(point is not None for point in points):
         return points, "probes", truncated
-    points, truncated = _trajectory_points(result.iter_frames(), particle_id, limit)
+    points, truncated = _trajectory_points(result.iter_frames(), particle_id, limit, context)
     return points, "frames" if points else "unavailable", truncated
 
 
 def _trajectory_points(
-    frames: Iterable[Any], particle_id: int, limit: int
+    frames: Iterable[Any], particle_id: int, limit: int, context: ResultContext
 ) -> tuple[list[_Point], bool]:
     points: list[_Point] = []
     truncated = False
@@ -265,7 +303,8 @@ def _trajectory_points(
             position = frame.position_m[row]
             life = int(frame.lifecycle[row])
             if life in (ACTIVE, STUCK, HELD) and np.isfinite(position).all():
-                point = (float(frame.time_s), float(position[0]), float(position[1]), life)
+                x, y = _project_position(context, position)
+                point = (float(frame.time_s), x, y, life)
         if len(points) < limit:
             points.append(point)
         else:
@@ -281,7 +320,12 @@ def _retain_event(heap: list[_RankedEvent], entry: _RankedEvent, limit: int) -> 
 
 
 def _boundary_points(
-    batches: Iterable[Any], ids: np.ndarray, particle: int | None, limit: int, points: list[_Point]
+    batches: Iterable[Any],
+    ids: np.ndarray,
+    particle: int | None,
+    limit: int,
+    points: list[_Point],
+    context: ResultContext,
 ) -> tuple[list[_EventPoint], list[_EventPoint], int, set[int]]:
     sampled: list[_RankedEvent] = []
     detail: list[_RankedEvent] = []
@@ -305,8 +349,7 @@ def _boundary_points(
                 "little",
             )
             point = (
-                float(position[0]),
-                float(position[1]),
+                *_project_position(context, position),
                 str(batch.outcome[row]),
                 int(batch.boundary_id[row]),
             )
@@ -341,10 +384,13 @@ def _population_body(
     lower, upper = bounds.min(axis=0), bounds.max(axis=0)
     count = max(1, int(math.sqrt(limit)))
     edges = [np.linspace(lower[i], upper[i], count + 1) for i in range(2)]
+    positions = final.position_m
+    if context.state_basis == "cartesian_xyz":
+        positions = np.column_stack((np.hypot(positions[:, 0], positions[:, 1]), positions[:, 2]))
     histograms = [
         np.histogram2d(
-            final.position_m[valid & (final.lifecycle == code), 0],
-            final.position_m[valid & (final.lifecycle == code), 1],
+            positions[valid & (final.lifecycle == code), 0],
+            positions[valid & (final.lifecycle == code), 1],
             bins=edges,
         )[0]
         for code in NAMES
@@ -410,6 +456,12 @@ def _trajectory_body(
         for x, y, outcome, _ in events
     )
     return "".join(marks) if marks else _empty_message("No finite saved trajectory detail")
+
+
+def _project_position(context: ResultContext, position: np.ndarray) -> tuple[float, float]:
+    if context.state_basis == "cartesian_xyz":
+        return float(np.hypot(position[0], position[1])), float(position[2])
+    return float(position[0]), float(position[1])
 
 
 def _plot_transform(context: ResultContext) -> Callable[[float, float], tuple[float, float]]:

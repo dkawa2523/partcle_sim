@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from dataclasses import field as dataclass_field
 from dataclasses import fields as dataclass_fields
@@ -23,17 +23,22 @@ from .boundaries import (
 )
 from .case import EventSpec, SolverSpec, TimeSpec
 from .coordinates import (
+    MotionMap,
     canonicalize_rz_enclosure,
-    canonicalize_rz_enclosure_into,
-    canonicalize_rz_velocity_enclosure_into,
     fold_rz_position_vector,
     fold_rz_position_vector_into,
-    rz_canonical_vector_to_signed,
+    radial_interval_from_xy_box,
     rz_radial_interval,
     rz_signed_stage_into,
-    rz_vector_to_signed_into,
+    xyz_enclosure_to_rz_into,
 )
 from .cpu import ParticleState
+from .dynamics import (
+    StageDynamics,
+    _LangevinCoefficients,
+    stage_workspace_bytes,
+)
+from .errors import EngineError
 from .events import (
     CURVED_STATUS_AXIS,
     CURVED_STATUS_CLEAR,
@@ -41,7 +46,7 @@ from .events import (
     CURVED_STATUS_SPLIT,
     CURVED_STATUS_WALL,
     EVENT_QUERY_OK,
-    EXACT_DEPARTURE_FINITE_CONTACT_SET,
+    EXACT_DEPARTURE_CONTACT_SET,
     EXACT_DEPARTURE_NONE,
     EXACT_PATH_LINEAR,
     EXACT_PATH_QUADRATIC,
@@ -74,49 +79,32 @@ from .events import (
     prepare_exact_event_batch,
     resolve_event_budget,
 )
-from .fields import (
+from .fields.binding import (
     LOCAL_FIELD_RANGE_MAX_CELLS_PER_ROW,
-    FieldBatch,
-    FieldLocationError,
-    FieldWorkspace,
-    NumericFieldContext,
     NumericFieldRangeWorkspace,
-    NumericFieldWorkspace,
-    PreparedFieldSet,
-    local_prepared_field_ranges_into,
-    sample_prepared_fields_into,
 )
-from .geometry import (
-    GeometryPreparationError,
-    PreparedGeometry,
+from .fields.conditioning import FieldLocationError
+from .fields.runtime import (
+    PreparedFieldSet,
+)
+from .geometry.domain import GeometryPreparationError, PreparedGeometry
+from .geometry.runtime import (
+    canonical_point_contact_position,
     centers_respect_contact_radius,
     contact_normals_for_candidates,
     points_inside_volume,
 )
 from .integrators import (
-    PROPOSAL_PREFIX_WORK_BYTES_PER_PARTICLE,
-    PROPOSAL_SAMPLE_WORK_BYTES_PER_PARTICLE,
-    RELAXATION_ADVANCE_WORK_BYTES_PER_PARTICLE,
-    RK4_ADVANCE_WORK_BYTES_PER_PARTICLE,
-    RK4_DENSE_FULL_ENCLOSURE_BYTES_PER_PARTICLE,
-    STAGE_ADVANCE_WORK_BYTES_PER_PARTICLE,
     CurvedPathEnclosure,
-    DynamicsEvaluation,
+    PositionControlBounds,
     ProposalPrefixWorkspace,
     ProposalSample,
     ProposalSampleBuffer,
-    RelaxationAdvanceWorkspace,
-    RelaxationEvaluation,
-    Rk4AdvanceWorkspace,
     Rk4DenseEnclosure,
-    StageAdvanceWorkspace,
     StepProposal,
     affine_exponential_charge,
     allocate_proposal_prefix_workspace,
     allocate_proposal_sample_buffer,
-    allocate_relaxation_advance_workspace,
-    allocate_rk4_advance_workspace,
-    allocate_stage_advance_workspace,
     cubic_hermite_step,
     curved_chord_deviation_bounds,
     enclose_exponential_midpoint_path,
@@ -143,28 +131,10 @@ from .output import (
 from .physics.catalog import (
     PhysicsPlan,
 )
-from .physics.compiled import NOISE_FDT, NOISE_NONE, NOISE_PRESCRIBED_FORCE
 from .physics.forces import (
     CONTINUOUS_APPLICABILITY_NUMERICAL_FAILURE,
     CONTINUOUS_APPLICABILITY_OK,
     PhysicsEvaluationError,
-)
-from .physics.runtime import (
-    AccelerationBoundContext,
-    ContinuousApplicabilityContext,
-    PhysicsNumericContext,
-    PhysicsNumericOutputs,
-    PhysicsRuntime,
-    PhysicsRuntimeEvaluation,
-    PhysicsRuntimeWorkspace,
-    acceleration_abs_upper_into,
-    brownian_thermal_variance_into,
-    charge_interval_inside_prepared_invariant_into,
-    evaluate_continuous_applicability_into,
-    evaluate_local_continuous_applicability_into,
-    evaluate_prepared_physics_into,
-    local_additive_acceleration_abs_upper_into,
-    prescribed_force_variance_into,
 )
 from .rng import (
     BROWNIAN_ROOT_NORMAL_STREAM,
@@ -301,10 +271,6 @@ _INTERACTION_PERIODIC = np.uint8(2)
 _OUTCOME_TRANSFERRED = np.uint8(5)
 
 
-class EngineError(RuntimeError):
-    """The requested case is outside the implemented production capability."""
-
-
 @dataclass(slots=True)
 class _ApplicabilityCertificateWorkspace:
     """Reusable depth-first interval stack for one immutable dense proposal."""
@@ -359,6 +325,7 @@ class _NumericSupportContext(NamedTuple):
     upper_m: tuple[float, float]
     covers_geometry: bool
     axisymmetric_rz: bool
+    revolved_rz: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -380,12 +347,12 @@ def resolve_transport_capabilities(
     physics: PhysicsPlan,
     integrator: str,
     constant_acceleration_m_s2: np.ndarray | None,
-    coordinate_system: str,
+    meridional_axis: bool,
     facet_count: int,
 ) -> TransportCapabilities:
     exact = not physics.requires_stage_evaluation or constant_acceleration_m_s2 is not None
     dense = integrator == "rk4_fixed" and not exact
-    event_paths = facet_count > 0 or coordinate_system == "axisymmetric_rz"
+    event_paths = facet_count > 0 or meridional_axis
     stochastic = physics.noise is not None
     if stochastic:
         path_kind = "cubic_hermite"
@@ -466,7 +433,7 @@ class NumericalWorkPolicy:
 class PreparedTransport:
     time: TimeSpec
     solver: SolverSpec
-    coordinate_system: str
+    motion: MotionMap
     work_policy: NumericalWorkPolicy
     capabilities: TransportCapabilities
     schedule: ParticleSchedule
@@ -475,7 +442,7 @@ class PreparedTransport:
     topology: PreparedPeriodicTopology | None
     compiled_boundary_rules: PreparedBoundaryRules
     fields: PreparedFieldSet
-    dynamics: _StageDynamics
+    dynamics: StageDynamics
     constant_acceleration_m_s2: np.ndarray | None
     # Prepared full-domain safety bounds at requested dt, never observed step maxima.
     slab_capacity: int
@@ -514,7 +481,8 @@ class PreparedTransport:
                 (float(lower[0]), float(lower[1])),
                 (float(upper[0]), float(upper[1])),
                 covers_geometry,
-                self.coordinate_system == "axisymmetric_rz",
+                self.motion.meridional_axis,
+                self.motion.revolved,
             ),
         )
 
@@ -607,12 +575,14 @@ class _ProposalReplayWorkspace(NamedTuple):
     radial_sign: np.ndarray
 
     @classmethod
-    def allocate(cls, capacity: int, observations: bool) -> _ProposalReplayWorkspace:
+    def allocate(
+        cls, capacity: int, observations: bool, state_dimension: int = 2
+    ) -> _ProposalReplayWorkspace:
         if not observations:
             capacity = 0
         return cls(
-            allocate_proposal_sample_buffer(capacity),
-            allocate_proposal_prefix_workspace(capacity),
+            allocate_proposal_sample_buffer(capacity, state_dimension),
+            allocate_proposal_prefix_workspace(capacity, state_dimension),
             np.empty(capacity, dtype="<f8"),
             np.empty(capacity, dtype="<i8"),
             np.empty(capacity, dtype="<i8"),
@@ -627,21 +597,6 @@ class _ExactEndpointBatch(NamedTuple):
     position_m: np.ndarray
     velocity_m_s: np.ndarray
     charge_number: np.ndarray
-
-
-class _LangevinCoefficients(NamedTuple):
-    """Frozen macro-root coefficients for the supported inertial OU model."""
-
-    drag_rate_s_inv: np.ndarray
-    equilibrium_velocity_m_s: np.ndarray
-    additive_acceleration_m_s2: np.ndarray
-    charge_affine_rate_number_s: np.ndarray
-    charge_rate_derivative_s_inv: np.ndarray
-    thermal_velocity_variance_m2_s2: np.ndarray
-    support_inside: np.ndarray
-    applicability_inside: np.ndarray
-    numerical_status: np.ndarray
-    field_cell_id: np.ndarray | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -734,13 +689,16 @@ class _CurvedWavefront(NamedTuple):
         *,
         exact_enabled: bool,
         event_paths: bool,
+        state_dimension: int = 2,
     ) -> _CurvedWavefront:
         if exact_enabled or not event_paths:
             capacity = 0
         return cls(
             *(
                 np.empty(shape, dtype=dtype)
-                for shape, dtype in cls.allocation_layout(capacity, stack_capacity, stochastic)
+                for shape, dtype in cls.allocation_layout(
+                    capacity, stack_capacity, stochastic, state_dimension
+                )
             )
         )
 
@@ -771,14 +729,14 @@ class _CurvedWavefront(NamedTuple):
 
     @staticmethod
     def allocation_layout(
-        capacity: int, stack_capacity: int, stochastic: bool
+        capacity: int, stack_capacity: int, stochastic: bool, state_dimension: int = 2
     ) -> tuple[tuple[tuple[int, ...], str], ...]:
         """Declare this finite workspace's concrete shapes and storage types."""
         return (
             ((capacity,), "<i8"),
             ((capacity,), "<f8"),
-            ((capacity, 2), "<f8"),
-            ((capacity, 2), "<f8"),
+            ((capacity, state_dimension), "<f8"),
+            ((capacity, state_dimension), "<f8"),
             ((capacity,), "<f8"),
             ((capacity,), "<f8"),
             ((capacity,), "<i8"),
@@ -797,11 +755,15 @@ class _CurvedWavefront(NamedTuple):
         )
 
     @classmethod
-    def bytes_for(cls, capacity: int, stack_capacity: int, stochastic: bool) -> int:
+    def bytes_for(
+        cls, capacity: int, stack_capacity: int, stochastic: bool, state_dimension: int = 2
+    ) -> int:
         """Count the same columns used by allocation, without allocating rows."""
         return sum(
             math.prod(shape) * np.dtype(dtype).itemsize
-            for shape, dtype in cls.allocation_layout(capacity, stack_capacity, stochastic)
+            for shape, dtype in cls.allocation_layout(
+                capacity, stack_capacity, stochastic, state_dimension
+            )
         )
 
 
@@ -831,14 +793,20 @@ class _ExactWavefront(NamedTuple):
 
     @classmethod
     def allocate(
-        cls, capacity: int, stack_capacity: int, *, exact_enabled: bool, event_paths: bool
+        cls,
+        capacity: int,
+        stack_capacity: int,
+        *,
+        exact_enabled: bool,
+        event_paths: bool,
+        state_dimension: int = 2,
     ) -> _ExactWavefront:
         if not exact_enabled or not event_paths:
             capacity = 0
         return cls(
             *(
                 np.empty(shape, dtype=dtype)
-                for shape, dtype in cls.allocation_layout(capacity, stack_capacity)
+                for shape, dtype in cls.allocation_layout(capacity, stack_capacity, state_dimension)
             )
         )
 
@@ -847,15 +815,15 @@ class _ExactWavefront(NamedTuple):
 
     @staticmethod
     def allocation_layout(
-        capacity: int, stack_capacity: int
+        capacity: int, stack_capacity: int, state_dimension: int = 2
     ) -> tuple[tuple[tuple[int, ...], str], ...]:
         """Declare this finite workspace's concrete shapes and storage types."""
         return (
             ((capacity,), "<f8"),
-            ((capacity, 2), "<f8"),
-            ((capacity, 2), "<f8"),
+            ((capacity, state_dimension), "<f8"),
+            ((capacity, state_dimension), "<f8"),
             ((capacity,), "<f8"),
-            ((capacity, 2), "<f8"),
+            ((capacity, state_dimension), "<f8"),
             ((capacity,), "<i8"),
             ((capacity, stack_capacity), "<f8"),
             ((capacity, stack_capacity), "<i8"),
@@ -874,11 +842,11 @@ class _ExactWavefront(NamedTuple):
         )
 
     @classmethod
-    def bytes_for(cls, capacity: int, stack_capacity: int) -> int:
+    def bytes_for(cls, capacity: int, stack_capacity: int, state_dimension: int = 2) -> int:
         """Count the same columns used by allocation, without allocating rows."""
         return sum(
             math.prod(shape) * np.dtype(dtype).itemsize
-            for shape, dtype in cls.allocation_layout(capacity, stack_capacity)
+            for shape, dtype in cls.allocation_layout(capacity, stack_capacity, state_dimension)
         )
 
 
@@ -941,316 +909,6 @@ class _EventSink(Protocol):
     def write_failure_events(self, events: FailureEvents) -> None: ...
 
 
-class _NumericStageContext(NamedTuple):
-    """Prepared stage facts and accepted resident hints, sampled without writes."""
-
-    fields: NumericFieldContext
-    physics: PhysicsNumericContext
-    axisymmetric_rz: bool
-    accepted_field_cell: np.ndarray
-
-
-class _NumericStageWorkspace(NamedTuple):
-    """One exclusive stage slot; no array is selected by operating-system thread ID."""
-
-    fields: NumericFieldWorkspace
-    physics: PhysicsNumericOutputs
-    physics_incoming_status: np.ndarray
-    canonical_position_m: np.ndarray
-    canonical_velocity_m_s: np.ndarray
-    radial_sign: np.ndarray
-    cell_hint: np.ndarray
-
-    @staticmethod
-    def allocation_layout(
-        capacity: int, axisymmetric_rz: bool
-    ) -> tuple[tuple[tuple[int, ...], str], ...]:
-        """Declare the owned numeric columns, excluding borrowed stage arrays."""
-        rz_capacity = capacity if axisymmetric_rz else 0
-        return (
-            ((rz_capacity, 2), "<f8"),
-            ((rz_capacity, 2), "<f8"),
-            ((rz_capacity,), "<f8"),
-            ((capacity,), "<i8"),
-        )
-
-    @classmethod
-    def bytes_for(cls, capacity: int, axisymmetric_rz: bool) -> int:
-        return sum(
-            math.prod(shape) * np.dtype(dtype).itemsize
-            for shape, dtype in cls.allocation_layout(capacity, axisymmetric_rz)
-        )
-
-
-@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
-def _evaluate_prepared_stage_into(
-    context: _NumericStageContext,
-    workspace: _NumericStageWorkspace,
-    particle_index: np.ndarray,
-    time_s: np.ndarray,
-    position_m: np.ndarray,
-    velocity_m_s: np.ndarray,
-    charge_number: np.ndarray,
-) -> None:
-    """Compose coordinate, field and physics owners without a Python stage return."""
-
-    count = particle_index.size
-    stage_position = position_m
-    stage_velocity = velocity_m_s
-    if context.axisymmetric_rz:
-        stage_position = workspace.canonical_position_m[:count]
-        stage_velocity = workspace.canonical_velocity_m_s[:count]
-        rz_signed_stage_into(
-            position_m, velocity_m_s, stage_position, stage_velocity, workspace.radial_sign[:count]
-        )
-    for row in range(count):
-        workspace.cell_hint[row] = (
-            context.accepted_field_cell[particle_index[row]]
-            if context.accepted_field_cell.size
-            else -1
-        )
-    sample_prepared_fields_into(
-        context.fields, stage_position, time_s, workspace.cell_hint[:count], workspace.fields
-    )
-    evaluate_prepared_physics_into(
-        context.physics,
-        particle_index,
-        stage_velocity,
-        charge_number,
-        workspace.fields.packed_values[:count],
-        workspace.physics,
-        workspace.fields.numerical_status[:count],
-        workspace.physics_incoming_status[:count],
-    )
-
-
-@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
-def _native_stage_evaluator(
-    context: _NumericStageContext,
-    workspace: _NumericStageWorkspace,
-    particle_index: np.ndarray,
-    time_s: np.ndarray,
-    position_m: np.ndarray,
-    velocity_m_s: np.ndarray,
-    charge_number: np.ndarray,
-    incoming_status: np.ndarray,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Integrator-facing fixed stage tuple; accepted hints remain read-only."""
-
-    _evaluate_prepared_stage_into(
-        context, workspace, particle_index, time_s, position_m, velocity_m_s, charge_number
-    )
-    count = particle_index.size
-    if context.axisymmetric_rz:
-        rz_vector_to_signed_into(
-            workspace.physics.acceleration_m_s2[:count],
-            workspace.radial_sign[:count],
-            workspace.physics.acceleration_m_s2[:count],
-        )
-    status = workspace.fields.numerical_status[:count]
-    for row in range(count):
-        if incoming_status[row] != NUMERICAL_STATUS_OK:
-            status[row] = incoming_status[row]
-    return (
-        workspace.physics.acceleration_m_s2[:count],
-        workspace.physics.charge_rate_number_s[:count],
-        workspace.fields.support_inside[:count],
-        workspace.physics.applicable[:count],
-        status,
-        workspace.fields.cell_id[:count],
-    )
-
-
-@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
-def _native_relaxation_stage_evaluator(
-    context: _NumericStageContext,
-    workspace: _NumericStageWorkspace,
-    particle_index: np.ndarray,
-    time_s: np.ndarray,
-    position_m: np.ndarray,
-    velocity_m_s: np.ndarray,
-    charge_number: np.ndarray,
-    incoming_status: np.ndarray,
-) -> tuple[
-    np.ndarray,
-    np.ndarray,
-    np.ndarray,
-    np.ndarray,
-    np.ndarray,
-    np.ndarray,
-    np.ndarray,
-    np.ndarray,
-    np.ndarray,
-]:
-    """Expose the physics owner's affine relaxation in the signed stage basis."""
-
-    _evaluate_prepared_stage_into(
-        context, workspace, particle_index, time_s, position_m, velocity_m_s, charge_number
-    )
-    count = particle_index.size
-    target = workspace.physics.target_velocity_m_s[:count]
-    additive = workspace.physics.additive_acceleration_m_s2[:count]
-    if context.axisymmetric_rz:
-        rz_vector_to_signed_into(target, workspace.radial_sign[:count], target)
-        rz_vector_to_signed_into(additive, workspace.radial_sign[:count], additive)
-    status = workspace.fields.numerical_status[:count]
-    for row in range(count):
-        if incoming_status[row] != NUMERICAL_STATUS_OK:
-            status[row] = incoming_status[row]
-    return (
-        workspace.physics.linear_drag_rate_s_inv[:count],
-        target,
-        additive,
-        workspace.physics.charge_rate_number_s[:count],
-        workspace.physics.charge_rate_derivative_s_inv[:count],
-        workspace.fields.support_inside[:count],
-        workspace.physics.applicable[:count],
-        status,
-        workspace.fields.cell_id[:count],
-    )
-
-
-class _GlobalCertificateWorkspace(NamedTuple):
-    velocity_abs_upper_m_s: np.ndarray
-    acceleration_abs_upper_m_s2: np.ndarray
-    applicable: np.ndarray
-    status: np.ndarray
-
-    @staticmethod
-    def allocation_layout(capacity: int) -> tuple[tuple[tuple[int, ...], str], ...]:
-        """Declare the owned numeric columns, excluding borrowed stage arrays."""
-        return (
-            ((capacity, 2), "<f8"),
-            ((capacity, 2), "<f8"),
-            ((capacity,), "?"),
-            ((capacity,), "<u1"),
-        )
-
-    @classmethod
-    def bytes_for(cls, capacity: int) -> int:
-        return sum(
-            math.prod(shape) * np.dtype(dtype).itemsize
-            for shape, dtype in cls.allocation_layout(capacity)
-        )
-
-
-class _LangevinCoefficientWorkspace(NamedTuple):
-    thermal_variance_m2_s2: np.ndarray
-    numerical_status: np.ndarray
-
-    @staticmethod
-    def allocation_layout(capacity: int) -> tuple[tuple[tuple[int, ...], str], ...]:
-        """Declare the owned numeric columns, excluding borrowed stage arrays."""
-        return (
-            ((capacity,), "<f8"),
-            ((capacity,), "<u1"),
-        )
-
-    @classmethod
-    def bytes_for(cls, capacity: int) -> int:
-        return sum(
-            math.prod(shape) * np.dtype(dtype).itemsize
-            for shape, dtype in cls.allocation_layout(capacity)
-        )
-
-
-@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
-def _evaluate_langevin_coefficients_into(
-    context: _NumericStageContext,
-    stage_workspace: _NumericStageWorkspace,
-    particle_index: np.ndarray,
-    time_s: np.ndarray,
-    position_m: np.ndarray,
-    velocity_m_s: np.ndarray,
-    charge_number: np.ndarray,
-    workspace: _LangevinCoefficientWorkspace,
-) -> None:
-    """Compose sampled relaxation and the selected noise before any draw."""
-
-    count = particle_index.size
-    thermal_status = workspace.numerical_status[:count]
-    thermal_status.fill(NUMERICAL_STATUS_OK)
-    rate, target, additive, charge_rate, derivative, _, _, status, _ = (
-        _native_relaxation_stage_evaluator(
-            context,
-            stage_workspace,
-            particle_index,
-            time_s,
-            position_m,
-            velocity_m_s,
-            charge_number,
-            thermal_status,
-        )
-    )
-    noise = context.physics.noise
-    if noise.code == NOISE_PRESCRIBED_FORCE:
-        prescribed_force_variance_into(
-            context.physics.mass_kg,
-            particle_index,
-            stage_workspace.fields.packed_values[:count, noise.friction_kg_s],
-            stage_workspace.fields.packed_values[:count, noise.diffusion_N2_s],
-            workspace.thermal_variance_m2_s2[:count],
-            thermal_status,
-        )
-    elif noise.code == NOISE_FDT:
-        brownian_thermal_variance_into(
-            context.physics.mass_kg,
-            particle_index,
-            stage_workspace.fields.packed_values[:count, noise.temperature_K],
-            workspace.thermal_variance_m2_s2[:count],
-            thermal_status,
-        )
-    for row in range(count):
-        invalid = not (
-            np.isfinite(rate[row])
-            and rate[row] > 0.0
-            and np.isfinite(charge_rate[row])
-            and np.isfinite(derivative[row])
-            and derivative[row] <= 0.0
-        )
-        for component in range(2):
-            invalid = invalid or not (
-                np.isfinite(target[row, component]) and np.isfinite(additive[row, component])
-            )
-        if status[row] == NUMERICAL_STATUS_OK and (
-            thermal_status[row] != NUMERICAL_STATUS_OK or invalid
-        ):
-            status[row] = PHYSICS_NUMERICAL_FAILURE
-
-
-class _LocalCertificateWorkspace(NamedTuple):
-    position_lower_m: np.ndarray
-    position_upper_m: np.ndarray
-    velocity_lower_m_s: np.ndarray
-    velocity_upper_m_s: np.ndarray
-    acceleration_abs_upper_m_s2: np.ndarray
-    applicable: np.ndarray
-    status: np.ndarray
-
-    @staticmethod
-    def allocation_layout(
-        capacity: int, axisymmetric_rz: bool
-    ) -> tuple[tuple[tuple[int, ...], str], ...]:
-        """Declare the owned numeric columns, excluding borrowed stage arrays."""
-        box_capacity = capacity if axisymmetric_rz else 0
-        return (
-            ((box_capacity, 2), "<f8"),
-            ((box_capacity, 2), "<f8"),
-            ((box_capacity, 2), "<f8"),
-            ((box_capacity, 2), "<f8"),
-            ((capacity, 2), "<f8"),
-            ((capacity,), "?"),
-            ((capacity,), "<u1"),
-        )
-
-    @classmethod
-    def bytes_for(cls, capacity: int, axisymmetric_rz: bool) -> int:
-        return sum(
-            math.prod(shape) * np.dtype(dtype).itemsize
-            for shape, dtype in cls.allocation_layout(capacity, axisymmetric_rz)
-        )
-
-
 @dataclass(frozen=True, slots=True)
 class TransportWorkspaceBudget:
     """Finite numerical workspace budgets beside their allocating owners.
@@ -1271,7 +929,7 @@ class TransportWorkspaceBudget:
     @classmethod
     def resolve(
         cls,
-        coordinate_system: str,
+        motion: MotionMap,
         work_policy: NumericalWorkPolicy,
         schedule: ParticleSchedule,
         fields: PreparedFieldSet,
@@ -1280,73 +938,68 @@ class TransportWorkspaceBudget:
         *,
         observations: bool,
         has_point_event_view: bool,
+        stage_components: int | None = None,
     ) -> TransportWorkspaceBudget:
         stack = work_policy.residual_stack_capacity
         # The stage bank's fields/physics output arrays are charged separately
         # by the CPU scratch plan; this bank owns only composed coordinate and
         # certificate columns plus the chosen advance's concrete scratch.
-        stage = _stage_workspace_bytes(fields, capabilities, coordinate_system)
+        stage = stage_workspace_bytes(
+            fields,
+            stage_evaluation=capabilities.stage_evaluation,
+            dense_rk4=capabilities.dense_rk4,
+            exact_motion=capabilities.exact_motion,
+            stochastic=capabilities.stochastic,
+            local_ranges=capabilities.local_ranges,
+            axisymmetric_rz=motion.meridional_axis,
+            state_dimension=motion.state_dimension,
+            stage_components=stage_components,
+        )
         replay = (
-            PROPOSAL_SAMPLE_WORK_BYTES_PER_PARTICLE
-            + PROPOSAL_PREFIX_WORK_BYTES_PER_PARTICLE
+            ProposalSampleBuffer.bytes_for(1, motion.state_dimension)
+            + ProposalPrefixWorkspace.bytes_for(1, motion.state_dimension)
             + 4 * np.dtype("<i8").itemsize
             if observations
             else 0
         )
         dense = (
-            176 + 3 * RK4_DENSE_FULL_ENCLOSURE_BYTES_PER_PARTICLE if capabilities.dense_rk4 else 0
+            176
+            + (motion.state_dimension - 2) * 96
+            + 3 * Rk4DenseEnclosure.bytes_for(1, motion.state_dimension)
+            if capabilities.dense_rk4
+            else 0
         )
         # The conditional DFS/pending-root allowance bounds N=1 as well as a
         # full slab. It includes fixed controls and saved right children.
         stochastic = (
-            128 * (physics.noise.adaptive_max_depth + 4) if physics.noise is not None else 0
+            (64 + 32 * motion.state_dimension) * (physics.noise.adaptive_max_depth + 4)
+            if physics.noise is not None
+            else 0
         )
-        events = _event_workspace_bytes(capabilities, stack, has_point_event_view)
+        events = _event_workspace_bytes(
+            capabilities, stack, has_point_event_view, motion.state_dimension
+        )
+        if motion.revolved and capabilities.stochastic and capabilities.event_paths:
+            # Restricted root controls and their event-query copy coexist.
+            events += 2 * PositionControlBounds.bytes_for(1, motion.state_dimension)
         certificates = _certificate_workspace_bytes(
             capabilities, work_policy.certificate_stack_capacity
         )
         # Includes classifier output, response subsets, remap and CSR tail.
         release = (
             (272 if bool((schedule.source_facet_id >= 0).any()) else 64)
+            + (motion.state_dimension - 2) * 96
             if capabilities.event_paths
             else 0
         )
         return cls(stage, replay, dense, stochastic, events, certificates, release)
 
 
-def _stage_workspace_bytes(
-    fields: PreparedFieldSet, capabilities: TransportCapabilities, coordinate_system: str
-) -> int:
-    # A no-force exact path has no stage evaluation; a constant-force exact
-    # specialization still owns its compact stage bank.
-    if not capabilities.stage_evaluation:
-        return 0
-    rz = coordinate_system == "axisymmetric_rz"
-    advance = (
-        RK4_ADVANCE_WORK_BYTES_PER_PARTICLE
-        if capabilities.dense_rk4
-        else STAGE_ADVANCE_WORK_BYTES_PER_PARTICLE
-        if capabilities.exact_motion
-        else RELAXATION_ADVANCE_WORK_BYTES_PER_PARTICLE
-    )
-    stage = (
-        _NumericStageWorkspace.bytes_for(1, rz)
-        + np.dtype("<u1").itemsize  # Borrowed incoming status belongs to physics scratch.
-        + _GlobalCertificateWorkspace.bytes_for(1)
-        + advance
-        + _LangevinCoefficientWorkspace.bytes_for(int(capabilities.stochastic))
-    )
-    if capabilities.local_ranges:
-        components = int(fields.numeric_context.component_offsets[-1])
-        packed = NumericFieldRangeWorkspace.bytes_for(
-            1, components, 0
-        ) - NumericFieldRangeWorkspace.bytes_for(1, 0, 0)
-        stage += packed + _LocalCertificateWorkspace.bytes_for(1, rz)
-    return int(stage)
-
-
 def _event_workspace_bytes(
-    capabilities: TransportCapabilities, stack: int, has_point_view: bool
+    capabilities: TransportCapabilities,
+    stack: int,
+    has_point_view: bool,
+    state_dimension: int = 2,
 ) -> int:
     if not capabilities.event_paths:
         return 0
@@ -1354,11 +1007,18 @@ def _event_workspace_bytes(
         # 209 B beyond the retained wavefront covers concurrent query/select/
         # gather/radius/result columns, including its optional 8 B OU restart.
         # The allowance stays the previous 332+24*stack B/row for both paths.
-        control = _CurvedWavefront.bytes_for(1, stack, False) + 209
+        control = _CurvedWavefront.bytes_for(1, stack, False, state_dimension) + 209
     else:
         # Exact query/gather/radius/result control coexists with its wavefront.
-        control = _ExactWavefront.bytes_for(1, stack) + 106 + 73 + 32 + 124
-    return control + 96 * int(has_point_view) + 44 * int(capabilities.material_walls)
+        control = _ExactWavefront.bytes_for(1, stack, state_dimension) + 106 + 73 + 32 + 124
+    # Twelve simultaneously live motion-vector gather/query/response columns
+    # bound the additional coordinate; retained wavefronts are counted above.
+    return (
+        control
+        + 96 * int(has_point_view)
+        + 44 * int(capabilities.material_walls)
+        + (state_dimension - 2) * 12 * 8
+    )
 
 
 def _certificate_workspace_bytes(capabilities: TransportCapabilities, stack: int) -> int:
@@ -1377,593 +1037,6 @@ def _certificate_workspace_bytes(capabilities: TransportCapabilities, stack: int
         else 0
     )
     return interval + arena
-
-
-@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
-def _local_primitive_ranges_into(
-    context: _NumericStageContext,
-    time_lower_s: np.ndarray,
-    time_upper_s: np.ndarray,
-    position_lower_m: np.ndarray,
-    position_upper_m: np.ndarray,
-    velocity_lower_m_s: np.ndarray,
-    velocity_upper_m_s: np.ndarray,
-    field_range: NumericFieldRangeWorkspace,
-    workspace: _LocalCertificateWorkspace,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Compose signed coordinate boxes and packed field ranges in reusable slots."""
-
-    count = position_lower_m.shape[0]
-    position_lower, position_upper = position_lower_m, position_upper_m
-    velocity_lower, velocity_upper = velocity_lower_m_s, velocity_upper_m_s
-    if context.axisymmetric_rz:
-        position_lower, position_upper = (
-            workspace.position_lower_m[:count],
-            workspace.position_upper_m[:count],
-        )
-        velocity_lower, velocity_upper = (
-            workspace.velocity_lower_m_s[:count],
-            workspace.velocity_upper_m_s[:count],
-        )
-        canonicalize_rz_velocity_enclosure_into(
-            position_lower_m,
-            position_upper_m,
-            velocity_lower_m_s,
-            velocity_upper_m_s,
-            velocity_lower,
-            velocity_upper,
-        )
-        canonicalize_rz_enclosure_into(
-            position_lower_m, position_upper_m, position_lower, position_upper
-        )
-    local_prepared_field_ranges_into(
-        context.fields, position_lower, position_upper, time_lower_s, time_upper_s, field_range
-    )
-    return velocity_lower, velocity_upper
-
-
-@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
-def _local_certificate_into(
-    context: _NumericStageContext,
-    acceleration_context: AccelerationBoundContext,
-    particle_index: np.ndarray,
-    time_lower_s: np.ndarray,
-    time_upper_s: np.ndarray,
-    position_lower_m: np.ndarray,
-    position_upper_m: np.ndarray,
-    velocity_lower_m_s: np.ndarray,
-    velocity_upper_m_s: np.ndarray,
-    charge_lower_number: np.ndarray,
-    charge_upper_number: np.ndarray,
-    field_range: NumericFieldRangeWorkspace,
-    workspace: _LocalCertificateWorkspace,
-    bound_additive: bool,
-) -> None:
-    """Evaluate the sole field/physics owners without dictionaries or row gathers."""
-
-    velocity_lower, velocity_upper = _local_primitive_ranges_into(
-        context,
-        time_lower_s,
-        time_upper_s,
-        position_lower_m,
-        position_upper_m,
-        velocity_lower_m_s,
-        velocity_upper_m_s,
-        field_range,
-        workspace,
-    )
-    count = particle_index.size
-    available = field_range.range_available[:count]
-    applicable, status = workspace.applicable[:count], workspace.status[:count]
-    if bound_additive:
-        local_additive_acceleration_abs_upper_into(
-            context.physics,
-            acceleration_context,
-            particle_index,
-            velocity_lower,
-            velocity_upper,
-            charge_lower_number,
-            charge_upper_number,
-            field_range.packed_lower[:count],
-            field_range.packed_upper[:count],
-            available,
-            workspace.acceleration_abs_upper_m_s2[:count],
-            applicable,
-            status,
-        )
-    else:
-        if context.fields.field_count == 0:
-            available.fill(True)
-        evaluate_local_continuous_applicability_into(
-            context.physics,
-            particle_index,
-            velocity_lower,
-            velocity_upper,
-            charge_lower_number,
-            charge_upper_number,
-            field_range.packed_lower[:count],
-            field_range.packed_upper[:count],
-            available,
-            applicable,
-            status,
-        )
-
-
-@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
-def _global_applicability_into(
-    context: ContinuousApplicabilityContext,
-    particle_index: np.ndarray,
-    velocity_lower_m_s: np.ndarray,
-    velocity_upper_m_s: np.ndarray,
-    charge_lower_number: np.ndarray,
-    charge_upper_number: np.ndarray,
-    workspace: _GlobalCertificateWorkspace,
-) -> None:
-    """Compose all global model gates and the charge invariant in one call."""
-
-    count = particle_index.size
-    velocity_abs = workspace.velocity_abs_upper_m_s[:count]
-    for row in range(count):
-        for component in range(2):
-            velocity_abs[row, component] = np.maximum(
-                abs(velocity_lower_m_s[row, component]), abs(velocity_upper_m_s[row, component])
-            )
-    applicable, status = workspace.applicable[:count], workspace.status[:count]
-    evaluate_continuous_applicability_into(
-        context, particle_index, velocity_abs, applicable, status
-    )
-    charge_interval_inside_prepared_invariant_into(
-        context, charge_lower_number, charge_upper_number, applicable, status
-    )
-
-
-@dataclass(slots=True)
-class _StageDynamics:
-    """Compose one resolved physics plan over shared stage field samples."""
-
-    runtime: PhysicsRuntime
-    fields: PreparedFieldSet
-    coordinate_system: str
-    last_field_cell: np.ndarray | None
-    field_workspace: FieldWorkspace = dataclass_field(metadata={"process_private": True})
-    physics_workspace: PhysicsRuntimeWorkspace = dataclass_field(metadata={"process_private": True})
-    native_context: _NumericStageContext = dataclass_field(init=False)
-    native_workspace: _NumericStageWorkspace = dataclass_field(
-        init=False, metadata={"process_private": True}
-    )
-    native_rk4_workspace: Rk4AdvanceWorkspace | None = dataclass_field(
-        default=None, metadata={"process_private": True}
-    )
-    native_stage_advance_workspace: StageAdvanceWorkspace | None = dataclass_field(
-        default=None, metadata={"process_private": True}
-    )
-    native_relaxation_workspace: RelaxationAdvanceWorkspace | None = dataclass_field(
-        default=None, metadata={"process_private": True}
-    )
-    field_range_workspace: NumericFieldRangeWorkspace | None = dataclass_field(
-        default=None, metadata={"process_private": True}
-    )
-    global_certificate_workspace: _GlobalCertificateWorkspace = dataclass_field(
-        init=False, metadata={"process_private": True}
-    )
-    local_certificate_workspace: _LocalCertificateWorkspace = dataclass_field(
-        init=False, metadata={"process_private": True}
-    )
-    langevin_coefficient_workspace: _LangevinCoefficientWorkspace = dataclass_field(
-        init=False, metadata={"process_private": True}
-    )
-
-    @property
-    def private_workspaces(self) -> tuple[object, ...]:
-        return tuple(
-            getattr(self, item.name)
-            for item in dataclass_fields(self)
-            if item.metadata.get("process_private")
-        )
-
-    def __post_init__(self) -> None:
-        capacity = self.field_workspace.capacity
-        self.global_certificate_workspace = _GlobalCertificateWorkspace(
-            *(
-                np.empty(shape, dtype=dtype)
-                for shape, dtype in _GlobalCertificateWorkspace.allocation_layout(capacity)
-            )
-        )
-        local_capacity = (
-            self.field_range_workspace.range_available.size
-            if self.field_range_workspace is not None
-            else 0
-        )
-        axisymmetric_rz = self.coordinate_system == "axisymmetric_rz"
-        self.local_certificate_workspace = _LocalCertificateWorkspace(
-            *(
-                np.empty(shape, dtype=dtype)
-                for shape, dtype in _LocalCertificateWorkspace.allocation_layout(
-                    local_capacity, axisymmetric_rz
-                )
-            )
-        )
-        langevin_capacity = capacity if self.runtime.native_context.noise.code != NOISE_NONE else 0
-        self.langevin_coefficient_workspace = _LangevinCoefficientWorkspace(
-            *(
-                np.empty(shape, dtype=dtype)
-                for shape, dtype in _LangevinCoefficientWorkspace.allocation_layout(
-                    langevin_capacity
-                )
-            )
-        )
-        self.native_context = _NumericStageContext(
-            self.fields.numeric_context,
-            self.runtime.native_context,
-            axisymmetric_rz,
-            (np.empty(0, dtype="<i8") if self.last_field_cell is None else self.last_field_cell),
-        )
-        self.native_workspace = _NumericStageWorkspace(
-            self.field_workspace.numeric,
-            self.physics_workspace.numeric_outputs(capacity),
-            self.physics_workspace.incoming_status,
-            *(
-                np.empty(shape, dtype=dtype)
-                for shape, dtype in _NumericStageWorkspace.allocation_layout(
-                    capacity, axisymmetric_rz
-                )
-            ),
-        )
-
-    @property
-    def native_stage_evaluator(self) -> Callable:
-        return _native_stage_evaluator
-
-    @property
-    def native_relaxation_stage_evaluator(self) -> Callable:
-        return _native_relaxation_stage_evaluator
-
-    def prepare_advance_workspaces(self, *, dense_enabled: bool, exact_enabled: bool) -> None:
-        """Allocate the numerical advance scratch from the already planned stage capacity."""
-
-        capacity = self.field_workspace.capacity
-        if dense_enabled:
-            self.native_rk4_workspace = allocate_rk4_advance_workspace(capacity)
-        elif exact_enabled:
-            self.native_stage_advance_workspace = allocate_stage_advance_workspace(capacity)
-        else:
-            self.native_relaxation_workspace = allocate_relaxation_advance_workspace(capacity)
-
-    def invalidate_field_cell(self, particle_index: np.ndarray) -> None:
-        """Discard location hints after a discontinuous topology transfer."""
-
-        if self.last_field_cell is not None:
-            self.last_field_cell[particle_index] = -1
-
-    def __call__(
-        self,
-        particle_index: np.ndarray,
-        time_s: np.ndarray,
-        position_m: np.ndarray,
-        velocity_m_s: np.ndarray,
-        charge_number: np.ndarray,
-    ) -> DynamicsEvaluation:
-        """Return stage views borrowed until the next dynamics evaluation."""
-
-        evaluation, sampled, radial_sign, numerical_status = self._evaluate_stage(
-            particle_index,
-            time_s,
-            position_m,
-            velocity_m_s,
-            charge_number,
-        )
-        acceleration = (
-            evaluation.acceleration_m_s2
-            if radial_sign is None
-            else rz_canonical_vector_to_signed(evaluation.acceleration_m_s2, radial_sign)
-        )
-        return DynamicsEvaluation(
-            acceleration_m_s2=acceleration,
-            charge_rate_number_s=evaluation.charge_rate_number_s,
-            support_inside=sampled.support_inside,
-            applicability_inside=evaluation.applicable,
-            numerical_status=numerical_status,
-            field_cell_id=sampled.cell_id,
-        )
-
-    def evaluate_relaxation(
-        self,
-        particle_index: np.ndarray,
-        time_s: np.ndarray,
-        position_m: np.ndarray,
-        velocity_m_s: np.ndarray,
-        charge_number: np.ndarray,
-    ) -> RelaxationEvaluation:
-        """Return stage views borrowed until the next dynamics evaluation."""
-
-        evaluation, sampled, radial_sign, numerical_status = self._evaluate_stage(
-            particle_index,
-            time_s,
-            position_m,
-            velocity_m_s,
-            charge_number,
-        )
-        target_velocity = evaluation.target_velocity_m_s
-        additive_acceleration = evaluation.additive_acceleration_m_s2
-        if radial_sign is not None:
-            target_velocity = rz_canonical_vector_to_signed(target_velocity, radial_sign)
-            additive_acceleration = rz_canonical_vector_to_signed(
-                additive_acceleration,
-                radial_sign,
-            )
-        return RelaxationEvaluation(
-            linear_drag_rate_s_inv=evaluation.linear_drag_rate_s_inv,
-            target_velocity_m_s=target_velocity,
-            additive_acceleration_m_s2=additive_acceleration,
-            charge_rate_number_s=evaluation.charge_rate_number_s,
-            charge_rate_derivative_s_inv=evaluation.charge_rate_derivative_s_inv,
-            support_inside=sampled.support_inside,
-            applicability_inside=evaluation.applicable,
-            numerical_status=numerical_status,
-            field_cell_id=sampled.cell_id,
-        )
-
-    def evaluate_langevin_coefficients(
-        self,
-        particle_index: np.ndarray,
-        time_s: np.ndarray,
-        position_m: np.ndarray,
-        velocity_m_s: np.ndarray,
-        charge_number: np.ndarray,
-    ) -> _LangevinCoefficients:
-        """Sample and freeze the one supported Brownian model at a macro root."""
-
-        count = particle_index.size
-        workspace = self.langevin_coefficient_workspace
-        if count > workspace.numerical_status.size:
-            raise EngineError("Langevin coefficients exceed their planned slab capacity")
-        _evaluate_langevin_coefficients_into(
-            self.native_context,
-            self.native_workspace,
-            particle_index,
-            time_s,
-            position_m,
-            velocity_m_s,
-            charge_number,
-            workspace,
-        )
-        stage = self.native_workspace
-        return _LangevinCoefficients(
-            drag_rate_s_inv=stage.physics.linear_drag_rate_s_inv[:count].copy(),
-            equilibrium_velocity_m_s=stage.physics.target_velocity_m_s[:count].copy(),
-            additive_acceleration_m_s2=stage.physics.additive_acceleration_m_s2[:count].copy(),
-            charge_affine_rate_number_s=stage.physics.charge_rate_number_s[:count].copy(),
-            charge_rate_derivative_s_inv=stage.physics.charge_rate_derivative_s_inv[:count].copy(),
-            thermal_velocity_variance_m2_s2=workspace.thermal_variance_m2_s2[:count].copy(),
-            support_inside=stage.fields.support_inside[:count].copy(),
-            applicability_inside=stage.physics.applicable[:count].copy(),
-            numerical_status=stage.fields.numerical_status[:count].copy(),
-            field_cell_id=stage.fields.cell_id[:count].copy(),
-        )
-
-    def _evaluate_stage(
-        self,
-        particle_index: np.ndarray,
-        time_s: np.ndarray,
-        position_m: np.ndarray,
-        velocity_m_s: np.ndarray,
-        charge_number: np.ndarray,
-    ) -> tuple[PhysicsRuntimeEvaluation, FieldBatch, np.ndarray | None, np.ndarray]:
-        """Sample one stage once and retain the signed-chart transform."""
-
-        count = int(particle_index.size)
-        if time_s.shape != (count,):
-            raise PhysicsEvaluationError("stage times must have shape [N]")
-        _evaluate_prepared_stage_into(
-            self.native_context,
-            self.native_workspace,
-            particle_index,
-            time_s,
-            position_m,
-            velocity_m_s,
-            charge_number,
-        )
-        sampled = self.field_workspace.batch(count)
-        return (
-            self.physics_workspace.evaluation(count),
-            sampled,
-            (
-                self.native_workspace.radial_sign[:count]
-                if self.native_context.axisymmetric_rz
-                else None
-            ),
-            self.field_workspace.numerical_status[:count],
-        )
-
-    def commit_field_cell(
-        self,
-        particle_index: np.ndarray,
-        field_cell_id: np.ndarray | None,
-    ) -> None:
-        """Commit the search hint only after the corresponding state is accepted."""
-
-        if self.last_field_cell is None or field_cell_id is None:
-            return
-        self.last_field_cell[particle_index] = field_cell_id
-
-    def acceleration_abs_upper(
-        self,
-        particle_index: np.ndarray,
-        velocity_abs_upper_m_s: np.ndarray,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Bound every configured acceleration component for an RK stage box."""
-
-        count = particle_index.size
-        workspace = self.global_certificate_workspace
-        if count > workspace.status.size:
-            raise EngineError("acceleration certificate exceeds its planned slab capacity")
-        workspace.status[:count].fill(NUMERICAL_STATUS_OK)
-        acceleration_abs_upper_into(
-            self.runtime.native_acceleration_bound_context,
-            particle_index,
-            velocity_abs_upper_m_s,
-            workspace.acceleration_abs_upper_m_s2[:count],
-            workspace.status[:count],
-            True,
-        )
-        return (
-            workspace.acceleration_abs_upper_m_s2[:count].copy(),
-            workspace.status[:count].copy(),
-        )
-
-    def continuous_applicability_batch(
-        self,
-        particle_index: np.ndarray,
-        velocity_abs_upper_m_s: np.ndarray,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Return path applicability plus one row-local numerical status column."""
-
-        return self.runtime.continuous_applicability_batch(
-            particle_index,
-            velocity_abs_upper_m_s,
-        )
-
-    def global_continuous_applicability_batch(
-        self,
-        particle_index: np.ndarray,
-        velocity_lower_m_s: np.ndarray,
-        velocity_upper_m_s: np.ndarray,
-        charge_lower_number: np.ndarray,
-        charge_upper_number: np.ndarray,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Try the prepared run-global applicability certificate cheaply."""
-
-        count = particle_index.size
-        workspace = self.global_certificate_workspace
-        if count > workspace.applicable.size:
-            raise EngineError("global applicability certificate exceeds its planned slab capacity")
-        _global_applicability_into(
-            self.runtime.native_applicability_context,
-            particle_index,
-            velocity_lower_m_s,
-            velocity_upper_m_s,
-            charge_lower_number,
-            charge_upper_number,
-            workspace,
-        )
-        # The host controller may retain a verdict while a later certificate
-        # reuses its slot. Native callers use the workspace directly.
-        return workspace.applicable[:count].copy(), workspace.status[:count].copy()
-
-    def prepared_charge_invariant_interval(
-        self,
-        reference_charge_number: np.ndarray,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Expose the runtime-owned invariant used by continuous path proofs."""
-
-        return self.runtime.prepared_charge_invariant_interval(reference_charge_number)
-
-    def local_continuous_applicability_batch(
-        self,
-        particle_index: np.ndarray,
-        time_lower_s: np.ndarray,
-        time_upper_s: np.ndarray,
-        position_lower_m: np.ndarray,
-        position_upper_m: np.ndarray,
-        velocity_lower_m_s: np.ndarray,
-        velocity_upper_m_s: np.ndarray,
-        charge_lower_number: np.ndarray,
-        charge_upper_number: np.ndarray,
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Certify one signed local path box using field-cell primitive ranges."""
-
-        count = particle_index.size
-        field_range = self.field_range_workspace
-        workspace = self.local_certificate_workspace
-        if field_range is None or count > workspace.applicable.size:
-            raise EngineError("local applicability exceeds its planned slab capacity")
-        _local_certificate_into(
-            self.native_context,
-            self.runtime.native_acceleration_bound_context,
-            particle_index,
-            time_lower_s,
-            time_upper_s,
-            position_lower_m,
-            position_upper_m,
-            velocity_lower_m_s,
-            velocity_upper_m_s,
-            charge_lower_number,
-            charge_upper_number,
-            field_range,
-            workspace,
-            False,
-        )
-        return (
-            workspace.applicable[:count].copy(),
-            workspace.status[:count].copy(),
-            field_range.range_available[:count].copy(),
-        )
-
-    def local_additive_acceleration_abs_upper_batch(
-        self,
-        particle_index: np.ndarray,
-        time_lower_s: np.ndarray,
-        time_upper_s: np.ndarray,
-        position_lower_m: np.ndarray,
-        position_upper_m: np.ndarray,
-        velocity_lower_m_s: np.ndarray,
-        velocity_upper_m_s: np.ndarray,
-        charge_lower_number: np.ndarray,
-        charge_upper_number: np.ndarray,
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        """Bound midpoint force over one local predictor enclosure."""
-
-        count = particle_index.size
-        field_range = self.field_range_workspace
-        workspace = self.local_certificate_workspace
-        if field_range is None or count > workspace.applicable.size:
-            raise EngineError("local acceleration certificate exceeds its planned slab capacity")
-        _local_certificate_into(
-            self.native_context,
-            self.runtime.native_acceleration_bound_context,
-            particle_index,
-            time_lower_s,
-            time_upper_s,
-            position_lower_m,
-            position_upper_m,
-            velocity_lower_m_s,
-            velocity_upper_m_s,
-            charge_lower_number,
-            charge_upper_number,
-            field_range,
-            workspace,
-            True,
-        )
-        return (
-            workspace.acceleration_abs_upper_m_s2[:count].copy(),
-            workspace.applicable[:count].copy(),
-            workspace.status[:count].copy(),
-            field_range.range_available[:count].copy(),
-        )
-
-    def linear_relaxation_abs_bounds(
-        self,
-        particle_index: np.ndarray,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Return the prepared bounds consumed by the exponential enclosure."""
-
-        bounds = self.runtime.linear_relaxation_abs_bounds(particle_index)
-        return (
-            bounds.rate_upper_s_inv,
-            bounds.target_velocity_abs_upper_m_s,
-        )
-
-    def additive_acceleration_abs_upper(
-        self,
-        particle_index: np.ndarray,
-        velocity_abs_upper_m_s: np.ndarray,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Bound non-drag acceleration for an exponential stage velocity box."""
-
-        return self.runtime.additive_acceleration_abs_upper_batch(
-            particle_index,
-            velocity_abs_upper_m_s,
-        )
 
 
 def _advance_active_slabs(
@@ -2015,6 +1088,7 @@ def _advance_particle_slab(
     event_buffer = _allocate_boundary_event_buffer(
         min(particle_index.size, prepared.event_staging_capacity),
         prepared.event_candidate_capacity,
+        prepared.motion.state_dimension,
     )
     failure_buffer = _allocate_failure_event_buffer(particle_index.size)
     start_time_s = _proposal_start_times(
@@ -2125,8 +1199,8 @@ def _evaluate_admitted_langevin_midpoints(
 
     count = int(particle_index.size)
     drag_rate = np.ones(count, dtype="<f8")
-    equilibrium = np.zeros((count, 2), dtype="<f8")
-    additive = np.zeros((count, 2), dtype="<f8")
+    equilibrium = np.zeros((count, prepared.motion.state_dimension), dtype="<f8")
+    additive = np.zeros((count, prepared.motion.state_dimension), dtype="<f8")
     charge_affine_rate = np.zeros(count, dtype="<f8")
     charge_derivative = np.zeros(count, dtype="<f8")
     thermal = np.ones(count, dtype="<f8")
@@ -2261,7 +1335,7 @@ def _classify_langevin_midpoint(
     midpoint_position_m = predictor.position_m
     inside_volume = points_inside_volume(prepared.geometry, midpoint_position_m)
     across_axis = np.zeros(midpoint_time_s.size, dtype=np.bool_)
-    if prepared.coordinate_system == "axisymmetric_rz":
+    if prepared.motion.meridional_axis:
         across_axis = midpoint_position_m[:, 0] < 0.0
     failure_reason = np.zeros(midpoint_time_s.size, dtype="<u2")
     failure_reason[~representable] = _FAILURE_INTEGRATOR_ACCURACY
@@ -2534,7 +1608,9 @@ def _advance_brownian_slab(
     del root_start_velocity_m_s
 
     adaptive_workspace = _BrownianAdaptiveWorkspace.allocate(
-        capacity, prepared.noise_adaptive_max_depth - prepared.noise_interval_tree_depth
+        capacity,
+        prepared.noise_adaptive_max_depth - prepared.noise_interval_tree_depth,
+        prepared.motion.state_dimension,
     )
     (
         next_particle_index,
@@ -2544,7 +1620,7 @@ def _advance_brownian_slab(
         next_root_interval,
         next_stochastic_event_restart_count,
         next_guard_restart_count,
-    ) = _allocate_brownian_pending_columns(capacity)
+    ) = _allocate_brownian_pending_columns(capacity, prepared.motion.state_dimension)
     next_count = np.zeros(1, dtype="<i8")
     current_bank_owned = False
     while pending_count:
@@ -2617,7 +1693,9 @@ def _advance_brownian_slab(
         # The initial source bank is borrowed.  Drop those references before
         # allocating its writable replacement; never recycle caller inputs.
         if previous_columns is None:
-            previous_columns = _allocate_brownian_pending_columns(capacity)
+            previous_columns = _allocate_brownian_pending_columns(
+                capacity, prepared.motion.state_dimension
+            )
         (
             next_particle_index,
             next_start_time_s,
@@ -2633,6 +1711,7 @@ def _advance_brownian_slab(
 
 def _allocate_brownian_pending_columns(
     capacity: int,
+    state_dimension: int = 2,
 ) -> tuple[
     np.ndarray,
     np.ndarray,
@@ -2647,8 +1726,8 @@ def _allocate_brownian_pending_columns(
     return (
         np.empty(capacity, dtype="<i8"),
         np.empty(capacity, dtype="<f8"),
-        np.empty((capacity, 2), dtype="<f8"),
-        np.empty((capacity, 2), dtype="<f8"),
+        np.empty((capacity, state_dimension), dtype="<f8"),
+        np.empty((capacity, state_dimension), dtype="<f8"),
         np.empty(capacity, dtype="<i8"),
         np.empty(capacity, dtype="<i8"),
         np.empty(capacity, dtype="<i8"),
@@ -2777,6 +1856,7 @@ def _prepare_brownian_root_wave(
         root_duration_s=durations,
         tree_depth=prepared.noise_interval_tree_depth,
         numerically_valid=numerical_status == NUMERICAL_STATUS_OK,
+        state_dimension=prepared.motion.state_dimension,
     )
     root_continuing = np.ones(particles.size, dtype=np.bool_)
     return _BrownianSlabRuntime(
@@ -3444,10 +2524,9 @@ def _append_brownian_pending_into(
         particle = particles[local_row]
         pending_particles[target] = particle
         pending_start_time[target] = start_time_s[local_row]
-        pending_position[target, 0] = position[particle, 0]
-        pending_position[target, 1] = position[particle, 1]
-        pending_velocity[target, 0] = velocity[particle, 0]
-        pending_velocity[target, 1] = velocity[particle, 1]
+        for component in range(position.shape[1]):
+            pending_position[target, component] = position[particle, component]
+            pending_velocity[target, component] = velocity[particle, component]
         pending_root_interval[target] = root_interval[root_row] + 1
         pending_event_restart_count[target] = (
             event_restart_count[root_row] + event_restart_increment
@@ -3607,16 +2686,18 @@ class _BrownianAdaptiveWorkspace:
     control: np.ndarray
 
     @classmethod
-    def allocate(cls, capacity: int, extra_depth: int) -> _BrownianAdaptiveWorkspace:
+    def allocate(
+        cls, capacity: int, extra_depth: int, state_dimension: int = 2
+    ) -> _BrownianAdaptiveWorkspace:
         rows = capacity if extra_depth else 0
         return cls(
             np.empty(rows, dtype="<i8"),
-            np.empty((rows, 2), dtype="<f8"),
-            np.empty((rows, 2), dtype="<f8"),
+            np.empty((rows, state_dimension), dtype="<f8"),
+            np.empty((rows, state_dimension), dtype="<f8"),
             np.empty(rows, dtype=np.bool_),
             np.empty((extra_depth, rows), dtype="<i8"),
-            np.empty((extra_depth, rows, 2), dtype="<f8"),
-            np.empty((extra_depth, rows, 2), dtype="<f8"),
+            np.empty((extra_depth, rows, state_dimension), dtype="<f8"),
+            np.empty((extra_depth, rows, state_dimension), dtype="<f8"),
             np.empty((extra_depth, rows), dtype=np.bool_),
             np.empty(extra_depth, dtype="<i8"),
             np.empty(extra_depth, dtype="<i8"),
@@ -3644,10 +2725,9 @@ def _begin_brownian_adaptive_into(
         root_row = root_rows[local_row]
         increment_row = increment_rows[local_row]
         current_roots[local_row] = root_row
-        position[root_row, 0] = parent_position[increment_row, 0]
-        position[root_row, 1] = parent_position[increment_row, 1]
-        velocity[root_row, 0] = parent_velocity[increment_row, 0]
-        velocity[root_row, 1] = parent_velocity[increment_row, 1]
+        for component in range(position.shape[1]):
+            position[root_row, component] = parent_position[increment_row, component]
+            velocity[root_row, component] = parent_velocity[increment_row, component]
         valid[root_row] = parent_valid[increment_row]
     control[0] = root_rows.size
     control[1] = tree_level
@@ -3739,10 +2819,9 @@ def _pop_brownian_adaptive_into(
     for local_row in range(count):
         root_row = right_roots[top, local_row]
         current_roots[local_row] = root_row
-        position[root_row, 0] = right_position[top, root_row, 0]
-        position[root_row, 1] = right_position[top, root_row, 1]
-        velocity[root_row, 0] = right_velocity[top, root_row, 0]
-        velocity[root_row, 1] = right_velocity[top, root_row, 1]
+        for component in range(position.shape[1]):
+            position[root_row, component] = right_position[top, root_row, component]
+            velocity[root_row, component] = right_velocity[top, root_row, component]
         valid[root_row] = right_valid[top, root_row]
     control[0] = count
     control[1] = right_level[top]
@@ -3787,6 +2866,7 @@ def _brownian_leaf_increments(
     root_duration_s: np.ndarray,
     tree_depth: int,
     numerically_valid: np.ndarray,
+    state_dimension: int = 2,
 ) -> _BrownianLeafCursor:
     """Allocate one root cursor; all root and split arithmetic is native."""
 
@@ -3801,11 +2881,11 @@ def _brownian_leaf_increments(
         root_duration_s,
         tree_depth,
         np.zeros(1, dtype="<i8"),
-        np.empty((count, 2), dtype="<f8"),
-        np.empty((count, 2), dtype="<f8"),
+        np.empty((count, state_dimension), dtype="<f8"),
+        np.empty((count, state_dimension), dtype="<f8"),
         np.asarray(numerically_valid, dtype=np.bool_).copy(),
-        np.empty((tree_depth, count, 2), dtype="<f8"),
-        np.empty((tree_depth, count, 2), dtype="<f8"),
+        np.empty((tree_depth, count, state_dimension), dtype="<f8"),
+        np.empty((tree_depth, count, state_dimension), dtype="<f8"),
         np.empty((tree_depth, count), dtype=np.bool_),
     )
 
@@ -3859,10 +2939,9 @@ def _next_brownian_leaf_into(
             trailing_zeros += 1
         ancestor_level = tree_depth - 1 - trailing_zeros
         for row in range(particle_id.size):
-            position[row, 0] = right_position[ancestor_level, row, 0]
-            position[row, 1] = right_position[ancestor_level, row, 1]
-            velocity[row, 0] = right_velocity[ancestor_level, row, 0]
-            velocity[row, 1] = right_velocity[ancestor_level, row, 1]
+            for component in range(position.shape[1]):
+                position[row, component] = right_position[ancestor_level, row, component]
+                velocity[row, component] = right_velocity[ancestor_level, row, component]
             valid[row] = right_valid[ancestor_level, row]
         first_level = ancestor_level + 1
     for level in range(first_level, tree_depth):
@@ -3895,8 +2974,9 @@ def _brownian_base_node_keys(
     level: int,
     node_index: int,
     draw_kind: int,
-) -> tuple[np.uint64, np.uint64, np.uint64, np.uint64]:
-    """Ask the RNG owner for both component keys, reused for adjacent root rows."""
+    state_dimension: int = 2,
+) -> tuple[np.uint64, np.uint64, np.uint64, np.uint64, np.uint64, np.uint64]:
+    """Ask the RNG owner for each active component, preserving existing XY keys."""
 
     key00, key01 = _brownian_node_key(
         seed, root_interval, level, np.uint64(node_index), 0, draw_kind
@@ -3904,7 +2984,12 @@ def _brownian_base_node_keys(
     key10, key11 = _brownian_node_key(
         seed, root_interval, level, np.uint64(node_index), 1, draw_kind
     )
-    return key00, key01, key10, key11
+    key20, key21 = np.uint64(0), np.uint64(0)
+    if state_dimension == 3:
+        key20, key21 = _brownian_node_key(
+            seed, root_interval, level, np.uint64(node_index), 2, draw_kind
+        )
+    return key00, key01, key10, key11, key20, key21
 
 
 @njit(cache=True, fastmath=False, parallel=False, nogil=True, error_model="numpy")
@@ -3923,17 +3008,19 @@ def _draw_brownian_base_root_into(
     macro_low = macro_interval & np.uint64(0xFFFFFFFF)
     macro_high = macro_interval >> np.uint64(32)
     previous_root = np.uint64(0)
-    keys = (np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0))
+    keys = (np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0))
     for row in range(particle_id.size):
         root = np.uint64(root_interval[row])
         if row == 0 or root != previous_root:
-            keys = _brownian_base_node_keys(seed, root, 0, 0, BROWNIAN_ROOT_NORMAL_STREAM)
+            keys = _brownian_base_node_keys(
+                seed, root, 0, 0, BROWNIAN_ROOT_NORMAL_STREAM, position.shape[1]
+            )
             previous_root = root
         scales = (0.0, 0.0, 0.0, OU_STATUS_OK)
         if valid[row]:
             scales = _joint_ou_increment_scales(rate[row], thermal[row], duration[row])
         error = scales[3]
-        for component in range(2):
+        for component in range(position.shape[1]):
             first, second = _brownian_pair_from_key(
                 particle_id[row],
                 macro_low,
@@ -3950,8 +3037,8 @@ def _draw_brownian_base_root_into(
             velocity[row, component] = v
         if error != OU_STATUS_OK:
             valid[row] = False
-            position[row, 0], position[row, 1] = 0.0, 0.0
-            velocity[row, 0], velocity[row, 1] = 0.0, 0.0
+            position[row, :] = 0.0
+            velocity[row, :] = 0.0
 
 
 @njit(cache=True, fastmath=False, parallel=False, nogil=True, error_model="numpy")
@@ -4026,14 +3113,14 @@ def _split_brownian_node_rows_into(
     macro_low = macro_interval & np.uint64(0xFFFFFFFF)
     macro_high = macro_interval >> np.uint64(32)
     previous_root = np.uint64(0)
-    keys = (np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0))
+    keys = (np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0))
     for local_row in range(row_count):
         row = root_rows[local_row] if mapped_rows else local_row
         increment_row = increment_rows[local_row] if mapped_rows else local_row
         root = np.uint64(root_interval[row])
         if local_row == 0 or root != previous_root:
             keys = _brownian_base_node_keys(
-                seed, root, level, node_index, BROWNIAN_SPLIT_NORMAL_STREAM
+                seed, root, level, node_index, BROWNIAN_SPLIT_NORMAL_STREAM, position.shape[1]
             )
             previous_root = root
         _condition_brownian_row_into(
@@ -4062,7 +3149,7 @@ def _condition_brownian_row_into(
     particle_id: np.uint64,
     macro_low: np.uint64,
     macro_high: np.uint64,
-    keys: tuple[np.uint64, np.uint64, np.uint64, np.uint64],
+    keys: tuple[np.uint64, np.uint64, np.uint64, np.uint64, np.uint64, np.uint64],
     rate: float,
     thermal: float,
     duration: float,
@@ -4073,7 +3160,7 @@ def _condition_brownian_row_into(
     right_velocity: np.ndarray,
     right_valid: np.ndarray,
 ) -> None:
-    """Condition both components and propagate one row's numerical status."""
+    """Condition active components and propagate one row's numerical status."""
 
     coefficients = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, OU_STATUS_OK)
     active = thermal > 0.0 and duration > 0.0
@@ -4081,7 +3168,7 @@ def _condition_brownian_row_into(
     if parent_valid and active:
         coefficients = _half_split_coefficients_scalar(rate, duration)
     error = coefficients[9]
-    for component in range(2):
+    for component in range(position.shape[1]):
         first, second = _brownian_pair_from_key(
             particle_id, macro_low, macro_high, keys[2 * component], keys[2 * component + 1]
         )
@@ -4105,10 +3192,10 @@ def _condition_brownian_row_into(
     valid[row] = parent_valid and error == OU_STATUS_OK
     right_valid[row] = valid[row]
     if not valid[row]:
-        position[row, 0], position[row, 1] = 0.0, 0.0
-        velocity[row, 0], velocity[row, 1] = 0.0, 0.0
-        right_position[row, 0], right_position[row, 1] = 0.0, 0.0
-        right_velocity[row, 0], right_velocity[row, 1] = 0.0, 0.0
+        position[row, :] = 0.0
+        velocity[row, :] = 0.0
+        right_position[row, :] = 0.0
+        right_velocity[row, :] = 0.0
 
 
 def _advance_joint_ou_particle_local(
@@ -4123,8 +3210,8 @@ def _advance_joint_ou_particle_local(
 
     count = int(drag_rate_s_inv.size)
     status = np.empty(count, dtype=np.uint8)
-    result_position = np.empty((count, 2), dtype="<f8")
-    result_velocity = np.empty((count, 2), dtype="<f8")
+    result_position = np.empty((count, position_m.shape[1]), dtype="<f8")
+    result_velocity = np.empty((count, position_m.shape[1]), dtype="<f8")
     advance_joint_ou_with_increment_into(
         position_m,
         velocity_m_s,
@@ -4168,7 +3255,7 @@ def _advance_macro_proposal(
             event_buffer,
             failure_buffer,
         )
-    if prepared.geometry.facet_count or prepared.coordinate_system == "axisymmetric_rz":
+    if prepared.geometry.facet_count or prepared.motion.meridional_axis:
         _advance_exact_paths(
             prepared,
             proposal,
@@ -4420,7 +3507,11 @@ def _exponential_predictor_box_inside_support(
     disjointness without rejecting a sloping segment's AABB false positive.
     """
     lower, upper = position_lower_m, position_upper_m
-    if prepared.support_context.axisymmetric_rz:
+    if prepared.motion.revolved:
+        lower = np.empty((position_lower_m.shape[0], 2), dtype=np.float64)
+        upper = np.empty_like(lower)
+        xyz_enclosure_to_rz_into(position_lower_m, position_upper_m, lower, upper)
+    elif prepared.support_context.axisymmetric_rz:
         lower, upper = canonicalize_rz_enclosure(lower, upper)
     support_box = prepared.fields.regular_support_box()
     if support_box is not None:
@@ -4538,6 +3629,7 @@ def _quadratic_path_inside_regular_support(
     fields: PreparedFieldSet,
     proposal: StepProposal,
     local_rows: np.ndarray,
+    motion: MotionMap,
 ) -> np.ndarray:
     """Return the per-row continuous-support verdict for exact parabolas."""
 
@@ -4569,8 +3661,15 @@ def _quadratic_path_inside_regular_support(
     )
     lower_bound, upper_bound = support_box
     interval = selected.quadratic_position_interval()
-    inside = (interval.lower_m >= lower_bound).all(axis=1)
-    inside &= (interval.upper_m <= upper_bound).all(axis=1)
+    lower, upper = interval.lower_m, interval.upper_m
+    if motion.revolved:
+        lower = np.empty((rows.size, 2), dtype=np.float64)
+        upper = np.empty_like(lower)
+        xyz_enclosure_to_rz_into(interval.lower_m, interval.upper_m, lower, upper)
+    elif motion.meridional_axis:
+        lower, upper = canonicalize_rz_enclosure(lower, upper)
+    inside = (lower >= lower_bound).all(axis=1)
+    inside &= (upper <= upper_bound).all(axis=1)
     return inside
 
 
@@ -4597,6 +3696,7 @@ def _commit_boundaryless_proposal(
                 prepared.fields,
                 proposal,
                 eligible,
+                prepared.motion,
             )
             codes[eligible[~support]] = _FAILURE_FIELD_SUPPORT
     elif _is_reintegrated_path(proposal):
@@ -5212,12 +4312,18 @@ def _curved_support_into(
 
     for row in range(path_lower.shape[0]):
         radial_lower, radial_upper = path_lower[row, 0], path_upper[row, 0]
+        axial_component = 1
+        if context.revolved_rz:
+            radial_lower, radial_upper = radial_interval_from_xy_box(
+                path_lower[row, 0], path_upper[row, 0], path_lower[row, 1], path_upper[row, 1]
+            )
+            axial_component = 2
         if context.axisymmetric_rz:
             radial_lower, radial_upper = rz_radial_interval(radial_lower, radial_upper)
         inside = True
         for component in range(2):
-            lower = radial_lower if component == 0 else path_lower[row, 1]
-            upper = radial_upper if component == 0 else path_upper[row, 1]
+            lower = radial_lower if component == 0 else path_lower[row, axial_component]
+            upper = radial_upper if component == 0 else path_upper[row, axial_component]
             support_lower = context.lower_m[component]
             support_upper = context.upper_m[component]
             if event_slack_m[row] != 0.0:
@@ -5265,7 +4371,7 @@ def _commit_proposal_rows_into(
     for offset in range(rows.size):
         row = rows[offset]
         particle = particle_index[row]
-        for component in range(2):
+        for component in range(position_m.shape[1]):
             position_m[particle, component] = end_position_m[row, component]
             velocity_m_s[particle, component] = end_velocity_m_s[row, component]
         charge_number[particle] = end_charge_number[row]
@@ -5589,7 +4695,7 @@ def _reset_curved_wavefront_into(
     for row in range(particle_index.size):
         state.particle_index[row] = particle_index[row]
         state.current_time_s[row] = start_time_s[row]
-        for component in range(2):
+        for component in range(start_position_m.shape[1]):
             state.current_position_m[row, component] = start_position_m[row, component]
             state.current_velocity_m_s[row, component] = start_velocity_m_s[row, component]
         state.current_charge_number[row] = start_charge_number[row]
@@ -5674,7 +4780,7 @@ def _seed_curved_wavefront_into(
         response = interactions[row] != 0
         positive = state.current_time_s[row] < target_time_s[row]
         if is_active and response:
-            for component in range(2):
+            for component in range(position_m.shape[1]):
                 state.current_position_m[row, component] = position_m[particle, component]
                 state.current_velocity_m_s[row, component] = velocity_m_s[particle, component]
             state.current_charge_number[row] = charge_number[particle]
@@ -5905,6 +5011,21 @@ def _proposal_event_bounds(
     velocity_lower_m_s = enclosure.velocity_lower_m_s[rows]
     velocity_upper_m_s = enclosure.velocity_upper_m_s[rows]
     force_split = np.zeros(rows.size, dtype=np.bool_)
+    if prepared.motion.revolved and proposal.path_kind == "cubic_hermite":
+        controls = proposal.cubic_hermite_position_controls(rows, start_time_s, target_time_s)
+        valid = controls.numerical_status == NUMERICAL_STATUS_OK
+        force_split[~valid] = True
+        return (
+            position_lower_m,
+            position_upper_m,
+            velocity_lower_m_s,
+            velocity_upper_m_s,
+            force_split,
+            valid,
+            controls.origin_m,
+            controls.lower_m,
+            controls.upper_m,
+        )
     if proposal.path_kind != "rk4_dense":
         return (
             position_lower_m,
@@ -6202,7 +5323,7 @@ def _accept_curved_rows_into(
         row = wave_rows[offset]
         proposal_row = proposal_rows[offset]
         state.current_time_s[row] = target_time_s[offset]
-        for component in range(2):
+        for component in range(end_position_m.shape[1]):
             state.current_position_m[row, component] = end_position_m[proposal_row, component]
             state.current_velocity_m_s[row, component] = end_velocity_m_s[proposal_row, component]
         state.current_charge_number[row] = end_charge_number[proposal_row]
@@ -6406,7 +5527,7 @@ def _require_curved_event_residuals(
             label = "axis"
         else:
             separation = prefix.end_position_m[prefix_row] - event.position_m[event_row]
-            residual = math.hypot(float(separation[0]), float(separation[1]))
+            residual = math.hypot(*(float(value) for value in separation))
             label = "hit"
         if math.isfinite(residual) and residual <= event.position_budget_m[event_row]:
             continue
@@ -6874,7 +5995,7 @@ def _commit_curved_wall_row(
 
     _require_material_event_ordinals(resident, particle)
     separation = endpoint_position_m - event.position_m[event_row]
-    state_residual = math.hypot(float(separation[0]), float(separation[1]))
+    state_residual = math.hypot(*(float(value) for value in separation))
     contact_radius = float(prepared.schedule.contact_radius_m[particle])
     event_position = (
         endpoint_position_m.copy() if contact_radius > 0.0 else event.position_m[event_row].copy()
@@ -7246,10 +6367,11 @@ def _commit_surface_release_responses(
 def _post_response_surface_state(
     prepared: PreparedTransport, particle: int, facet_id: int, remains_active: bool
 ) -> np.uint8:
-    """Retain departure proof for a curved path or a finite material origin."""
+    """Retain the certified material origin across exact XYZ and curved targets."""
 
     if remains_active and (
         prepared.capabilities.curved_events
+        or prepared.motion.revolved
         or (
             prepared.schedule.contact_radius_m[particle] > 0.0
             and prepared.geometry.facet_contact_enabled[facet_id]
@@ -7437,43 +6559,6 @@ def _finite_contact_hit_position(
     return position, residual
 
 
-def _point_contact_hit_position(
-    geometry: PreparedGeometry,
-    hit: BoundaryHit,
-    primary_facet_id: int,
-) -> tuple[np.ndarray, float]:
-
-    common_nodes: set[int] = set()
-    if len(hit.candidate_facet_ids) > 1:
-        common_nodes.update(
-            int(value) for value in geometry.facet_node_ids[hit.candidate_facet_ids[0]]
-        )
-        for facet_id in hit.candidate_facet_ids[1:]:
-            common_nodes.intersection_update(
-                int(value) for value in geometry.facet_node_ids[facet_id]
-            )
-        if not common_nodes:
-            raise EngineError("simultaneous boundary candidates have no shared canonical node")
-    if common_nodes:
-        position = geometry.nodes_m[min(common_nodes)].copy()
-    else:
-        start = geometry.facet_start_m[primary_facet_id]
-        edge = geometry.facet_end_m[primary_facet_id] - start
-        edge_squared = math.fsum((float(edge[0]) ** 2, float(edge[1]) ** 2))
-        offset = hit.position_m - start
-        parameter = (
-            math.fsum((float(offset[0]) * float(edge[0]), float(offset[1]) * float(edge[1])))
-            / edge_squared
-        )
-        position = start + min(max(parameter, 0.0), 1.0) * edge
-    separation = position - hit.position_m
-    residual = math.hypot(float(separation[0]), float(separation[1]))
-    if not math.isfinite(residual) or residual > hit.position_budget_m:
-        raise EngineError("canonical boundary state exceeds its localization budget")
-    position.flags.writeable = False
-    return position, residual
-
-
 def _canonical_hit_position(
     geometry: PreparedGeometry,
     hit: BoundaryHit,
@@ -7493,7 +6578,16 @@ def _canonical_hit_position(
             primary_facet_id,
             contact_radius_m,
         )
-    return _point_contact_hit_position(geometry, hit, primary_facet_id)
+    try:
+        return canonical_point_contact_position(
+            geometry,
+            hit.position_m,
+            hit.candidate_facet_ids,
+            primary_facet_id,
+            position_budget_m=hit.position_budget_m,
+        )
+    except GeometryPreparationError as error:
+        raise EngineError(str(error)) from error
 
 
 def _wall_response_draws(
@@ -7701,7 +6795,7 @@ def _reset_exact_wavefront_into(
         state.current_charge_number[row] = start_charge_number[row]
         state.stack_top[row] = -1
         state.departing_facet_id[row] = EXACT_DEPARTURE_NONE
-        for component in range(2):
+        for component in range(start_position_m.shape[1]):
             state.current_position_m[row, component] = start_position_m[row, component]
             state.current_velocity_m_s[row, component] = start_velocity_m_s[row, component]
             state.acceleration_m_s2[row, component] = (
@@ -7761,7 +6855,7 @@ def _mark_exact_finite_departures_into(
         primary = primary_facet_id[local]
         if separate_finite_mask and (primary < 0 or not finite_contact_enabled[primary]):
             continue
-        departing_facet_id[row] = EXACT_DEPARTURE_FINITE_CONTACT_SET
+        departing_facet_id[row] = EXACT_DEPARTURE_CONTACT_SET
 
 
 def _initialize_exact_wavefront(
@@ -7810,6 +6904,7 @@ def _initialize_exact_wavefront(
         resident.velocity_m_s,
         resident.charge_number,
         resident.active,
+        resident.start_contact_state,
         resident.exact_origin_time_s,
         resident.exact_origin_position_m,
         resident.exact_origin_velocity_m_s,
@@ -7846,6 +6941,7 @@ def _seed_exact_wavefront_into(
     velocity_m_s: np.ndarray,
     charge_number: np.ndarray,
     active: np.ndarray,
+    start_contact_state: np.ndarray,
     exact_origin_time_s: np.ndarray,
     exact_origin_position_m: np.ndarray,
     exact_origin_velocity_m_s: np.ndarray,
@@ -7864,7 +6960,7 @@ def _seed_exact_wavefront_into(
         if interactions[row] != 0:
             current_charge_number[row] = charge_number[particle]
             exact_origin_time_s[particle] = start_time_s[row]
-            for component in range(2):
+            for component in range(position_m.shape[1]):
                 current_position_m[row, component] = position_m[particle, component]
                 current_velocity_m_s[row, component] = velocity_m_s[particle, component]
                 exact_origin_position_m[particle, component] = current_position_m[row, component]
@@ -7876,7 +6972,12 @@ def _seed_exact_wavefront_into(
             stack_target_s[row, 0] = target_time_s[row]
             stack_depth[row, 0] = 0
             stack_interactions[row, 0] = interactions[row]
-            departing_facet_id[row] = departing[row]
+            departing_facet_id[row] = (
+                EXACT_DEPARTURE_CONTACT_SET
+                if current_position_m.shape[1] == 3
+                and start_contact_state[particle] == SURFACE_STATE_DEPARTURE
+                else departing[row]
+            )
         else:
             zero_rows[zero_count] = row
             zero_count += 1
@@ -8174,8 +7275,8 @@ def _evaluate_exact_targets(
         return (
             _ExactEndpointBatch(
                 np.zeros(0, dtype=np.bool_),
-                np.empty((0, 2), dtype="<f8"),
-                np.empty((0, 2), dtype="<f8"),
+                np.empty((0, prepared.motion.state_dimension), dtype="<f8"),
+                np.empty((0, prepared.motion.state_dimension), dtype="<f8"),
                 np.empty(0, dtype="<f8"),
             ),
             failures,
@@ -8307,7 +7408,7 @@ def _commit_exact_clear_into(
         current_time_s[row] = target_time_s[selected]
         current_charge_number[row] = endpoint.charge_number[selected]
         charge_number[particle] = endpoint.charge_number[selected]
-        for component in range(2):
+        for component in range(position_m.shape[1]):
             current_position_m[row, component] = endpoint.position_m[selected, component]
             current_velocity_m_s[row, component] = endpoint.velocity_m_s[selected, component]
             position_m[particle, component] = endpoint.position_m[selected, component]
@@ -8434,7 +7535,7 @@ def _commit_exact_axis_into(
         current_time_s[row] = targets[selected]
         current_charge_number[row] = endpoint.charge_number[selected]
         charge_number[particle] = endpoint.charge_number[selected]
-        for component in range(2):
+        for component in range(position_m.shape[1]):
             current_position_m[row, component] = endpoint.position_m[selected, component]
             current_velocity_m_s[row, component] = endpoint.velocity_m_s[selected, component]
             position_m[particle, component] = endpoint.position_m[selected, component]
@@ -8726,7 +7827,7 @@ def _write_particle_failure_into(
 ) -> None:
     """One accepted failure commit, shared by scalar and wave consumers."""
 
-    for component in range(2):
+    for component in range(position_m.size):
         context.position_m[particle, component] = position_m[component]
         context.velocity_m_s[particle, component] = velocity_m_s[component]
     context.charge_number[particle] = charge_number
@@ -9008,6 +8109,9 @@ def _commit_exact_wall_rows(
             replay,
             statistics,
         )
+
+        if prepared.motion.revolved and responses.remains_active[response_row]:
+            departing_facet_id[row] = responses.primary_facet_id[response_row]
 
 
 def _commit_exact_topology_failures(
@@ -9421,6 +8525,7 @@ def _set_exact_origin(
 def _allocate_boundary_event_buffer(
     row_capacity: int,
     arena_capacity: int,
+    state_dimension: int = 2,
 ) -> _BoundaryEventBuffer:
     """Allocate the exact numeric columns retained across one event wave."""
 
@@ -9432,11 +8537,11 @@ def _allocate_boundary_event_buffer(
             np.empty(0, dtype="<i8"),
             np.empty(0, dtype="<u1"),
             np.empty(0, dtype="<i8"),
-            np.empty((0, 2), dtype="<f8"),
-            np.empty((0, 2), dtype="<f8"),
-            np.empty((0, 2), dtype="<f8"),
-            np.empty((0, 2), dtype="<f8"),
-            np.empty((0, 2), dtype="<f8"),
+            np.empty((0, state_dimension), dtype="<f8"),
+            np.empty((0, state_dimension), dtype="<f8"),
+            np.empty((0, state_dimension), dtype="<f8"),
+            np.empty((0, state_dimension), dtype="<f8"),
+            np.empty((0, state_dimension), dtype="<f8"),
             np.empty(0, dtype="<f8"),
             np.empty(0, dtype="<u1"),
             np.empty(0, dtype="<u1"),
@@ -9454,11 +8559,11 @@ def _allocate_boundary_event_buffer(
         np.empty(row_capacity, dtype="<i8"),
         np.empty(row_capacity, dtype="<u1"),
         np.empty(row_capacity, dtype="<i8"),
-        np.empty((row_capacity, 2), dtype="<f8"),
-        np.empty((row_capacity, 2), dtype="<f8"),
-        np.empty((row_capacity, 2), dtype="<f8"),
-        np.empty((row_capacity, 2), dtype="<f8"),
-        np.empty((row_capacity, 2), dtype="<f8"),
+        np.empty((row_capacity, state_dimension), dtype="<f8"),
+        np.empty((row_capacity, state_dimension), dtype="<f8"),
+        np.empty((row_capacity, state_dimension), dtype="<f8"),
+        np.empty((row_capacity, state_dimension), dtype="<f8"),
+        np.empty((row_capacity, state_dimension), dtype="<f8"),
         np.empty(row_capacity, dtype="<f8"),
         np.empty(row_capacity, dtype="<u1"),
         np.empty(row_capacity, dtype="<u1"),
@@ -9742,7 +8847,7 @@ def _allocate_replay_buffer(
     else:
         rows = probe_particle_index.copy()
     shape = (times.size, rows.size)
-    replay = _replay_columns(times, rows, shape, storage)
+    replay = _replay_columns(times, rows, shape, storage, schedule.position_m.shape[1])
     replay.position_m.fill(np.nan)
     replay.velocity_m_s.fill(np.nan)
     replay.charge_number.fill(np.nan)
@@ -9765,13 +8870,14 @@ def _replay_columns(
     rows: np.ndarray,
     shape: tuple[int, int],
     storage: np.ndarray | None,
+    state_dimension: int = 2,
 ) -> _ReplayBuffer:
     if storage is None or not times.size:
         return _ReplayBuffer(
             times,
             rows,
-            np.empty((*shape, 2), dtype="<f8"),
-            np.empty((*shape, 2), dtype="<f8"),
+            np.empty((*shape, state_dimension), dtype="<f8"),
+            np.empty((*shape, state_dimension), dtype="<f8"),
             np.empty(shape, dtype="<f8"),
             np.empty(shape, dtype=np.bool_),
             np.empty(shape, dtype="<u1"),
@@ -9779,8 +8885,8 @@ def _replay_columns(
     layouts = (
         (times.shape, "<f8"),
         (rows.shape, "<i8"),
-        ((*shape, 2), "<f8"),
-        ((*shape, 2), "<f8"),
+        ((*shape, state_dimension), "<f8"),
+        ((*shape, state_dimension), "<f8"),
         (shape, "<f8"),
         (shape, "|b1"),
         (shape, "|u1"),
@@ -9835,7 +8941,7 @@ def _record_replay_rows(
             raise EngineError("accepted trajectory replay produced a numerical failure")
         if not bool(sample.support_inside.all() and sample.applicability_inside.all()):
             raise EngineError("trajectory frame is outside field or model support")
-        if prepared.coordinate_system == "axisymmetric_rz":
+        if prepared.motion.meridional_axis:
             rz_signed_stage_into(
                 sample.position_m,
                 sample.velocity_m_s,
@@ -9903,7 +9009,7 @@ def _scatter_proposal_replay_into(
 ) -> None:
     for row in range(slots.size):
         slot = slots[row]
-        for component in range(2):
+        for component in range(position_m.shape[1]):
             replay_position_m[time_row, slot, component] = position_m[row, component]
             replay_velocity_m_s[time_row, slot, component] = velocity_m_s[row, component]
         replay_charge_number[time_row, slot] = charge_number[row]

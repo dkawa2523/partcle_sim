@@ -10,7 +10,7 @@ import numpy as np
 from numba import njit
 from numpy.typing import NDArray
 
-from .geometry import PreparedGeometry
+from .geometry.domain import PreparedGeometry
 
 type FloatArray = NDArray[np.float64]
 type Int64Array = NDArray[np.int64]

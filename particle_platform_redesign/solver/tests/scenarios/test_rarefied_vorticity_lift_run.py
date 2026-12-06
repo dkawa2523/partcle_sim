@@ -84,6 +84,7 @@ def _case(
     source = replace(
         case.data.sources[0],
         position_m=_INITIAL_POSITION_M[None, :],
+        state_basis="cylindrical_rz",
         velocity_m_s=_INITIAL_VELOCITY_M_S[None, :],
         charge_number=np.asarray([0.0]),
         mass_kg=np.asarray([_PARTICLE_MASS_KG]),

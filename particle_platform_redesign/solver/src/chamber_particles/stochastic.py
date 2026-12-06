@@ -2,7 +2,7 @@
 
 The serial strict kernels own the numerical body.  Validating Python wrappers
 allocate results; native engine continuations supply disjoint reusable buffers.
-The same two components apply to Cartesian XY and signed meridional RZ.
+The same scalar arithmetic applies independently to two or three Cartesian components.
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ _OU_ERROR_MESSAGES = (
 
 @dataclass(frozen=True, slots=True)
 class JointOuIncrement:
-    """Correlated position and velocity increments in the two stored components."""
+    """Correlated position and velocity increments in the declared state components."""
 
     position_m: FloatArray
     velocity_m_s: FloatArray
@@ -96,7 +96,7 @@ def joint_ou_increment(
         drag_rate_s_inv, thermal_velocity_variance_m2_s2, duration_s
     )
     normals = _validated_normals(standard_normal, rate.size)
-    position_noise = np.empty((rate.size, 2), dtype=np.float64)
+    position_noise = np.empty(normals.shape[:2], dtype=np.float64)
     velocity_noise = np.empty_like(position_noise)
     status = np.empty(rate.size, dtype=np.uint8)
     joint_ou_increment_into(
@@ -124,6 +124,8 @@ def advance_joint_ou(
         position_m, velocity_m_s, equilibrium_velocity_m_s, rate.size
     )
     increment = joint_ou_increment(rate, thermal, duration, standard_normal)
+    if increment.position_m.shape != position.shape:
+        raise ValueError("joint OU normals and state must have the same component count")
     return advance_joint_ou_with_increment(
         position, velocity, equilibrium, rate, duration, increment
     )
@@ -144,6 +146,8 @@ def advance_joint_ou_with_increment(
         position_m, velocity_m_s, equilibrium_velocity_m_s, rate.size
     )
     noise_position, noise_velocity = _validated_increment(increment, rate.size)
+    if noise_position.shape != position.shape:
+        raise ValueError("joint OU increment and state must have the same component count")
     result_position = np.empty_like(position)
     result_velocity = np.empty_like(velocity)
     status = np.empty(rate.size, dtype=np.uint8)
@@ -177,6 +181,8 @@ def split_joint_ou_increment_half(
     )
     parent_position, parent_velocity = _validated_increment(parent, rate.size)
     normals = _validated_normals(standard_normal, rate.size)
+    if normals.shape[1] != parent_position.shape[1]:
+        raise ValueError("joint OU split normals and parent must have the same component count")
     zero_noise = thermal == 0.0
     if bool(((parent_position[zero_noise] != 0.0) | (parent_velocity[zero_noise] != 0.0)).any()):
         raise ValueError("zero-temperature parent increment must be exactly zero")
@@ -221,6 +227,8 @@ def compose_joint_ou_increments(
     rate, half_duration = _validated_apply_coefficients(drag_rate_s_inv, half_duration_s, "compose")
     left_x, left_v = _validated_increment(left, rate.size)
     right_x, right_v = _validated_increment(right, rate.size)
+    if right_x.shape != left_x.shape:
+        raise ValueError("joint OU composed increments must have the same component count")
     position = np.empty_like(left_x)
     velocity = np.empty_like(left_v)
     status = np.empty(rate.size, dtype=np.uint8)
@@ -261,13 +269,13 @@ def joint_ou_increment_into(
     velocity_noise: FloatArray,
     status: UInt8Array,
 ) -> None:
-    """Fill disjoint [N,2] buffers from normals in unchanged [row,component,pair] order."""
+    """Fill disjoint [N,D] buffers from normals in unchanged [row,component,pair] order."""
 
     for row in range(rate.size):
         scale_x, velocity_from_position, scale_v, error = _joint_ou_increment_scales(
             rate[row], thermal[row], duration[row]
         )
-        for component in range(2):
+        for component in range(position_noise.shape[1]):
             position_noise[row, component] = 0.0
             velocity_noise[row, component] = 0.0
             if error == OU_STATUS_OK and duration[row] > 0.0 and thermal[row] > 0.0:
@@ -298,7 +306,7 @@ def advance_joint_ou_with_increment_into(
     result_velocity: FloatArray,
     status: UInt8Array,
 ) -> None:
-    """Apply validated inputs into [N,2] buffers; exact corresponding state alias is safe.
+    """Apply validated inputs into [N,D] buffers; exact corresponding state alias is safe.
 
     Other overlapping views and aliasing a result with coefficients or increments
     are unsupported.  Status is separate and overwritten for every row.
@@ -306,7 +314,7 @@ def advance_joint_ou_with_increment_into(
 
     for row in range(rate.size):
         decay, displacement, error = _joint_ou_transition_scalar(rate[row], duration[row])
-        for component in range(2):
+        for component in range(position.shape[1]):
             x = 0.0
             v = 0.0
             if error == OU_STATUS_OK:
@@ -344,20 +352,22 @@ def split_joint_ou_increment_half_into(
     """Fill four disjoint child buffers without allocation; parent remains owned unchanged."""
 
     for row in range(rate.size):
-        error = _zero_parent_error(
-            thermal[row],
-            duration[row],
-            parent_position[row, 0],
-            parent_position[row, 1],
-            parent_velocity[row, 0],
-            parent_velocity[row, 1],
-        )
+        error = OU_STATUS_OK
+        for component in range(parent_position.shape[1]):
+            component_error = _zero_parent_error(
+                thermal[row],
+                duration[row],
+                parent_position[row, component],
+                parent_velocity[row, component],
+            )
+            if component_error != OU_STATUS_OK:
+                error = component_error
         coefficients = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, OU_STATUS_OK)
         active = thermal[row] > 0.0 and duration[row] > 0.0
         if error == OU_STATUS_OK and active:
             coefficients = _half_split_coefficients_scalar(rate[row], duration[row])
             error = coefficients[9]
-        for component in range(2):
+        for component in range(parent_position.shape[1]):
             x_left, v_left, x_right, v_right = 0.0, 0.0, 0.0, 0.0
             if error == OU_STATUS_OK and active:
                 x_left, v_left, x_right, v_right = _split_joint_ou_component(
@@ -394,7 +404,7 @@ def compose_joint_ou_increments_into(
 
     for row in range(rate.size):
         decay, displacement, error = _joint_ou_transition_scalar(rate[row], half_duration[row])
-        for component in range(2):
+        for component in range(position.shape[1]):
             x = 0.0
             v = 0.0
             if error == OU_STATUS_OK:
@@ -655,10 +665,8 @@ def _roundoff_clamp_nonnegative_scalar(value: float, scale: float) -> tuple[floa
 
 
 @njit(inline="always", fastmath=False, parallel=False, error_model="numpy")
-def _zero_parent_error(
-    thermal: float, duration: float, x0: float, x1: float, v0: float, v1: float
-) -> int:
-    nonzero = x0 != 0.0 or x1 != 0.0 or v0 != 0.0 or v1 != 0.0
+def _zero_parent_error(thermal: float, duration: float, position: float, velocity: float) -> int:
+    nonzero = position != 0.0 or velocity != 0.0
     if thermal == 0.0 and nonzero:
         return _ZERO_TEMPERATURE_PARENT
     if duration == 0.0 and nonzero:
@@ -730,10 +738,15 @@ def _validated_state(
     position = np.asarray(position_m, dtype=np.float64)
     velocity = np.asarray(velocity_m_s, dtype=np.float64)
     equilibrium = np.asarray(equilibrium_velocity_m_s, dtype=np.float64)
-    if position.shape != (count, 2) or velocity.shape != (count, 2):
-        raise ValueError("joint OU state must have shape [N, 2]")
-    if equilibrium.shape != (count, 2):
-        raise ValueError("joint OU equilibrium velocity must have shape [N, 2]")
+    if (
+        position.ndim != 2
+        or position.shape[0] != count
+        or position.shape[1] not in (2, 3)
+        or velocity.shape != position.shape
+    ):
+        raise ValueError("joint OU state must have shape [N, D] with D=2 or D=3")
+    if equilibrium.shape != position.shape:
+        raise ValueError("joint OU equilibrium velocity must match the state shape")
     if not bool(
         np.isfinite(position).all()
         and np.isfinite(velocity).all()
@@ -745,8 +758,14 @@ def _validated_state(
 
 def _validated_normals(standard_normal: FloatArray, count: int) -> FloatArray:
     normals = np.asarray(standard_normal, dtype=np.float64)
-    if normals.shape != (count, 2, 2) or not bool(np.isfinite(normals).all()):
-        raise ValueError("joint OU normals must be one finite [N, 2, 2] array")
+    if (
+        normals.ndim != 3
+        or normals.shape[0] != count
+        or normals.shape[1] not in (2, 3)
+        or normals.shape[2] != 2
+        or not bool(np.isfinite(normals).all())
+    ):
+        raise ValueError("joint OU normals must be one finite [N, D, 2] array with D=2 or D=3")
     return normals
 
 
@@ -756,8 +775,13 @@ def _validated_increment(
 ) -> tuple[FloatArray, FloatArray]:
     position = np.asarray(increment.position_m, dtype=np.float64)
     velocity = np.asarray(increment.velocity_m_s, dtype=np.float64)
-    if position.shape != (count, 2) or velocity.shape != (count, 2):
-        raise ValueError("joint OU increment must have shape [N, 2]")
+    if (
+        position.ndim != 2
+        or position.shape[0] != count
+        or position.shape[1] not in (2, 3)
+        or velocity.shape != position.shape
+    ):
+        raise ValueError("joint OU increment must have shape [N, D] with D=2 or D=3")
     _require_finite_increment(position, velocity)
     return position, velocity
 

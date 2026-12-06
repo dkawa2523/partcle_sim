@@ -1,0 +1,62 @@
+{
+  "scope": "Independent saved-input readback of main derivatives; source sampling and numerical accuracy are separate checks. No new trajectories or production edits.",
+  "inventory_sha256": "c2dc5295b8dd26e3e737d19c7f55c6146735cbbd994307fa5ddc6244d19ec4e3",
+  "rows": [
+    {
+      "case_id": "caseA_rz_main_h0p5us_d2",
+      "case_yaml": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\main\\rz\\h0p5us_d2\\case.yaml",
+      "canonical_sha256": "982610bdb059ef78aa3c60fa201f64f13ae8a2b21c2e761e004cfa49af45bff9",
+      "result_manifest": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\main\\rz\\h0p5us_d2\\result\\run.json",
+      "base_case_yaml": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseA\\baseline_rz\\case.yaml",
+      "retained_bitwise_array_hashes": {
+        "geometry": true,
+        "fields": true,
+        "layouts": true
+      },
+      "field_count": 27,
+      "result_binding": true
+    },
+    {
+      "case_id": "caseA_xyz_main_h0p5us_d2",
+      "case_yaml": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\main\\xyz\\h0p5us_d2\\case.yaml",
+      "canonical_sha256": "275b1aaa49e5cec96c523f9d92fdae1a9460b103fc1593a213d21e8af5569d0d",
+      "result_manifest": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\main\\xyz\\h0p5us_d2\\result\\run.json",
+      "base_case_yaml": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseA\\companion_xyz\\case.yaml",
+      "retained_bitwise_array_hashes": {
+        "geometry": true,
+        "fields": true,
+        "layouts": true
+      },
+      "field_count": 27,
+      "result_binding": true
+    },
+    {
+      "case_id": "caseP_rz_main_h0p5us_d2",
+      "case_yaml": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\main\\rz\\h0p5us_d2\\case.yaml",
+      "canonical_sha256": "d26148c0af797a51fa97d02e595f378d4650937e2700ee0fcd46efabfac3daa2",
+      "result_manifest": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\main\\rz\\h0p5us_d2\\result\\run.json",
+      "base_case_yaml": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseP\\baseline_rz\\case.yaml",
+      "retained_bitwise_array_hashes": {
+        "geometry": true,
+        "fields": true,
+        "layouts": true
+      },
+      "field_count": 27,
+      "result_binding": true
+    },
+    {
+      "case_id": "caseP_xyz_main_h0p5us_d2",
+      "case_yaml": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\main\\xyz\\h0p5us_d2\\case.yaml",
+      "canonical_sha256": "4cf41b9a1446f304016f6db1be860884c659ca487b452866d2b72a05df12e66a",
+      "result_manifest": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\main\\xyz\\h0p5us_d2\\result\\run.json",
+      "base_case_yaml": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseP\\companion_xyz\\case.yaml",
+      "retained_bitwise_array_hashes": {
+        "geometry": true,
+        "fields": true,
+        "layouts": true
+      },
+      "field_count": 27,
+      "result_binding": true
+    }
+  ]
+}

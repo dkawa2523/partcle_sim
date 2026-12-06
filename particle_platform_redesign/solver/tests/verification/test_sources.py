@@ -9,7 +9,7 @@ import yaml
 
 from chamber_particles import load_case
 from chamber_particles.case_format import RealizedSurfaceSource, write
-from chamber_particles.geometry import prepare_geometry
+from chamber_particles.geometry.runtime import prepare_geometry
 from chamber_particles.sources import realize_sources
 from tests.verification.microcases import materialize_microcase
 
@@ -87,3 +87,44 @@ def test_surface_position_that_rounds_to_a_vertex_fails_closed(tmp_path: Path) -
     geometry = prepare_geometry(loaded.data.geometry, loaded.data.coordinate_system)
     with pytest.raises(ValueError, match="rounded to a facet endpoint"):
         realize_sources(loaded, geometry)
+
+
+def test_xyz_surface_reconstruction_retains_azimuth_and_velocity(tmp_path: Path) -> None:
+    paths = materialize_microcase("C08", tmp_path / "surface-xyz")
+    case = load_case(paths.case_path)
+    original = case.data.sources[0]
+    source = replace(
+        original,
+        state_basis="cartesian_xyz",
+        contact_radius_m=np.zeros(1),
+        facet_id=np.asarray([1], dtype="<i8"),
+        facet_parameter=np.asarray([0.25]),
+        azimuth_rad=np.asarray([np.pi / 2]),
+        velocity_m_s=np.asarray([[2.0, -3.0, 4.0]]),
+    )
+    nodes = case.data.geometry.nodes_m.copy()
+    nodes[:, 0] += 1.0
+    data = replace(
+        case.data,
+        coordinate_system="axisymmetric_rz",
+        geometry=replace(case.data.geometry, nodes_m=nodes),
+        sources=(source,),
+    )
+    case = replace(
+        case,
+        data=data,
+        spec=replace(case.spec, motion=replace(case.spec.motion, mode="axisymmetric_rz_xyz")),
+    )
+    geometry = prepare_geometry(data.geometry, data.coordinate_system)
+    schedule = realize_sources(case, geometry)
+    np.testing.assert_allclose(schedule.position_m, [[0.0, 2.0, 0.25]], rtol=0, atol=1e-15)
+    np.testing.assert_array_equal(schedule.velocity_m_s, [[2.0, -3.0, 4.0]])
+    assert schedule.position_m.shape == (1, 3)
+    mismatched = replace(
+        case,
+        spec=replace(
+            case.spec, motion=replace(case.spec.motion, mode="axisymmetric_rz_meridional")
+        ),
+    )
+    with pytest.raises(ValueError, match="state_basis"):
+        realize_sources(mismatched, geometry)

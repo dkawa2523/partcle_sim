@@ -7,6 +7,7 @@ import hashlib
 import json
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -71,6 +72,53 @@ def test_editable_charged_mesh_and_fields_rebuild_the_same_analytic_problem(tmp_
     np.testing.assert_allclose(final.position_m[0], expected, rtol=0, atol=1e-13)
     np.testing.assert_allclose(result.read_boundary_events().time_s, [time], rtol=0, atol=1e-13)
     assert result.read_failure_events().particle_id.size == 0
+
+
+def test_editable_snapshot_inputs_close_import_create_run_and_range_checks(tmp_path: Path) -> None:
+    example = init_example("xy-time-field", tmp_path / "editable")
+    directory = example.case_path.parent
+    mapping_path = directory / "field-mapping.yaml"
+    mapping = yaml.safe_load(mapping_path.read_text(encoding="utf-8"))
+    snapshots = mapping["fields"]["mappings"][0]["snapshots"]
+    snapshots[1]["time_s"] = 0.0073
+    mapping_path.write_text(yaml.safe_dump(mapping, sort_keys=False), encoding="utf-8")
+    middle = directory / "field-input/values-0001.csv"
+    with middle.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.reader(stream))
+    for row in rows:
+        row[-2] = "3650.0"
+    with middle.open("w", encoding="utf-8", newline="") as stream:
+        csv.writer(stream).writerows(rows)
+    adapt_from_configuration(mapping_path, directory / "background")
+    rebuilt = create_from_configuration(directory / "field-recipe.yaml", tmp_path / "rebuilt")
+    check_case(rebuilt)
+    simulate(rebuilt, tmp_path / "result")
+    result = open_result(tmp_path / "result")
+    assert result.manifest_document()["time"]["field_snapshot_splits_s"] == [0.0073]
+    assert result.read_failure_events().particle_id.size == 0
+    factor = 3 * 1.602176634e-19 * 500000 / 1e-15
+    for frame in result.iter_frames():
+        if frame.lifecycle[0] == 1:
+            time = frame.time_s
+            np.testing.assert_allclose(
+                frame.position_m[0],
+                [0.0025 + 0.5 * time + factor * time**3 / 6, 0.005],
+                rtol=0,
+                atol=2e-13,
+            )
+            np.testing.assert_allclose(
+                frame.velocity_m_s[0], [0.5 + factor * time**2 / 2, 0.0], rtol=0, atol=2e-13
+            )
+    snapshots[-1]["time_s"] = 0.019
+    mapping_path.write_text(yaml.safe_dump(mapping, sort_keys=False), encoding="utf-8")
+    adapt_from_configuration(mapping_path, directory / "short-background")
+    recipe_path = directory / "field-recipe.yaml"
+    recipe = yaml.safe_load(recipe_path.read_text(encoding="utf-8"))
+    recipe["input_bundle"] = "short-background/bundle.h5"
+    recipe_path.write_text(yaml.safe_dump(recipe, sort_keys=False), encoding="utf-8")
+    with pytest.raises(CaseError, match="snapshot range does not cover"):
+        create_from_configuration(recipe_path, tmp_path / "range-rejected")
+    assert not (tmp_path / "range-rejected").exists()
 
 
 def test_recipe_retains_declared_generation_and_rejects_changed_source_mass(tmp_path: Path) -> None:
@@ -204,7 +252,7 @@ def test_supporting_input_failure_does_not_publish_case_and_can_retry(
     output = tmp_path / "complete-input"
     original = Path.open
 
-    def unavailable(path: Path, *args: object, **kwargs: object):
+    def unavailable(path: Path, *args: Any, **kwargs: Any):
         if path.name == "editable.csv":
             raise OSError("editable input unavailable")
         return original(path, *args, **kwargs)
@@ -241,10 +289,11 @@ def test_recipe_declares_complete_table_set_and_rejects_implicit_overlay(tmp_pat
     recipe_path.write_text(yaml.safe_dump(recipe), encoding="utf-8")
     with pytest.raises(ValueError, match="no source table"):
         create_from_configuration(recipe_path, tmp_path / "missing")
-    recipe["format_version"] = 1
+    current_version = recipe["format_version"]
+    recipe["format_version"] = current_version + 1
     recipe_path.write_text(yaml.safe_dump(recipe), encoding="utf-8")
-    with pytest.raises(ValueError, match="format_version 2"):
-        create_from_configuration(recipe_path, tmp_path / "old")
+    with pytest.raises(ValueError, match=f"format_version {current_version}"):
+        create_from_configuration(recipe_path, tmp_path / "unsupported-version")
 
 
 def test_recipe_preserves_joint_rows_across_multiple_csv_sources(tmp_path: Path) -> None:

@@ -25,8 +25,10 @@ from chamber_particles.case_format import (
     RegularLayout,
     write,
 )
-from chamber_particles.cpu import MEMORY_PLAN_REVISION
-from chamber_particles.fields import REQUIRED_FIELD_REVISION
+from chamber_particles.cpu import CPU_RUNTIME_LAYOUT_REVISION, MEMORY_PLAN_REVISION
+from chamber_particles.events import EVENT_ALGORITHM_REVISION
+from chamber_particles.fields.runtime import REQUIRED_FIELD_REVISION
+from chamber_particles.geometry.runtime import GEOMETRY_ALGORITHM_REVISION
 from chamber_particles.physics.catalog import PHYSICS_CATALOG_REVISION
 from chamber_particles.physics.forces import (
     BOLTZMANN_J_K,
@@ -185,6 +187,7 @@ def _continuous_charge_case(
         original,
         position_m=original.position_m + radial_shift,
         charge_number=np.zeros_like(original.charge_number),
+        state_basis="cylindrical_rz" if axisymmetric_rz else "cartesian_xy",
     )
     coordinate_system = "axisymmetric_rz" if axisymmetric_rz else "cartesian_xy"
     vector_components = ("r", "z") if axisymmetric_rz else ("x", "y")
@@ -2069,11 +2072,9 @@ def test_memory_slab_partitioning_does_not_change_public_identity(
     reference = results[1]
     assert reference.manifest["engine_algorithm_revision"] == "particle_engine_v64"
     assert reference.manifest["compiled_cpu_tile_revision"] == "compiled_cpu_tile_v31"
-    assert reference.manifest["geometry_algorithm_revision"] == (
-        "line_boundary_capsule_contact_bvh_v8"
-    )
+    assert reference.manifest["geometry_algorithm_revision"] == GEOMETRY_ALGORITHM_REVISION
     assert plans[1]["revision"] == MEMORY_PLAN_REVISION
-    assert plans[1]["runtime_layout_revision"] == "resident_soa_process_slab_v14"
+    assert plans[1]["runtime_layout_revision"] == CPU_RUNTIME_LAYOUT_REVISION
     assert reference.manifest["resolved"]["physics_models"]["electric"]["model"] == "coulomb"
     reference_boundary = reference.read_boundary_events()
     assert set(reference_boundary.outcome.tolist()) == {"reflected", "stuck"}
@@ -2569,9 +2570,7 @@ def test_constant_acceleration_surface_uses_the_first_nonzero_normal_derivative(
     )
     assert result.manifest["engine_algorithm_revision"] == "particle_engine_v64"
     assert result.manifest["compiled_cpu_tile_revision"] == "compiled_cpu_tile_v31"
-    assert result.manifest["event_algorithm_revision"] == (
-        "line_quadratic_curved_capsule_periodic_first_hit_v23"
-    )
+    assert result.manifest["event_algorithm_revision"] == EVENT_ALGORITHM_REVISION
     assert result.manifest["resolved"]["path_kind"] == "quadratic_exact"
 
 
@@ -2751,7 +2750,8 @@ def test_force_coupled_axisymmetric_rz_matches_cartesian_away_from_axis(
         for field in case.data.fields
     )
     sources = tuple(
-        replace(source, position_m=source.position_m + radial_shift) for source in case.data.sources
+        replace(source, position_m=source.position_m + radial_shift, state_basis="cylindrical_rz")
+        for source in case.data.sources
     )
     data_path = paths.case_path.with_name("rz-force.h5")
     info = write(
@@ -2950,7 +2950,7 @@ def test_rz_radial_gravity_is_rejected_for_annular_and_axis_reaching_support(
                 for layout in case.data.layouts
             ),
             sources=tuple(
-                replace(source, position_m=source.position_m + shift)
+                replace(source, position_m=source.position_m + shift, state_basis="cylindrical_rz")
                 for source in case.data.sources
             ),
         ),
@@ -3027,6 +3027,7 @@ def test_rz_skewed_p1_axis_state_is_invariant_away_from_slanted_walls(tmp_path: 
         release_time_s=original.release_time_s[:1].copy(),
         position_m=np.asarray([[0.0, 0.317]], dtype="<f8"),
         velocity_m_s=np.zeros((1, 2), dtype="<f8"),
+        state_basis="cylindrical_rz",
         charge_number=original.charge_number[:1].copy(),
         mass_kg=original.mass_kg[:1].copy(),
         drag_diameter_m=original.drag_diameter_m[:1].copy(),
@@ -3429,6 +3430,7 @@ def _epstein_rz_axis_case(
         case.data.sources[0],
         position_m=np.asarray([initial_position_m], dtype="<f8"),
         velocity_m_s=np.asarray([initial_velocity_m_s], dtype="<f8"),
+        state_basis="cylindrical_rz",
     )
     data_path = paths.case_path.with_name("rz-axis.h5")
     info = write(
@@ -4223,6 +4225,7 @@ def _barnes_ion_drag_case(
         velocity_m_s=np.asarray([[0.1, 0.0]]),
         charge_number=np.asarray([-100.0]),
         mass_kg=np.asarray([4.0e-17]),
+        state_basis="cylindrical_rz" if axisymmetric_rz else "cartesian_xy",
     )
     vector_components = ("r", "z") if axisymmetric_rz else ("x", "y")
     vector_basis = "axisymmetric_rz" if axisymmetric_rz else "cartesian_xy"

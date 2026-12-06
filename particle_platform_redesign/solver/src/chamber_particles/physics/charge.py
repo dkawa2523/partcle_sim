@@ -2071,10 +2071,13 @@ def aggregate_point_parameters_row(
     ion_velocity_y_m_s: float,
     effective_ion_mass_kg: float,
     screening_length_m: float,
+    relative_z_m_s: float = 0.0,
 ) -> tuple[float, float, float, float, float, float, float, float]:
     relative_x = ion_velocity_x_m_s - velocity_x_m_s
     relative_y = ion_velocity_y_m_s - velocity_y_m_s
     relative_speed = math.hypot(relative_x, relative_y)
+    if relative_z_m_s != 0.0:
+        relative_speed = math.hypot(relative_speed, relative_z_m_s)
     effective_speed_squared = (
         relative_speed * relative_speed
         + 8.0 * ELEMENTARY_CHARGE_C * ion_thermal_voltage_V / (math.pi * effective_ion_mass_kg)
@@ -2176,11 +2179,14 @@ def _aggregate_negative_ion_collection_row(
     ion_velocity_y_m_s: float,
     effective_mass_kg: float,
     screening_length_m: float,
+    relative_z_m_s: float = 0.0,
 ) -> tuple[float, float, float, float, float, bool]:
     relative_speed = math.hypot(
         ion_velocity_x_m_s - particle_velocity_x_m_s,
         ion_velocity_y_m_s - particle_velocity_y_m_s,
     )
+    if relative_z_m_s != 0.0:
+        relative_speed = math.hypot(relative_speed, relative_z_m_s)
     effective_speed_squared = (
         relative_speed * relative_speed
         + 8.0 * ELEMENTARY_CHARGE_C * thermal_voltage_V / (math.pi * effective_mass_kg)

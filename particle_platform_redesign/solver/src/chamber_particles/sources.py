@@ -10,13 +10,15 @@ from numpy.typing import NDArray
 
 from .case import SimulationCase
 from .case_format import RealizedSource, RealizedSurfaceSource, RealizedTableSource
-from .geometry import PreparedGeometry
+from .coordinates import resolve_motion_map
+from .errors import EngineError
+from .geometry.domain import PreparedGeometry
 
 type FloatArray = NDArray[np.float64]
 type Int64Array = NDArray[np.int64]
 type Int32Array = NDArray[np.int32]
 
-SOURCE_ALGORITHM_REVISION = "realized_internal_surface_contact_schedule_v5"
+SOURCE_ALGORITHM_REVISION = "realized_internal_surface_contact_schedule_v6"
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,10 +77,11 @@ def realize_sources(case: SimulationCase, geometry: PreparedGeometry) -> Particl
     """Resolve canonical rows into the sole runtime particle schedule."""
 
     tables = {table.name: table for table in case.data.sources}
-    realized = [
-        _realize_canonical(tables[_table_name(source.parameters)], geometry)
-        for source in case.spec.sources
-    ]
+    motion = resolve_motion_map(case.data.coordinate_system, case.spec.motion.mode)
+    selected = tuple(tables[_table_name(source.parameters)] for source in case.spec.sources)
+    if any(source.state_basis != motion.state_basis for source in selected):
+        raise ValueError("selected source state_basis must match motion state_basis")
+    realized = [_realize_canonical(source, geometry) for source in selected]
 
     particle_id = np.concatenate(tuple(item.particle_id for item in realized))
     particle_id.sort(kind="quicksort")
@@ -167,6 +170,23 @@ def _realize_canonical(source: RealizedSource, geometry: PreparedGeometry) -> _R
         )
         if not bool(np.isfinite(position_m).all()):
             raise ValueError("surface source contact-radius offset is not finite")
+        if source.state_basis == "cartesian_xyz":
+            if source.azimuth_rad is None:
+                raise ValueError("XYZ surface source requires realized azimuth_rad")
+            if bool(
+                (
+                    source.contact_radius_m * geometry.facet_contact_enabled[source_facet_id] != 0
+                ).any()
+            ):
+                raise ValueError("XYZ revolved surface source currently requires point contact")
+            radius = position_m[:, 0]
+            position_m = np.column_stack(
+                (
+                    radius * np.cos(source.azimuth_rad),
+                    radius * np.sin(source.azimuth_rad),
+                    position_m[:, 1],
+                )
+            )
     else:
         raise TypeError("unsupported canonical source type")
     return _RealizedSource(
@@ -197,3 +217,27 @@ __all__ = [
     "realize_sources",
     "source_particle_count",
 ]
+
+
+RELEASE_SCAN_BATCH_SIZE = 65_536
+
+
+def release_stop(
+    schedule: ParticleSchedule,
+    cursor: int,
+    macro_end: float,
+    batch_size: int,
+) -> int:
+    """Find the release boundary with only slab-sized indexed temporaries."""
+
+    stop = cursor
+    if batch_size < 1:
+        raise EngineError("release scan requires a positive slab size")
+    while stop < schedule.particle_count:
+        block_stop = min(stop + batch_size, schedule.particle_count)
+        ordered_time_s = schedule.release_time_s[schedule.release_order[stop:block_stop]]
+        released_count = int(np.searchsorted(ordered_time_s, macro_end, side="right"))
+        stop += released_count
+        if released_count < ordered_time_s.size:
+            break
+    return stop

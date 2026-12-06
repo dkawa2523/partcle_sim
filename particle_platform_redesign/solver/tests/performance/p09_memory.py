@@ -9,74 +9,30 @@ from __future__ import annotations
 
 import argparse
 import copy
-import ctypes
 import gc
-import hashlib
 import json
-import os
-import platform
 import statistics
-import struct
 import subprocess
 import sys
 import tempfile
 import time
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, fields, is_dataclass, replace
+from dataclasses import asdict, is_dataclass, replace
 from datetime import UTC, datetime
-from importlib import metadata
 from pathlib import Path
 from typing import Any
 
-import h5py
 import numpy as np
 import yaml
 
 from chamber_particles import load_case, open_result, simulate
 from chamber_particles.case_format import RealizedTableSource, write
+from tests.performance.process_memory import directory_bytes, machine_metadata, process_memory_bytes
+from tests.performance.result_payload import RESULT_PAYLOAD_DIGEST_REVISION, semantic_result_digest
 from tests.verification.microcases import build_microcase
 
 _SCOPES = ("load", "prepare", "run")
 _MODES = ("fresh", "warm")
-_STABLE_MANIFEST_KEYS = (
-    "status",
-    "result_schema_version",
-    "result_algorithm_revision",
-    "case_name",
-    "case_file_hash",
-    "data_content_hash",
-    "case_schema_version",
-    "data_coordinate_system",
-    "motion_mode",
-    "random_draw_kinds",
-    "requested",
-    "resolved",
-    "time",
-    "event",
-    "event_refinement",
-    "boundary_interactions",
-    "source_id_to_name",
-    "lifecycle_counts",
-    "failure_reason_codes",
-    "failure_reason_counts",
-    "prepared_stability_upper_bounds",
-    "counts",
-)
-
-
-class _WindowsProcessMemoryCounters(ctypes.Structure):
-    _fields_ = [
-        ("cb", ctypes.c_ulong),
-        ("page_fault_count", ctypes.c_ulong),
-        ("peak_working_set_size", ctypes.c_size_t),
-        ("working_set_size", ctypes.c_size_t),
-        ("quota_peak_paged_pool_usage", ctypes.c_size_t),
-        ("quota_paged_pool_usage", ctypes.c_size_t),
-        ("quota_peak_non_paged_pool_usage", ctypes.c_size_t),
-        ("quota_non_paged_pool_usage", ctypes.c_size_t),
-        ("pagefile_usage", ctypes.c_size_t),
-        ("peak_pagefile_usage", ctypes.c_size_t),
-    ]
 
 
 def main() -> None:
@@ -163,6 +119,7 @@ def _driver(arguments: argparse.Namespace) -> None:
                     )
         _validate_observations(observations, particle_counts, scopes)
         report = {
+            "payload_digest_revision": RESULT_PAYLOAD_DIGEST_REVISION,
             "benchmark": "p09_load_prepare_runtime_memory_v1",
             "captured_at_utc": datetime.now(UTC).isoformat(),
             "non_gating": True,
@@ -178,7 +135,7 @@ def _driver(arguments: argparse.Namespace) -> None:
                     "fresh means a new Python process; filesystem caches are not flushed"
                 ),
             },
-            "machine": _machine_metadata(),
+            "machine": machine_metadata(),
             "observations": observations,
             "summaries": _summaries(observations),
             "identity": _identity_summary(observations),
@@ -320,7 +277,7 @@ def _execute_scope(
     *,
     include_digest: bool,
 ) -> dict[str, Any]:
-    peak_before, rss_before, rss_source = _process_memory_bytes()
+    peak_before, rss_before, rss_source = process_memory_bytes()
     load_started = time.perf_counter()
     case = load_case(case_path)
     load_elapsed = time.perf_counter() - load_started
@@ -336,10 +293,10 @@ def _execute_scope(
     particle_count = expected_particle_count
 
     if scope == "prepare":
-        from chamber_particles.engine import _prepare
+        from chamber_particles.preparation import prepare_run
 
         prepare_started = time.perf_counter()
-        run = _prepare(case)
+        run = prepare_run(case)
         prepared = run.transport
         timings["prepare_s"] = time.perf_counter() - prepare_started
         particle_count = prepared.schedule.particle_count
@@ -352,13 +309,13 @@ def _execute_scope(
         result = open_result(output)
         timings["open_result_s"] = time.perf_counter() - open_started
         particle_count = summary.particle_count
-        artifact_bytes = _directory_bytes(output)
+        artifact_bytes = directory_bytes(output)
         manifest = result.manifest_document()
         algorithms = {key: value for key, value in manifest.items() if key.endswith("_revision")}
         memory_plan = _manifest_memory_plan(manifest)
-        peak_after, rss_after, _ = _process_memory_bytes()
+        peak_after, rss_after, _ = process_memory_bytes()
         if include_digest:
-            semantic_digest = _semantic_result_digest(result)
+            semantic_digest = semantic_result_digest(result)
         observation = _observation(
             scope,
             expected_particle_count,
@@ -380,7 +337,7 @@ def _execute_scope(
     elif scope != "load":
         raise RuntimeError(f"unknown P09 worker scope: {scope}")
 
-    peak_after, rss_after, _ = _process_memory_bytes()
+    peak_after, rss_after, _ = process_memory_bytes()
     return _observation(
         scope,
         expected_particle_count,
@@ -435,7 +392,7 @@ def _observation(
             "rss_after_measured_scope_bytes": rss_after,
             "solver_memory_plan": memory_plan,
         },
-        "case_artifact_bytes": _directory_bytes(case_path.parent),
+        "case_artifact_bytes": directory_bytes(case_path.parent),
         "result_artifact_bytes": artifact_bytes,
         "result_artifact_bytes_per_particle": artifact_bytes / particle_count,
         "algorithms": algorithms,
@@ -493,118 +450,6 @@ def _json_value(value: object) -> object:
     if value is None or isinstance(value, str | int | float | bool):
         return value
     return repr(value)
-
-
-def _process_memory_bytes() -> tuple[int, int | None, str]:
-    if sys.platform == "win32":
-        counters = _windows_process_memory()
-        return (
-            int(counters.peak_working_set_size),
-            int(counters.working_set_size),
-            "Windows GetProcessMemoryInfo",
-        )
-
-    import resource
-
-    platform_resource: Any = resource
-    maximum = int(platform_resource.getrusage(platform_resource.RUSAGE_SELF).ru_maxrss)
-    peak_bytes = maximum if sys.platform == "darwin" else maximum * 1024
-    if sys.platform.startswith("linux"):
-        fields_value = Path("/proc/self/statm").read_text(encoding="ascii").split()
-        resident_pages = int(fields_value[1])
-        return peak_bytes, resident_pages * int(os.sysconf("SC_PAGE_SIZE")), "getrusage + /proc"
-    return peak_bytes, None, "getrusage"
-
-
-def _windows_process_memory() -> _WindowsProcessMemoryCounters:
-    if sys.platform != "win32":
-        raise OSError("Windows process memory requires win32")
-    else:
-        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-        psapi = ctypes.WinDLL("psapi", use_last_error=True)
-        get_current_process = kernel32.GetCurrentProcess
-        get_current_process.restype = ctypes.c_void_p
-        get_process_memory_info = psapi.GetProcessMemoryInfo
-        get_process_memory_info.argtypes = [
-            ctypes.c_void_p,
-            ctypes.POINTER(_WindowsProcessMemoryCounters),
-            ctypes.c_ulong,
-        ]
-        get_process_memory_info.restype = ctypes.c_int
-        counters = _WindowsProcessMemoryCounters()
-        counters.cb = ctypes.sizeof(counters)
-        succeeded = get_process_memory_info(
-            get_current_process(),
-            ctypes.byref(counters),
-            counters.cb,
-        )
-        if not succeeded:
-            raise OSError(ctypes.get_last_error(), "GetProcessMemoryInfo failed")
-        return counters
-
-
-def _semantic_result_digest(result: Any) -> str:
-    manifest = result.manifest_document()
-    stable_manifest = {key: manifest[key] for key in _STABLE_MANIFEST_KEYS if key in manifest}
-    stable_manifest.update(
-        {key: value for key, value in manifest.items() if key.endswith("_revision")}
-    )
-    digest = hashlib.sha256()
-    _digest_json(digest, "manifest", stable_manifest)
-    readers = (
-        ("final", result.read_final),
-        ("release_events", result.read_release_events),
-        ("boundary_events", result.read_boundary_events),
-        ("failure_events", result.read_failure_events),
-        ("lifecycle_series", result.read_lifecycle_series),
-    )
-    for name, reader in readers:
-        value = reader()
-        _digest_dataclass(digest, name, value)
-        del value
-    for index, frame in enumerate(result.iter_frames()):
-        _digest_dataclass(digest, f"frame/{index}", frame)
-    for index, probe in enumerate(result.iter_probes()):
-        _digest_dataclass(digest, f"probe/{index}", probe)
-    return f"sha256:{digest.hexdigest()}"
-
-
-def _digest_dataclass(digest: Any, name: str, value: Any) -> None:
-    _digest_bytes(digest, name.encode("utf-8"))
-    for field in fields(value):
-        field_value = getattr(value, field.name)
-        label = f"{name}.{field.name}"
-        if isinstance(field_value, np.ndarray):
-            _digest_array(digest, label, field_value)
-        else:
-            _digest_json(digest, label, field_value)
-
-
-def _digest_array(digest: Any, name: str, array: np.ndarray) -> None:
-    _digest_json(
-        digest,
-        f"{name}.metadata",
-        {"dtype": array.dtype.str, "shape": list(array.shape)},
-    )
-    if not array.size:
-        _digest_bytes(digest, b"")
-        return
-    if array.dtype.hasobject or array.dtype.kind in "US":
-        _digest_json(digest, name, array.tolist())
-        return
-    contiguous = array if array.flags.c_contiguous else np.ascontiguousarray(array)
-    _digest_bytes(digest, memoryview(contiguous).cast("B"))
-
-
-def _digest_json(digest: Any, name: str, value: object) -> None:
-    _digest_bytes(digest, name.encode("utf-8"))
-    encoded = json.dumps(value, allow_nan=False, sort_keys=True, separators=(",", ":")).encode()
-    _digest_bytes(digest, encoded)
-
-
-def _digest_bytes(digest: Any, value: bytes | memoryview) -> None:
-    digest.update(struct.pack("<Q", len(value)))
-    digest.update(value)
 
 
 def _validate_observations(
@@ -695,34 +540,6 @@ def _mapping_value(value: Mapping[str, Any], key: str) -> Mapping[str, Any]:
     if not isinstance(result, Mapping):
         raise RuntimeError(f"observation {key} is not a mapping")
     return result
-
-
-def _machine_metadata() -> dict[str, Any]:
-    lock_path = Path(__file__).resolve().parents[2] / "uv.lock"
-    return {
-        "platform": platform.platform(),
-        "machine": platform.machine(),
-        "processor": platform.processor() or "unreported",
-        "logical_cpu_count": os.cpu_count(),
-        "python": sys.version.split()[0],
-        "numpy": np.__version__,
-        "h5py": h5py.__version__,
-        "chamber_particles": metadata.version("chamber-particles"),
-        "uv_lock_sha256": _file_sha256(lock_path),
-        "peak_rss_source": _process_memory_bytes()[2],
-    }
-
-
-def _file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return f"sha256:{digest.hexdigest()}"
-
-
-def _directory_bytes(path: Path) -> int:
-    return sum(item.stat().st_size for item in path.rglob("*") if item.is_file())
 
 
 if __name__ == "__main__":

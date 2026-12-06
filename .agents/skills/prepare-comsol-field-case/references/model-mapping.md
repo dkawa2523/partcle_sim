@@ -184,8 +184,9 @@ gates; Talbot's algebra is not permission to rescale arbitrary model coefficient
 
 ## 3. Particle, release, and boundary authority
 
-The format-4 installed `chamber_particles_tools.csv_import` reads selected
-static nodal mappings. `provider: comsol` retains native dataset/solution/member
+The format-5 installed `chamber_particles_tools.csv_import` reads selected
+static or fixed-topology time-snapshot nodal mappings. Each field declares its
+own clock; validate every snapshot and the whole run-time coverage. `provider: comsol` retains native dataset/solution/member
 identity; `provider: csv` accepts caller-owned numeric data without fabricated
 native provenance. Both preserve explicit unit/basis/domain/side/support meaning.
 Domain scope
@@ -264,9 +265,9 @@ never supply that particle response.
 ## 4. Geometry and field acceptance gates
 
 Read the current
-[case format](../../../../particle_platform_redesign/solver/docs/case_format_v3.md),
-[fields.py](../../../../particle_platform_redesign/solver/src/chamber_particles/fields.py),
-and [geometry.py](../../../../particle_platform_redesign/solver/src/chamber_particles/geometry.py)
+[case format](../../../../particle_platform_redesign/solver/docs/case_format.md),
+[field preparation](../../../../particle_platform_redesign/solver/src/chamber_particles/fields/runtime.py),
+and [geometry preparation](../../../../particle_platform_redesign/solver/src/chamber_particles/geometry/runtime.py)
 for exact scope. The active supported path has these requirements:
 
 1. **Coordinates and dimensions.** Static 2-D Cartesian XY or axisymmetric RZ

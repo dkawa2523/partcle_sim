@@ -1,0 +1,128 @@
+{
+  "objective": "A/P based static-axisymmetric-field actual XYZ spot transport, N=50000 each, CPU parallel, qualitative and quantitative comparison with RZ meridional transport",
+  "status": "registered_before_new_trajectory_results",
+  "artifact_root": ".artifacts/spot_ap_50000_20261126",
+  "source": {
+    "selection": "declared assumption after optional user question; no specific location/size supplied yet",
+    "measure": "uniform XYZ ball",
+    "center_xyz_m": [
+      0.16,
+      0,
+      0.0245
+    ],
+    "radius_m": 0.0005,
+    "particle_count": 50000,
+    "ids": [
+      1,
+      50000
+    ],
+    "source_seed": 20261126,
+    "initial_cylindrical_velocity_m_s": [
+      -0.0038777506262734464,
+      0,
+      0.024296434754034233
+    ],
+    "velocity_authority": "existing A/P source ID144, same in both; cylindrical components held fixed and transformed at each realized theta",
+    "charge_number": -1.0,
+    "release_time_s": 0.0,
+    "weight": 1.0,
+    "weight_meaning": "model",
+    "point_contact": true,
+    "rz_comparison": "same realized XYZ rows projected to r=hypot(x,y),z; no independent resampling or full-circle source"
+  },
+  "case_physics": {
+    "source_cases": ".artifacts/rz_xyz_goal_2026_11_26/ap/current/case{A,P}/{baseline_rz,companion_xyz}/case.yaml",
+    "retained": "same geometry and canonical fields, all eight force categories and dynamic charge, same mass/radii/scalar diffusion and wall stick probability",
+    "different_dimensional_models": [
+      "2D meridional versus XYZ state/noise dimensions",
+      "2D isotropic half-circle versus XYZ isotropic hemisphere wall",
+      "motion-specific lift representation and gravity basis"
+    ],
+    "native_scope": "existing A/P fields/model provenance only; old287 and prior no-noise3DOF native results are not matching spot50k reference",
+    "noise_limit": "existing literal5/9 white-limit D retained; prior2D-native mapping is not a new3D native Brownian qualification"
+  },
+  "main": {
+    "cases": [
+      "A",
+      "P"
+    ],
+    "motions": [
+      "rz",
+      "xyz"
+    ],
+    "particles_each": 50000,
+    "start_s": 0.0,
+    "end_s": 0.03,
+    "dt_s": 5e-07,
+    "base_depth": 2,
+    "max_depth": 5,
+    "runtime_seed": 31,
+    "saved_clock": "same121 explicit original observation times",
+    "workers": 8,
+    "memory_limit_mb_each": 4096,
+    "max_concurrent_runs": 2
+  },
+  "resolution_pilot": {
+    "particles": 2048,
+    "source_selection": "first2048 fixed generated IDs",
+    "start_s": 0.0,
+    "end_s": 0.005,
+    "motions": [
+      "rz",
+      "xyz"
+    ],
+    "dt_s": [
+      1e-06,
+      5e-07,
+      2.5e-07
+    ],
+    "base_depth": 2,
+    "max_depth": 5,
+    "additional_xyz_profiles": [
+      {
+        "dt_s": 2.5e-07,
+        "base_depth": 3
+      },
+      {
+        "dt_s": 2.5e-07,
+        "base_depth": 4
+      }
+    ],
+    "runtime_seed": 31,
+    "claim": "independent empirical sensitivity on declared subset/window, not full50000-particle convergence certification"
+  },
+  "deterministic_control": {
+    "particles": 256,
+    "end_s": 1e-05,
+    "dt_s": 5e-07,
+    "noise": "removed on both participants",
+    "integrator": "exponential_midpoint",
+    "otherwise_wall": "specular both participants",
+    "purpose": "matched dimensional reduction before/through supported events, not Brownian/native validation"
+  },
+  "observables": [
+    "coverage/failures/all50000 fate fractions",
+    "terminal capture by boundary and capture-timeCDF",
+    "firstmaterialhitCDF and location; repeated interactions distinct",
+    "restricted active time from release/terminal ledger",
+    "commonRZ active histograms at exact saved clocks",
+    "meridional speed and Z distributions",
+    "XYZ angular spread/vtheta/XY footprint",
+    "executed dt/depth/worker/memory/time"
+  ],
+  "comparison_rules": {
+    "no_same_random_path_required": true,
+    "no_individual_Brownian_position_RMS_accuracy_verdict": true,
+    "no_posthoc_acceptance_threshold": true,
+    "uncertainty": "paired per-ID indicator/lifetime difference SE as approximate conditional particle-stream precision, no multiplication by frame count; one runtime seed not multiple independent replicas",
+    "numerical": "compare primary dimension effects to independent subset h/depth changes, no Richardson or certified error bound without demonstrated prerequisites",
+    "physical": "modelcount/fractions only; numerical stuck not experimental adhesion/flux"
+  },
+  "resources_observed": {
+    "logical_processors": 20,
+    "total_ram_gib": 63.6,
+    "free_ram_gib_at_preflight": 29.54,
+    "free_disk_gib_at_preflight": 88.54
+  },
+  "handoff": "README.md in this evidence folder is the single task record; linked artifacts retain actual identities/results"
+}

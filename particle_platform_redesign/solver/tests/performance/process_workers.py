@@ -8,7 +8,6 @@ there is no historical-result reader or alternate execution policy.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import multiprocessing
 import os
@@ -23,9 +22,12 @@ from typing import Any, cast
 import numpy as np
 
 from chamber_particles import load_case, open_result, simulate
-from tests.performance.p09_memory import _machine_metadata
-from tests.performance.p14_matrix import _scientific_payload_digest
 from tests.performance.p14u_representative import _materialize_xy_case, _validate_output_utility
+from tests.performance.process_memory import file_sha256, machine_metadata
+from tests.performance.result_payload import (
+    RESULT_PAYLOAD_DIGEST_REVISION,
+    scientific_payload_digest,
+)
 
 
 def _positive(value: str) -> int:
@@ -33,10 +35,6 @@ def _positive(value: str) -> int:
     if number < 1:
         raise argparse.ArgumentTypeError("value must be positive")
     return number
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _source_identity() -> dict[str, str]:
@@ -47,13 +45,12 @@ def _source_identity() -> dict[str, str]:
         for name in (
             "process_workers.py",
             "p14u_representative.py",
-            "p14_matrix.py",
-            "p09_memory.py",
-            "p06_baseline.py",
+            "process_memory.py",
+            "result_payload.py",
         )
     )
     paths.append(root / "tests" / "verification" / "microcases.py")
-    return {path.relative_to(root).as_posix(): _sha256(path) for path in paths}
+    return {path.relative_to(root).as_posix(): file_sha256(path) for path in paths}
 
 
 def _validate_result(
@@ -93,14 +90,13 @@ def _observation(
     opened = time.perf_counter()
     roster = cast(Mapping[str, str], result.source_identity()["content_files"])
     for name, expected in roster.items():
-        with (output / name).open("rb") as stream:
-            actual = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+        actual = file_sha256(output / name)
         if actual != expected:
             raise RuntimeError(f"payload byte hash changed: {name}")
     byte_hashed = time.perf_counter()
     _validate_result(result, summary, particles, steps, output_mode)
     validated = time.perf_counter()
-    scientific_hash = _scientific_payload_digest(result)
+    scientific_hash = scientific_payload_digest(result)
     science_hashed = time.perf_counter()
     verification = result.verify_contents()
     verified = time.perf_counter()
@@ -145,7 +141,9 @@ def run(arguments: argparse.Namespace) -> dict[str, Any]:
         uniform_source=True,
         memory_limit_mb=arguments.memory_limit_mb,
     )
-    input_identity = {name: _sha256(case_path.with_name(name)) for name in ("case.yaml", "case.h5")}
+    input_identity = {
+        name: file_sha256(case_path.with_name(name)) for name in ("case.yaml", "case.h5")
+    }
     # One serial warmup populates the persistent disk cache. Every simulate still
     # creates and closes its own process team; worker startup remains timed.
     _observation(
@@ -180,7 +178,7 @@ def run(arguments: argparse.Namespace) -> dict[str, Any]:
         raise RuntimeError("worker count or repeat changed the public scientific payload")
     if source_before != _source_identity():
         raise RuntimeError("source changed during measurement")
-    if input_identity != {name: _sha256(case_path.with_name(name)) for name in input_identity}:
+    if input_identity != {name: file_sha256(case_path.with_name(name)) for name in input_identity}:
         raise RuntimeError("input changed during measurement")
     return _measurement_report(
         arguments, source_before, input_identity, observations, worker_counts
@@ -195,9 +193,10 @@ def _measurement_report(
     worker_counts: tuple[int, ...],
 ) -> dict[str, Any]:
     return {
+        "payload_digest_revision": RESULT_PAYLOAD_DIGEST_REVISION,
         "benchmark": "public_process_workers_v2",
         "captured_at_utc": datetime.now(UTC).isoformat(),
-        "machine": _machine_metadata(),
+        "machine": machine_metadata(),
         "runtime": {
             "numba": metadata.version("numba"),
             "thread_environment": {

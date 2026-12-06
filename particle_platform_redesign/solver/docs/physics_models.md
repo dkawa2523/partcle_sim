@@ -5,6 +5,8 @@
 凍結した正の`linear_relaxation(rate, target_velocity)`、その他の力を`explicit_acceleration`として返す。
 モデルの選択・required field・単位・成分・基底は`physics/catalog.py`が一つのownerである。
 `chamber-particles models`は同じdescriptorを表示し、stageの実行bindingも同じfield仕様を使う。
+descriptorの`coordinate_systems`は入力fieldの座標、`motion_modes`は粒子stateの運動方式であり、別々に検査する。
+RZ入力からXYZを解く場合の成分変換と対応範囲は[座標・運動と軸上条件](#coordinate-basis-and-rz-regularity)で定める。
 field値の条件は`value_constraint: finite | positive | nonnegative`で宣言する。`finite`は符号自由、
 `positive`は厳密に正、`nonnegative`は0を含む。負イオン密度やprescribed chargeの傾き・ion rateは非負、
 electron exponent offsetは符号自由である。この宣言を公開情報、prepareのprimitive extrema検査、
@@ -73,15 +75,27 @@ producerが所有する。通常のEpstein/FDT/OML/kinetic modelの適用域や�
 |---|---|---|
 | drag / `prescribed_linear_friction` | `prescribed_linear_friction_v1` | `gas_velocity_field` [m/s]、`friction_coefficient_field` beta [kg/s]>0。F=beta(u-v)、gamma=beta/m |
 | noise / `prescribed_force_diffusion` | `prescribed_force_diffusion_midpoint_2d_v1` | `force_spectral_density_field` D [N²s]>0、`interval_tree_depth`、optional `adaptive_max_depth`。theta=D/(2 beta m)を同じjoint OUへ渡す |
+| noise / `prescribed_force_diffusion` | `prescribed_force_diffusion_midpoint_3d_v1` | 同じscalar DをXYZの各成分へ独立に与える。`axisymmetric_rz_xyz`専用で、係数authorityと物性bindingは2Dと同じ |
 | charge / `prescribed_exponential_linear` | `prescribed_exponential_linear_collection_v1` | `electron_rate_reference_number_s` Ae>=0、`electron_exponent_offset_field` c [1]、`electron_charge_slope_field` alpha [1]>=0、`ion_rate_field` Ai [1/s]>=0、`ion_charge_slope_field` betaZ [1]>=0 |
 | ion_drag / `prescribed_charge_polynomial` | `prescribed_charge_polynomial_v1` | `constant_force_field` F0、`linear_charge_force_field` F1、`quadratic_charge_force_field` F2（各[N]）。F=F0+Z F1+Z² F2 |
 | lift / `prescribed_rotational_lift` | `prescribed_rotational_lift_v1` | `gas_velocity_field` [m/s]、`rotation_coefficient_field` c_rot [kg/s]。F=c_rot*(u_y-v_y,-(u_x-v_x)) |
+| lift / `prescribed_rotational_lift` | `prescribed_rotational_lift_axisymmetric_xyz_v1` | RZの同じgas velocityとsigned c_rotから、XYZでF=(c_rot e_theta)×(u-v)を評価する。`axisymmetric_rz_xyz`専用 |
 
 chargeは`G=-Ae*exp(c+alpha*Z)+Ai*(1-betaZ*Z)`、
 `J=-alpha*Ae*exp(c+alpha*Z)-betaZ*Ai`を運動と同じstageで評価する。
 有限のforward-invariant charge範囲をprepareし、連続pathのforce/charge boundsへ同じ範囲を用いる。
 電子rateへfloorを足してoffsetを作らず、外部producerは元rateとの節点再構成とoff-node転送差を検証する。
 RZで到達可能な軸のrotationは厳密に0である。各vector係数も通常の基底・axis規則に従う。
+XYZのion polynomialも、そのstageのZから同じ式を評価する。Coulombとion dragが初期Zを使い続ける経路は持たない。
+
+3D force diffusionのDは一成分のforce spectral densityであり、三成分へ分配する総量ではない。
+同じDを用いた2Dと3Dでは速度noiseの総分散が異なる。dragのFDTから独立に指定する意味は維持し、
+nativeの特定integratorに対する弱極限係数を別methodへ引き継ぐには、その対応をproducerで再確認する。
+XYZ liftは、`r>0`で`e_theta=(-y/r,x/r,0)`、`w=u-v`に対して
+`(F_r,F_theta,F_z)=(c_rot*w_z,0,-c_rot*w_r)`となる。
+方位粒子速度は三成分dragやchargeの相対速度へ保持し、liftの方位成分0を粒子の方位速度0と解釈しない。
+no-swirl背景でもsigned rotationは非零になり得る。c_rotの符号とnative式からの導出は外部producerのauthorityであり、
+このreference revisionを一般の三次元Saffman相関や高Knでの物理認定へ読み替えない。
 
 各reference modelは次の`particle_properties`を必須とする。prepareは全source rowの同名authorityと完全一致を
 要求し、同時に選んだreference modelsのbindingも一致させる。このrevisionは均一物性cohortに限定する。
@@ -121,24 +135,41 @@ single-speciesまたはproducer認証済みpseudogasのどちらとも組み合�
 
 ## Coordinate basis and RZ regularity
 
-vector required fieldはcaseのdata座標と完全一致させる。Cartesian XYでは
-`components=(x,y), stored_basis=cartesian_xy`、axisymmetric RZでは
-`components=(r,z), stored_basis=axisymmetric_rz`である。gas velocityとelectric fieldはこの同じ規則を使い、
-producer名や成分順を推測しない。scalar fieldは両座標で`components=(value), stored_basis=scalar`のままである。
+入力fieldのvector basisと、粒子stateのbasisを区別する。
 
-`epstein_linear_v1`、`electric_coulomb_v1`、`gravity_buoyancy_standard_v1`の式はsample済みcanonical成分に対して
-component-wiseに評価するため、XY/RZで別model revisionを作らない。ion velocityとion-drag accelerationも同じ
-vector basis規則に従う。RZのRK4 trialだけはengineがsigned radial
-chartを使い、stage sampling前にcanonical `(r,z)`位置・速度へ写し、評価後のradial加速度をsigned chartへ戻す。
-符号反転はvelocity norm、相対速度norm、component絶対boundを変えないため、Epsteinの
-`lambda/a`と`|u-v|/c_bar`のapplicability規則もXYと同一である。
+| motion | 入力vector field | 粒子の位置・速度 |
+|---|---|---|
+| `cartesian_xy` | `(x,y)` / `cartesian_xy` | 二成分Cartesian XY |
+| `axisymmetric_rz_meridional` | `(r,z)` / `axisymmetric_rz` | 二成分RZ meridional |
+| `axisymmetric_rz_xyz` | `(r,z)` / `axisymmetric_rz` | 三成分`(x,y,z)` / `cartesian_xyz` |
 
-axis accessibilityは`fields.py`が一度だけ決める。RZ geometryが`r=0`へ接する場合に加え、boundarylessで
+scalar fieldは全profileで`components=(value), stored_basis=scalar`である。XYZ profileでも入力を三成分へ
+書き換えず、actual stage位置の`(hypot(x,y),z)`へ問い合わせ、RZ vectorを同じ方位のXYZ vectorへ回転する。
+gas velocity、E、ion force係数、temperature/DEP gradientは同じ規則を使う。
+stageのvとZは実際の三成分stateから渡し、drag、流速依存のcharge、適用域判定は全相対速度を使う。
+変換式とquery/geometryの責務は[XYZ設計](rz_xyz_design.md)、
+積分・axis・supportは[numerics](numerics.md)が所有する。
+
+meridional profileではsigned-radial trialをcanonical RZへ写し、radial加速度を戻す。
+XYZ profileはaxisを通ってもCartesian stateを連続に進め、signed-radial foldを適用しない。
+Cartesian方程式へ遠心力やCoriolis力を別項として足さない。
+
+XYZで対応するforceは、標準のEpstein/Stokes drag、Coulomb、gravity/buoyancy、Talbot/Waldmann、DEPと、
+上記prescribed friction/charge/ion/liftである。fixedおよびcatalogのcontinuous chargeも同じstageで扱う。
+kinetic ion-drag各revisionとplanar Saffman/rarefied liftはXYZへ未接続であり、prepareで拒否する。
+noiseとprescribed liftには上記の専用3D revisionを明示し、2D revisionの意味を暗黙に変更しない。
+各model固有のgas、電荷、適用域のcomposition制約はXYZでも保持する。背景swirl、直接3D field/mesh、
+時間依存XYZをこのprofileへ自動的に受理することはない。
+
+axis accessibilityは`fields/runtime.py`が一度だけ決める。RZ geometryが`r=0`へ接する場合に加え、boundarylessで
 fully-supported regular support boxの`r_min=0`である場合も、粒子が軸へ到達可能なのでtrueである。その時は
 全required RZ vector fieldのlayout axis nodeでradial成分が厳密に0でなければならない。regular layoutはaxisを含み、
 P1/Q1は`r=0` nodeを直接検査する。非零値をclamp、平均、toleranceで隠さずprepareで拒否する。material boundaryで
 軸から隔離され、geometryも軸へ接しないcaseにはこのvector fieldのaxis regularity条件を課さない。
 `gravity_buoyancy_standard_v1`のradial成分制約はこの`axis_accessible`判定を共有せず、下記のとおり全RZ domainへ課す。
+signed rotation等のaxis-odd scalarも到達可能な軸で厳密0を要求する。XYZ変換では軸上のradial値とrotationが
+0の場合だけ方位未定義の横成分を0へ写す。任意の方位やepsilon半径で補わず、非零値をclampしない。
+軸上値0だけで高次の滑らかさや回復gradientの精度を認定しない。
 
 ## `epstein_linear_v1`
 
@@ -152,7 +183,7 @@ P1/Q1は`r=0` nodeを直接検査する。非零値をclamp、平均、tolerance
 
 \[
 \boldsymbol F_d=\beta(\boldsymbol u_g-\boldsymbol v),\qquad
-\beta=\frac{4\pi}{3}a^2\rho_g\bar c\,\delta,qquad
+\beta=\frac{4\pi}{3}a^2\rho_g\bar c\,\delta,\qquad
 \tau=m_p/\beta
 \]
 
@@ -327,7 +358,7 @@ electric:
 \boldsymbol a_{gb}=\left(1-\rho_gV_{disp}/m_p\right)\boldsymbol g
 \]
 
-とする。`gas_density_field`とcase座標basisで表した`gravity_m_s2`を明示する。低密度気体で浮力が小さくても
+とする。`gas_density_field`と粒子motionのbasisで表した`gravity_m_s2`を明示する。低密度気体で浮力が小さくても
 式を別経路へせず、`Vdisp=0`または感度評価で省略を表す。
 
 ```yaml
@@ -343,6 +374,8 @@ gravity_buoyancy:
 prepareで拒否する。一定非零`gr`は向きが方位とともに回転するradial body accelerationであり、3-D軸対称空間の
 一様重力ではないため、このmodelへ読み替えない。必要なら別のmodel ID、式、適用域、oracleを追加する。
 Cartesian XYの`gx`にはこの制約を課さない。
+`axisymmetric_rz_xyz`ではCartesian三成分`gravity_m_s2: [0,0,gz]`を明示する。
+現在の軸対称profileでは横方向gravityを受理せず、二成分RZ pairを三成分へ暗黙変換しない。
 
 ## Stage acceleration decomposition
 
@@ -859,7 +892,7 @@ recovery、元field hash、point-dipole認証法と誤差基準はproducer prove
 
 初回適用域は球形、線形・等方・一様媒質、準静的dipole、dilute one-way粒子、実数CM factorである。複素・周波数依存CM、
 travelling-wave DEP、非球形、多極子、粒子間相互作用は別revisionとする。
-2-D midpoint Brownianとは、線形EpsteinとDEP双方の適用域を満たす時だけ合成する。
+FDT midpoint Brownianとは、motionに対応したnoise revisionを選び、線形EpsteinとDEP双方の適用域を満たす時だけ合成する。
 
 component-wise global boundはfield extrema、`abs(K_CM)`、`epsilon_r`、`a^3/m`から外向きに丸めて作り、既存の
 support/event enclosureへ加える。Cartesian XYでgradientが厳密定数かつ他の力も既存条件を満たす場合は
@@ -1109,16 +1142,22 @@ wide-Kn乱択bound、非default係数の設定伝播、XY/RZのpure/compiled par
 Saffmanのcompositionとmanifest係数に加え、affine温度場のTalbot単独運動を独立解析解と照合した。
 保存済みCOMSOL datasetはTalbotを選択していないため、COMSOL実行値とのpoint-force/軌道parityは`NOT_TESTED`である。
 
-## `inertial_langevin_fdt_epstein_linear_midpoint_2d_v2`
+## Inertial Langevin FDT revisions
 
-対応座標はCartesian XYとaxisymmetric RZ meridionalであり、RZはr/zへ投影した2自由度で方位自由度を持たない。
+FDT noiseは、粒子motionに対応するrevisionを明示する。
+
+| revision | motionとnoiseの成分 |
+|---|---|
+| `inertial_langevin_fdt_epstein_linear_midpoint_2d_v2` | Cartesian XYまたはRZ meridionalの二成分。RZで方位自由度を追加しない |
+| `inertial_langevin_fdt_epstein_linear_midpoint_3d_v1` | 静的RZ入力と`axisymmetric_rz_xyz`の組合せ。XYZの三成分へ独立なWiener増分を与える |
+
 native/effective-gas線形Epstein、fixed/continuous charge、および選択した線形Epsteinと他のcatalog制約を同時に
 満たすadditive forceを一つの`ou_langevin` proposalへ合成する。finite-speed Epstein、Stokes--Cunningham、
-適用域が交わらないSaffman等はprepare時にfail-closedとなる。
+適用域が交わらないSaffman等との組合せはprepareで拒否する。XYZでは未対応のkinetic ion-dragやplanar liftも拒否する。
 
 fluctuation--dissipationの温度authorityは、組み合わせるEpstein mappingの
 `gas_temperature_field`だけであり、noise mappingに第二の温度fieldを持たない。
-粒子慣性はsourceの`mass_kg`で、各成分を
+粒子慣性はsourceの`mass_kg`で、選択した二成分または三成分のそれぞれを
 
 \[
 d v=[-\gamma(v-u_g)+a]\,dt+\sqrt{2\gamma\theta}\,dW,
@@ -1130,8 +1169,12 @@ d v=[-\gamma(v-u_g)+a]\,dt+\sqrt{2\gamma\theta}\,dW,
 conditional split、有限Hermite path、wall/axisでの再始動は
 [numerics](numerics.md#inertial-brownian-integration)が所有する。
 
-これは凍結係数の慣性Langevin modelであり、overdamped Brownian、finite-speed nonlinear frictionに
-同じFDTを付けたmodel、等方3-D Brownianを表さない。XY/RZの有限数値path上でeventを扱うため、
+3D revisionの温度・frictionは同じscalar authorityを使い、凍結係数のnoiseはCartesian各成分へ等方・独立に作用する。
+背景の方位速度0は粒子の方位速度や横方向のnoiseを0にする条件ではない。
+state-dependent係数や境界応答を含む全軌道について、成分の統計的独立性を主張しない。
+
+いずれも凍結係数の慣性Langevin modelであり、overdamped Brownianやfinite-speed nonlinear frictionへ
+同じFDTを付けたmodelは含まない。採用した有限depth数値path上でeventを扱うため、
 連続OUのexact first-passage、zero miss probability、一般state-dependent SDEのstrong order/weak 2次を
 このrevisionから主張しない。独立force diffusionは上記の
 [explicit coefficient reference revisions](#explicit-coefficient-reference-revisions)を使い、FDT温度を倍率調整しない。
@@ -1139,7 +1182,8 @@ conditional split、有限Hermite path、wall/axisでの再始動は
 ## Wall response laws
 
 壁との交差・接触半径・corner候補集合は[numerics](numerics.md#material-contact-and-wall-events)が所有し、
-ここでは局在されたhitへ一回適用する応答の意味を定める。静的geometry上のXY/RZ二成分stateを扱う。
+ここでは局在されたhitへ一回適用する応答の意味を定める。terminal、specular、restitutionは静的geometry上の
+XY/RZ二成分stateとXYZ三成分stateを扱う。角度分布を持つlawは次元ごとに明示選択する。
 数値的な停止を実機の接着認定へ読み替えない。
 
 | law | 応答と制限 |
@@ -1151,13 +1195,16 @@ conditional split、有限Hermite path、wall/axisでの再始動は
 | `restitution` | 必須の法線・接線反発係数を使う。係数の暗黙defaultはない |
 | `maxwell_thermal` | 指定確率で壁frameの鏡面反射／完全熱適応拡散branchを選ぶ |
 | `isotropic` | 静止壁で速さを保存し、内向き半円の角度を一様に選ぶ |
+| `isotropic_hemisphere` | XYZ専用。静止壁で速さを保存し、内向き半球の立体角に対して一様に方向を選ぶ |
 | `probabilistic_stick` | `probability`でstickを選び、非stick時は必須の`otherwise` lawを適用する |
 
-外向きunit normalをn、接線をt=(-n_y,n_x)、相対入射速度をw=v-v_wallとする。
-restitutionは `v_post=v_wall-e_n*(w·n)*n+e_t*(w·t)*t` である。
+外向きunit normalをn、相対入射速度をw=v-v_wallとする。
+restitutionは `v_post=v_wall-e_n*(w·n)*n+e_t*(w-(w·n)*n)` である。
+XYZでは二つの接線方向へ同じ接線反発係数を使う。二成分stateではt=(-n_y,n_x)に対する一接線成分へ退化する。
+現在のXYZ lawでは`v_wall=0`であり、wall velocityを指定できるMaxwell lawは二成分に限定する。
 静的geometryのwall velocityはfacetに接線方向だけを許し、moving wallの法線運動を偽装しない。
 
-Maxwell拡散branchは、`sigma²=k_B*T_wall/mass_kg`、独立なopen uniform Uと標準正規Nから
+二成分のMaxwell拡散branchは、`sigma²=k_B*T_wall/mass_kg`、独立なopen uniform Uと標準正規Nから
 
 ```text
 c_n = sigma*sqrt(-2*log(U))
@@ -1167,18 +1214,29 @@ v_post = v_wall-c_n*n+c_t*t
 
 を作る。法線は正のhalf-range flux分布、接線はGaussianである。
 `diffuse_reflection_fraction`はbranch確率であり、一般のenergy accommodation係数ではない。
-RZ則はmeridional二成分であり、完全3-D方位Maxwell分布ではない。
+RZ則はmeridional二成分である。現在のXYZでは`maxwell_thermal`を拒否し、三次元Maxwell再放出へ暗黙に拡張しない。
 Maxwellの根拠と熱再放出との関係は[技術調査](../../technical_research.md#7-境界数値)を参照する。
 
-isotropicは静止壁の入射速さsに対し
+二成分の`isotropic`は静止壁の入射速さsに対し
 
 ```text
 phi = pi*(U_angle-0.5)
 v_post = -s*cos(phi)*n+s*sin(phi)*t
 ```
 
-を使う。cosine-weighted diffuseやthermal reemissionとは異なる。
-stick判定とangle drawは独立streamであり、全incident facetへ内向きでなければ再抽選せずfailureを残す。
+を使う。XYZの`isotropic_hemisphere`は、nに直交する二つのunit tangent t1,t2と独立なopen uniform U1,U2から
+
+```text
+mu = U1
+phi = 2*pi*U2
+v_post = s*(-mu*n+sqrt(1-mu^2)*(cos(phi)*t1+sin(phi)*t2))
+```
+
+を作る。muが一様なので立体角に対して一様であり、法線方向のcosine重み付き分布やthermal reemissionではない。
+静止壁で速さsを保存し、平均は`-s*n/2`、各直交成分の二乗平均は`s²/3`となる。
+`isotropic`をXYZへ、`isotropic_hemisphere`を二成分stateへ指定した入力は拒否する。
+`probabilistic_stick.otherwise`にも同じ次元制約を適用する。
+stick判定と散乱方向のdrawは独立streamであり、全incident facetへ内向きでなければ再抽選せずfailureを残す。
 乱数identity、同時facetへの応答の一回性、hit後の残時間、terminal時刻の右連続性はnumericsが定める。
 
 ## 実装・未実装と検証範囲
@@ -1189,6 +1247,7 @@ stick判定とangle drawは独立streamであり、全incident facetへ内向き
 Green-kernel、bound包含等のoracleで確認する。限定caseの成功を全regimeの物理validationへ拡張しない。
 
 採用済みだがproduction未接続の方針は[技術調査](../../technical_research.md#adopted-unimplemented-gas-interaction)と
-[implementation plan](../../implementation_plan.md)に保持する。RZ場＋Cartesian XYZと完全3-D mesh、
-nonlinear gas noiseと粒子熱状態、全材料／浮遊VQ、表面charging／再飛散は現行modelへ黙って追加しない。
+[implementation plan](../../implementation_plan.md)に保持する。静的RZ場＋Cartesian XYZの対応範囲は本書のmotion/revisionで定める。
+完全3-D mesh、swirlや時間依存XYZ、nonlinear gas noiseと粒子熱状態、全材料／浮遊VQ、
+表面charging／再飛散は現行modelへ黙って追加しない。
 実装済みfinite-speed平均dragや独立collision oracleを、これらの未接続輸送と一緒に未実装へ戻さない。

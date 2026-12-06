@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from collections.abc import Sequence
 from pathlib import Path
@@ -14,6 +15,133 @@ from chamber_particles.case_format import DataBundle, read
 from chamber_particles_tools.cli import main
 from chamber_particles_tools.csv_import import ADAPTER_REVISION, adapt_from_configuration
 from tests.verification.field_reference import locate_field_cell, sample_field
+
+
+def _series_fixture(tmp_path: Path) -> Path:
+    configuration = _fixture(tmp_path, axis_velocity=0.0)
+    _add_node_ids(configuration, tmp_path)
+    document = yaml.safe_load(configuration.read_text(encoding="utf-8"))
+    with (tmp_path / "fields.csv").open(encoding="utf-8", newline="") as stream:
+        original = [row for row in csv.reader(stream) if row and not row[0].startswith("%")]
+    for item, times, column, slope in (
+        (document["fields"]["mappings"][0], [0.0, 0.15, 0.5], 4, 2.0),
+        (document["fields"]["mappings"][1], [0.0, 0.3, 0.5], 5, 10.0),
+    ):
+        item["producer_record"]["time"] = {
+            "representation": "linear_snapshots",
+            "selection": "manufactured fixed-topology snapshots",
+        }
+        item["snapshots"] = []
+        for index, time_s in enumerate(times):
+            name = f"{item['name']}-{index}.csv"
+            rows = [row.copy() for row in reversed(original)]
+            for row in rows:
+                if row[column] != "NaN":
+                    row[column] = str(float(row[column]) + slope * time_s)
+            with (tmp_path / name).open("w", encoding="utf-8", newline="") as stream:
+                csv.writer(stream).writerows(rows)
+            item["snapshots"].append({"time_s": time_s, "values_path": name})
+    _replace_document(configuration, document)
+    return configuration
+
+
+def test_series_preserves_independent_clocks_node_identity_and_read_once_hashes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    configuration = _series_fixture(tmp_path)
+    reads: dict[Path, int] = {}
+    original = Path.read_bytes
+
+    def read_once(path: Path) -> bytes:
+        reads[path] = reads.get(path, 0) + 1
+        return original(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_bytes", read_once)
+        report = adapt_from_configuration(configuration, tmp_path / "series")
+    assert all(count == 1 for count in reads.values())
+    bundle = read(tmp_path / "series/bundle.h5")
+    by_name = {item.name: item for item in bundle.fields}
+    np.testing.assert_array_equal(by_name["gas_velocity"].time_s, [0.0, 0.15, 0.5])
+    np.testing.assert_array_equal(by_name["gas_temperature"].time_s, [0.0, 0.3, 0.5])
+    assert by_name["gas_density"].time_s is None
+    location = locate_field_cell(bundle.layouts[0], np.asarray([0.25, 0.4]))
+    np.testing.assert_allclose(
+        sample_field(by_name["gas_velocity"], location, time_s=0.2).value,
+        [0.1, 1.605],
+        rtol=0,
+        atol=1e-14,
+    )
+    np.testing.assert_allclose(
+        sample_field(by_name["gas_temperature"], location, time_s=0.2).value,
+        [322.5],
+        rtol=0,
+        atol=1e-13,
+    )
+    receipts = cast(list[dict[str, object]], report["field_snapshots"])
+    final = next(
+        item for item in receipts if item["field"] == "gas_velocity" and item["time_s"] == 0.5
+    )
+    assert (
+        final["source_sha256"]
+        == "sha256:" + hashlib.sha256((tmp_path / "gas_velocity-2.csv").read_bytes()).hexdigest()
+    )
+
+
+@pytest.mark.parametrize(
+    "times", [[0.0, 0.0], [0.2, 0.1], [None, 0.5], [float("inf"), 0.5], [True, 0.5], [0.2]]
+)
+def test_series_rejects_ambiguous_or_invalid_time_without_publication(
+    tmp_path: Path, times: list[object]
+) -> None:
+    configuration = _series_fixture(tmp_path)
+    document = yaml.safe_load(configuration.read_text(encoding="utf-8"))
+    document["fields"]["mappings"][0]["snapshots"] = [
+        {"time_s": time, "values_path": "fields.csv"} for time in times
+    ]
+    _replace_document(configuration, document)
+    with pytest.raises(ValueError, match=r"time_s|snapshot times|static data"):
+        adapt_from_configuration(configuration, tmp_path / "rejected")
+    assert not (tmp_path / "rejected").exists()
+
+
+@pytest.mark.parametrize(
+    "change", ["node_id", "coordinates", "primitive", "overflow", "axis_limit", "utf8"]
+)
+def test_every_snapshot_requires_same_mesh_and_finite_selected_values(
+    tmp_path: Path, change: str
+) -> None:
+    configuration = _series_fixture(tmp_path)
+    path = tmp_path / "gas_velocity-2.csv"
+    with path.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.reader(stream))
+    if change == "node_id":
+        rows[0][-1] = "999"
+    elif change == "coordinates":
+        rows[0][0] = "0.05"
+    elif change == "primitive":
+        rows[0][4] = "NaN"
+    elif change == "overflow":
+        document = yaml.safe_load(configuration.read_text(encoding="utf-8"))
+        document["fields"]["mappings"][0]["scale"] = 1.0e308
+        _replace_document(configuration, document)
+    elif change == "axis_limit":
+        rows[0][3] = "0.0001"
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        csv.writer(stream).writerows(rows)
+    if change == "utf8":
+        path.write_bytes(b"\xff")
+    with pytest.raises(
+        ValueError,
+        match=r"bijection|coordinates disagree|partially missing|nonfinite|explicit limit|UTF-8",
+    ) as raised:
+        adapt_from_configuration(configuration, tmp_path / "rejected")
+    message = str(raised.value)
+    assert "field gas_velocity, snapshot" in message
+    assert "time_s=0.5" in message
+    assert message.count(str(path)) == 1
+    assert message.count("time_s=") == 1
+    assert not (tmp_path / "rejected").exists()
 
 
 def _write_csv(path: Path, header: Sequence[object], rows: Sequence[Sequence[object]]) -> None:
@@ -57,6 +185,7 @@ def _mapping(
             "support": "full_selected_domain",
             "evidence": "test analytic coefficients",
         },
+        "snapshots": [{"time_s": None, "values_path": "fields.csv"}],
         "axis_transform": {
             "component": "r",
             "max_abs_correction": 2.0e-5,
@@ -130,14 +259,13 @@ def _fixture(tmp_path: Path, *, axis_velocity: float = 1.0e-5) -> Path:
         writer = csv.writer(stream)
         writer.writerows(field_rows)
     configuration = {
-        "format_version": 4,
+        "format_version": 5,
         "provider": "comsol",
         "source": {
             "vertices_path": "vertices.csv",
             "triangles_path": "triangles.csv",
             "quadrilaterals_path": "quads.csv",
             "boundary_edges_path": "boundaries.csv",
-            "field_values_path": "fields.csv",
             "field_columns_path": "columns.csv",
         },
         "domain": {
@@ -678,7 +806,7 @@ def test_domain_mesh_owns_selection_not_finite_primitives_outside_it(tmp_path: P
     metadata = json.loads(read(tmp_path / "outside.h5" / "bundle.h5").provenance_json)[
         "producer_metadata"
     ]
-    assert metadata["source_file_hashes"]["field_values"].startswith("sha256:")
+    assert metadata["source_file_hashes"]["field_values/gas_velocity/0"].startswith("sha256:")
     path.write_text(text.replace("340.0", "NaN"), encoding="utf-8")
     with pytest.raises(ValueError, match="selected domain nodes"):
         adapt_from_configuration(configuration, tmp_path / "inside_gap.h5")

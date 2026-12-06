@@ -20,6 +20,7 @@ from chamber_particles.case_format import (
     RegularLayout,
     write,
 )
+from chamber_particles.integrators import STEP_PROPOSAL_REVISION
 from chamber_particles.physics.catalog import PHYSICS_CATALOG_REVISION
 from chamber_particles.physics.charge import oml_stationary_maxwellian_debye_huckel_v1
 from chamber_particles.physics.forces import BOLTZMANN_J_K
@@ -624,7 +625,7 @@ def test_rz_brownian_constant_gravity_matches_joint_ou_mean_covariance_and_charg
     )
     assert result.manifest["brownian_charge_dense_revision"] == ("macro_root_affine_exponential_v2")
     assert result.manifest["engine_algorithm_revision"] == "particle_engine_v64"
-    assert result.manifest["step_proposal_revision"] == "coupled_fixed_step_proposal_v10"
+    assert result.manifest["step_proposal_revision"] == STEP_PROPOSAL_REVISION
     assert result.manifest["physics_catalog_revision"] == PHYSICS_CATALOG_REVISION
     resume_identity = result.manifest["resume_identity"]
     assert (
@@ -2552,6 +2553,7 @@ def _brownian_rz_case(
         release_time_s=np.zeros(count, dtype="<f8"),
         position_m=np.broadcast_to(initial_position_m, (count, 2)).copy(),
         velocity_m_s=np.broadcast_to(initial_velocity_m_s, (count, 2)).copy(),
+        state_basis="cylindrical_rz",
         charge_number=np.full(count, initial_charge_number, dtype="<f8"),
         mass_kg=np.full(count, _MASS_KG, dtype="<f8"),
         drag_diameter_m=np.full(count, case.data.sources[0].drag_diameter_m[0], dtype="<f8"),
@@ -2850,6 +2852,7 @@ def _brownian_first_passage_case(
             np.asarray([radial_shift_m + 0.001, 0.5]),
             (count, 2),
         ).copy(),
+        state_basis="cylindrical_rz" if rz_b03 else "cartesian_xy",
         velocity_m_s=np.zeros((count, 2), dtype="<f8"),
         charge_number=np.zeros(count, dtype="<f8"),
         mass_kg=np.full(count, _MASS_KG, dtype="<f8"),

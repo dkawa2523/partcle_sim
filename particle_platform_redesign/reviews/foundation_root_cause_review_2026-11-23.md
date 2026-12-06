@@ -1450,7 +1450,7 @@ GPU/out-of-coreは、現在の能力の欠陥と同一視しない。
 
 採用時は[architecture](../architecture_proposal.md)、[implementation plan](../implementation_plan.md)、
 [物理](../solver/docs/physics_models.md)、[数値](../solver/docs/numerics.md)、
-[入力形式](../solver/docs/case_format_v3.md)、[結果形式](../solver/docs/result_format_v4.md)、
+[入力形式](../solver/docs/case_format.md)、[結果形式](../solver/docs/result_format_v4.md)、
 [V&V](../vv_methodology.md)、該当client READMEと利用例を変更の意味に合わせて更新する。
 AGENTS.mdへ今回の撤去履歴や禁止事項を積み上げない。現行owner/判断基準が変わる場合だけ、その規約を置き換える。
 この文書にある具体的な型・関数案はcurrent code APIとしてtestしない。実装後の受入は利用振る舞いと科学的性質を基準にする。

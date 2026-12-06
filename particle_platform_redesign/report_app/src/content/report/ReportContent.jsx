@@ -89,12 +89,14 @@ COMSOLの発見・抽出・比較はcheckout内の外部V&V経路で行う。通
 
 recipe format 2はcanonical input_bundle、完成bundleに含めるsource table全量、case settingsを持つ。CSVから作るtableと\`existing_table\`で明示したtableだけを残す。\`settings.sources\`はその中から放出対象を選び、bundleのtable構成を暗黙には変更しない。
 
-source format 2はinternal tableまたはsurface rowを受け取り、位置またはfacetとstrict-interior parameter、速度、ID/release、物性を明示する。\`inherit_from\`を選んだときだけ物性をexact-ID joinで継承する。CSV mapping format 4はcaller-owned csvとcomsol providerを区別し、csvに架空のnative証拠を付けない。
+source format 2はinternal tableまたはsurface rowを受け取り、位置またはfacetとstrict-interior parameter、速度、ID/release、物性を明示する。\`inherit_from\`を選んだときだけ物性をexact-ID joinで継承する。CSV mapping format 5はcaller-owned csvとcomsol providerを区別し、csvに架空のnative証拠を付けない。各fieldへ静的または離散時刻のsnapshot列を明記し、ID・座標・単位・basisと同一bytesのhashを照合する。
+
+静的RZ場でXYZ軌道を計算する場合は、motionを\`axisymmetric_rz_xyz\`、sourceのstate basisを\`cartesian_xyz\`へ明示する。\`inputs source-generate\`はRZ密度・表面fluxと方位区間から粒子を生成し、\`inputs source-expand\`は既存の実現粒子を指定方位へ展開する。どちらも速度・release・重みの意味を入力し、通常のcreate/check/runへ渡す。源の方位展開と、保存済み軌道を回転して表示する操作は別である。
 
 通常bundle producerはbundle.h5とreport.jsonを同じ新規directoryへ公開する。case publisherはdata pathとlogical hashを埋め、load/checkと編集元の受渡しまで完成してから公開する。作成後はcheckの診断を解決してrunし、inspectで実際の完了状態とfailure coverageを読む。`} />
-      {visible("work-package-table") && <DataComponent id="work-package-table" title="利用者フローごとの完成条件"
+      {visible("work-package-table") && <DataComponent id="work-package-table" title="公開利用と測定の確認"
         queryId="implementation_work_packages" kind="table" sourceRows={workPackages}>
-        <DataTable rows={workPackages} searchable={false} compactNumbers={false} label="利用者フロー"
+        <DataTable rows={workPackages} searchable={false} compactNumbers={false} label="公開利用と測定"
           columns={[{ field: "package", label: "単位" }, { field: "capability", label: "機能" }, { field: "deliverable", label: "受渡し" }, { field: "gate", label: "確認" }]} />
       </DataComponent>}
     </section>
@@ -103,7 +105,7 @@ source format 2はinternal tableまたはsurface rowを受け取り、位置ま�
       queryIds={["result_layers"]}
       value={`## 結果だけを渡し、同じ母集団で再利用する
 
-case/dataはschema 3、結果はschema 5、checkpointはlayout 2である。immutable context.h5は元case/dataのhash、geometry、境界/sourceの意味と計算粒子数、basis/unitを保持する。元caseを移動しても結果の意味を読める。
+case YAMLはformat 3、canonical dataはschema 4、結果はschema 6、checkpointはlayout 3である。immutable context.h5は元case/dataのhash、geometry、境界/sourceの意味と計算粒子数、stateの幅とbasis/unitを保持する。元caseを移動しても結果の意味を読める。
 
 ResultViewのmanifestは入れ子まで不変である。独立したJSON copyは\`manifest_document()\`、派生成果物に記録する結果identityは\`source_identity()\`を使う。消費fileは同じopen handleでhash照合し、全payloadは\`inspect --verify\`で検査する。receiptでは結果identityと実際に検査した範囲を区別する。
 
@@ -137,7 +139,7 @@ export/viewはreceiptを含む全成果物を完成してからdirectory単位�
 
 機能を削減するときは、登録、設定、呼出側、例題、文書、確認も同時に整理する。置き換えた経路や旧新の二重validatorを残さず、verification用referenceはproductionの外へ置く。一般plugin frameworkやDI containerを改良の前提にしない。
 
-canonical入力、field support/sampling、physics catalog、geometry/event、wall law、時計、結果identityは各ownerへ集約する。CLIや通常clientが数値規則や第二solverを複製しない。責務表の「所有しない」は、変更の影響先を判断するための境界である。
+共通prepareはpreparation、同stageのfield・座標・physicsと区間proofの合成はdynamicsが所有する。engineは親時計とsingle writer、transportはaccepted prefix・応答・残時間を所有する。fieldは空間・時間・range、geometryはdomain・接続・索引・具体primitiveへ分かれる。canonical入力、physics catalog、wall law、時計、結果identityも各ownerへ集約する。CLIや通常clientが数値規則や第二solverを複製しない。責務表の「所有しない」は、変更の影響先を判断するための境界である。
 
 テストは公開利用と科学的性質を確認する。品質gate、用途別性能、COMSOL観測量、物理妥当性は別々の根拠として維持し、一つの認証へまとめない。`} />
 
@@ -157,13 +159,13 @@ catalogは各primitiveのfinite・positive・nonnegative条件、選択model ide
         columns={[{ field: "capability", label: "category / model" }, { field: "current", label: "revision" }, { field: "limits", label: "条件・制約" }]} />
     </DataComponent>}
 
-    <Narrative id="coordinates" title="XYとRZ meridionalの意味を保つ"
+    <Narrative id="coordinates" title="形状・場の座標と粒子の運動基底を区別する"
       queryIds={["design_decisions", "physics_scope"]}
-      value={`## XYとRZ meridionalの意味を保つ
+      value={`## 形状・場の座標と粒子の運動基底を区別する
 
-現行の粒子自由度はCartesian XYまたはRZ meridionalの2次元である。RZのaxis foldは材料壁の反射ではない。方位成分を捨てて3DのBrownian運動を再現したと主張しない。
+Cartesian XYとRZ meridionalの二自由度に加え、静的RZ形状・場を参照するXYZ粒子運動を提供する。XYZ stateでは方位速度と三成分noiseを保持し、軸通過にmeridional foldを適用しない。背景の軸対称性は粒子源や個々の軌道へ強制しない。
 
-通常のCSV importは静的selected nodal場のXY/RZを扱い、runtimeは対応するstatic/固定topology linear-timeのregular/P1/Q1場を扱う。縮約electrostatic builderはgas-only RZ/P1であり、過去レポートに登場した全材料・浮遊導体V/Q機能が現行builderに実装済みとは扱わない。`} />
+通常のCSV importはXY/RZのselected nodal場を、静的または固定topologyの時刻系列として読む。既存二自由度はstatic/linear-time、現在のXYZ profileは静的no-swirl場と点接触を対象とする。選択したmodelの対応motionと必要fieldをcatalogとprepareで確認する。粒子dt、背景snapshot間隔、sourceのrelease、観測clockは別の量である。縮約electrostatic builderはgas-only RZ/P1であり、全材料・浮遊導体V/Qを現行能力としない。`} />
 
     <Narrative id="boundary-numerics" title="first hitと壁応答、残時間を分けて接続する"
       queryIds={["design_decisions", "physics_scope"]}
@@ -204,8 +206,8 @@ Brownianの個別pathを乱数レベルで合わせる必要はない。実現so
 
 frozen charge比較は明示CSV・現行式・独立な残差allowanceを用いる。ion-forceはrevisionとmatched/analogousをさらに明示し、analogousはraw差とNOT_TESTEDを返す。これらの宣言や一点の残差だけで、native真正性・積分精度・収束を認定しない。
 
-対象のbaseline result4 storeは利用者により5件とも削除済みで、入力10fileと科学export5fileのidentityは保持されている。下表の整理状態は既存の削除完了receiptに基づき、以前の保持・拒否は当時の履歴として参照する。その他の品質・科学・性能の観測は元の実行sourceに限定し、この文書更新で新たに実行したものとは扱わない。`} />
-      {visible("quality-table") && <DataComponent id="quality-table" title="今回取込んだ品質証拠と未取得事項"
+品質・性能表は2026-11-25の整理作業で取得した保存証拠と、当時の外部操作待ちを示す。旧版の形式名や件数も、その実行条件の引用として保持する。静的RZ＋XYZ追加後の確認はsolverの実装・引渡し記録が所有し、この表の過去PASSを新sourceの認定へ流用しない。解析解・field/OU/event検証、公開workflow、同一条件の科学payload照合を、それぞれの目的で読む。性能は各行の小型条件の測定であり、大規模matrixの再認定ではない。再利用したCOMSOL評価も元のsource・条件へ限定する。`} />
+      {visible("quality-table") && <DataComponent id="quality-table" title="保存された品質証拠と当時の未取得事項"
         queryId="quality_findings" kind="table" sourceRows={quality}>
         <DataTable rows={quality} searchable={false} compactNumbers={false} label="品質証拠"
           columns={[{ field: "severity", label: "状態" }, { field: "finding", label: "観察" }, { field: "disposition", label: "扱い" }]} />
@@ -219,7 +221,7 @@ frozen charge比較は明示CSV・現行式・独立な残差allowanceを用い�
 
 通常のwheel入力から結果利用までが現在の製品範囲である。nativeの追加抽出・再計算を必要とする作業は外部V&Vの入口へ進む。利用目的に保存済み証拠で足りる場合は、その範囲で比較・可視化を完了できる。
 
-全材料・浮遊導体、3D、moving geometry、GPUなどは将来の別能力である。過去の実行記録に存在する機能を現行提供機能と読み替えず、追加するときに物理・数値・利用経路・性能の独立した完了条件を定める。`} />
+既存XY/RZと静的RZ＋XYZの計算、通常の時間CSV入力、RZ分布からのsource生成・方位展開を実装している。保存軌道の回転表示と実XYZ計算は別の経路で、表示コピー数を統計の分母へ加算しない。直接3D入力、XYZ時間場、全材料・浮遊導体、moving geometry、GPUは後続能力である。実装の存在、用途精度、COMSOLとの対応、実験妥当性は各実行根拠で区別する。`} />
       {visible("roadmap-table") && <DataComponent id="roadmap-table" title="現行範囲と次の完了条件"
         queryId="roadmap" kind="table" sourceRows={roadmap}>
         <DataTable rows={roadmap} searchable={false} compactNumbers={false} label="現行範囲"

@@ -16,13 +16,13 @@ start inspection, simulation, or a new comparison campaign.
 
 | Scope | Minimum input | Deliverable and completion |
 |---|---|---|
-| Spatial paths/events | Current schema-5 result including immutable context; normalized reference only for a requested overlay | Same-space figure with starts, valid path segments, outcomes and observed events; complete after visual QA |
+| Spatial paths/events | Current result including immutable context; normalized reference only for a requested overlay | Same-space figure with starts, valid path segments, outcomes and observed events; complete after visual QA |
 | Population or evaluation figures | Saved population/states/events with identities, coverage and the relevant metric definition | Primary arrival/fate/occupancy distribution and its denominator/weight meaning; report quantities that are unobserved instead of recomputing them |
 | Animation | Saved frames or probes, matching static geometry and requested time/particle coverage | Streaming animation plus static companion and sampling receipt; no reconstruction of unsaved simulation states |
 
 Read the repository guidance and inspect the result with `open_result` or
 `chamber-particles inspect`. Read result geometry, units, boundary semantics
-and source labels using public `ResultView.read_context()`. Schema-5 results
+and source labels using public `ResultView.read_context()`. Current schema-6 results
 include this immutable context and do not require the original case or its
 background fields. `inspect` lists release ID/name/table/kind/computational count and boundary
 ID/group/material/law mappings; names refer to releases, independently of source
@@ -36,7 +36,7 @@ do not silently relabel or add a compatibility reader. For a comparison, use
 normalized COMSOL tables prepared by
 `$validate-comsol-trajectories` or reuse already verified normalized exports.
 
-Confirm coordinate system and SI units, simulated time range, particle-ID
+Confirm geometry/query coordinates and motion state basis separately, SI units, simulated time range, particle-ID
 correspondence and release times, lifecycle/event meanings, and any rendering
 sampling. Write every figure to a derived output directory outside the source
 result. Use `ResultView`, the public case interface, or normalized tables; do
@@ -63,8 +63,8 @@ denominator; physical concentration, deposited mass or flux remains unqualified.
 For a normal run, make a physical-space plot with chamber boundaries behind
 the trajectories:
 
-- use `r` horizontally and `z` vertically for axisymmetric cases, otherwise
-  `x` and `y`;
+- use `r` horizontally and `z` vertically for an RZ projection; use actual XYZ
+  state for the interactive 3D view. RZ geometry does not imply two-component motion;
 - keep equal geometric aspect and label units;
 - show starts, terminal states, and boundary-event locations distinctly;
 - distinguish boundary groups/materials when that answers the question;
@@ -142,6 +142,12 @@ from `particle_platform_redesign/solver/` with uv.
   without partially overwriting an earlier package. Use
   `ResultView.manifest_document()` for a mutable JSON
   document; the public manifest is recursively immutable.
+- XYZ results include a bounded interactive HTML view and ordinary revolved
+  surface mesh. `export --surface-angular-sectors N` exports the display/exchange
+  mesh with original facet IDs; it does not replace the analytic collision surface.
+  `view --revolution-angles-rad ANGLES` explicitly embeds saved meridional RZ paths
+  at fixed angles. These are display copies of the same parents and weights,
+  never independent particles or a newly integrated XYZ result.
 - `uv run --locked python -m tools.vv.comsol.plot_matched_trajectories` renders
   normalized solver/COMSOL XY or RZ overlays, including canonical geometry
   and supplied precontact flags. It expects identical ID sets and has no
@@ -163,7 +169,7 @@ unsaved trajectory or interpolate across a release, boundary event, or missing
 escaped suffix. If visual interpolation is used between safe saved states,
 label it as visual only. Provide a static companion figure.
 
-An R-Z result is a meridional 2-D trajectory, not a reconstructed 3-D orbit;
+An RZ-meridional result is a two-component trajectory, not a reconstructed 3D orbit;
 do not draw the symmetry axis as a wall unless it is actually a material
 boundary.
 
@@ -190,7 +196,8 @@ a figure is a reason to inspect sampling/events, not proof of a wall defect.
 Open at least one representative rendered frame or static figure and verify
 geometry alignment, coordinate orientation, complete requested particle/time
 coverage, event placement, legends, and readable scale. Prefer SVG/PNG for
-static output and HTML/MP4/GIF only when animation is requested and available.
+static projections; use interactive HTML for XYZ inspection and HTML/MP4/GIF for
+requested animations when available. Do not label a static-angle embedding as 3D integration.
 
 Deliver the files with a short receipt giving source hashes, tool revision,
 coordinates/units, axis limits, particle/time coverage, sampling, and known

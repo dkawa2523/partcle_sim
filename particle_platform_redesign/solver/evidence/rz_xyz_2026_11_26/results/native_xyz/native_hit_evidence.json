@@ -1,0 +1,374 @@
+{
+  "A": {
+    "counter_directory": ".artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\caseA_solve_genalpha_counter_0.25us_1795685282103581000",
+    "wall_count_values": [
+      0.0
+    ],
+    "first23_columns_equal": {
+      "time_s": true,
+      "particle_id": true,
+      "r_m": true,
+      "z_m": true,
+      "vr_m_s": true,
+      "vphi_m_s": true,
+      "vz_m_s": true,
+      "charge_number": true,
+      "native_status": true,
+      "release_time_s": true,
+      "stop_time_s": true,
+      "mass_kg": true,
+      "drag_diameter_m": true,
+      "electrostatic_radius_m": true,
+      "acceleration_r_m_s2": true,
+      "acceleration_phi_m_s2": true,
+      "acceleration_z_m_s2": true,
+      "charge_rate_s_inv": true,
+      "phi_rad": true,
+      "x_m": true,
+      "y_m": true,
+      "vx_m_s": true,
+      "vy_m_s": true
+    },
+    "counter_readback": [
+      {
+        "path": "xyz_configured/physics/fptas/relg1",
+        "selection": [],
+        "properties": {
+          "aux0_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "0"
+          }
+        }
+      },
+      {
+        "path": "xyz_configured/physics/fptas/hitcount",
+        "selection": [],
+        "properties": {
+          "fieldVariableName": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "NwallA"
+          },
+          "R": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "0"
+          }
+        }
+      },
+      {
+        "path": "xyz_configured/physics/fptas/wall1",
+        "selection": [
+          6,
+          8,
+          28,
+          29,
+          32,
+          33,
+          34,
+          36,
+          38,
+          40,
+          41,
+          45,
+          46,
+          47
+        ],
+        "properties": {
+          "WallCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "GeneralReflection"
+          },
+          "PrimaryParticleCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Probability"
+          },
+          "Otherwise": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Stick"
+          },
+          "daux_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "NwallA+1"
+          },
+          "caux_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "1"
+          }
+        }
+      },
+      {
+        "path": "xyz_configured/physics/fptas/outpump",
+        "selection": [
+          35
+        ],
+        "properties": {
+          "WallCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Disappear"
+          }
+        }
+      },
+      {
+        "path": "xyz_configured/physics/fptas/outin",
+        "selection": [
+          37
+        ],
+        "properties": {
+          "WallCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Stick"
+          },
+          "PrimaryParticleCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "NoneCondition"
+          },
+          "Otherwise": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Freeze"
+          },
+          "daux_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "0"
+          },
+          "caux_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "0"
+          }
+        }
+      },
+      {
+        "path": "xyz_configured/physics/fptas/axi1",
+        "selection": [
+          5
+        ],
+        "properties": {
+          "WallCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Bounce"
+          },
+          "PrimaryParticleCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "NoneCondition"
+          },
+          "Otherwise": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Freeze"
+          },
+          "daux_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "0"
+          },
+          "caux_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "0"
+          }
+        }
+      }
+    ],
+    "interpretation": "No wall1 scattering/other primary contact via observed nondecreasing auxiliary counter; allactive excludes terminaloutpump/outin. Axis chart crossing is not material contact. Original23finelevelcolumns bitwiseequal; coarselevels have no exportedcounter."
+  },
+  "P": {
+    "counter_directory": ".artifacts\\rz_xyz_goal_2026_11_26\\native_xyz\\caseP_solve_genalpha_counter_0.25us_1795685282082532900",
+    "wall_count_values": [
+      0.0
+    ],
+    "first23_columns_equal": {
+      "time_s": true,
+      "particle_id": true,
+      "r_m": true,
+      "z_m": true,
+      "vr_m_s": true,
+      "vphi_m_s": true,
+      "vz_m_s": true,
+      "charge_number": true,
+      "native_status": true,
+      "release_time_s": true,
+      "stop_time_s": true,
+      "mass_kg": true,
+      "drag_diameter_m": true,
+      "electrostatic_radius_m": true,
+      "acceleration_r_m_s2": true,
+      "acceleration_phi_m_s2": true,
+      "acceleration_z_m_s2": true,
+      "charge_rate_s_inv": true,
+      "phi_rad": true,
+      "x_m": true,
+      "y_m": true,
+      "vx_m_s": true,
+      "vy_m_s": true
+    },
+    "counter_readback": [
+      {
+        "path": "xyz_configured/physics/fpt/relg1",
+        "selection": [],
+        "properties": {
+          "aux0_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "0"
+          }
+        }
+      },
+      {
+        "path": "xyz_configured/physics/fpt/hitcount",
+        "selection": [],
+        "properties": {
+          "fieldVariableName": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "NwallP"
+          },
+          "R": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "0"
+          }
+        }
+      },
+      {
+        "path": "xyz_configured/physics/fpt/wall1",
+        "selection": [
+          6,
+          8,
+          28,
+          29,
+          32,
+          33,
+          34,
+          36,
+          38,
+          40,
+          41,
+          45,
+          46,
+          47
+        ],
+        "properties": {
+          "WallCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "GeneralReflection"
+          },
+          "PrimaryParticleCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Probability"
+          },
+          "Otherwise": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Stick"
+          },
+          "daux_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "NwallP+1"
+          },
+          "caux_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "1"
+          }
+        }
+      },
+      {
+        "path": "xyz_configured/physics/fpt/outpump",
+        "selection": [
+          35
+        ],
+        "properties": {
+          "WallCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Disappear"
+          }
+        }
+      },
+      {
+        "path": "xyz_configured/physics/fpt/outin",
+        "selection": [
+          37
+        ],
+        "properties": {
+          "WallCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Stick"
+          },
+          "PrimaryParticleCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "NoneCondition"
+          },
+          "Otherwise": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Freeze"
+          },
+          "daux_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "0"
+          },
+          "caux_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "0"
+          }
+        }
+      },
+      {
+        "path": "xyz_configured/physics/fpt/axi1",
+        "selection": [
+          5
+        ],
+        "properties": {
+          "WallCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Bounce"
+          },
+          "PrimaryParticleCondition": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "NoneCondition"
+          },
+          "Otherwise": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "Freeze"
+          },
+          "daux_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "0"
+          },
+          "caux_hitcount": {
+            "observation": "OBSERVED",
+            "native_type": "String",
+            "value": "0"
+          }
+        }
+      }
+    ],
+    "interpretation": "No wall1 scattering/other primary contact via observed nondecreasing auxiliary counter; allactive excludes terminaloutpump/outin. Axis chart crossing is not material contact. Original23finelevelcolumns bitwiseequal; coarselevels have no exportedcounter."
+  }
+}

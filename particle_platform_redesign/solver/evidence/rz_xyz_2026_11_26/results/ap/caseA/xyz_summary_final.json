@@ -1,0 +1,1900 @@
+{
+  "active_curve": {
+    "available": true,
+    "coverage_meaning": "expected active population comes from complete release/terminal ledgers; stored frame rows can be a subset",
+    "expected_active_rows": [
+      {
+        "active_model_weight": 287.0,
+        "active_particles": 287,
+        "time_s": 0.0
+      },
+      {
+        "active_model_weight": 280.0,
+        "active_particles": 280,
+        "time_s": 9.999999999999999e-06
+      },
+      {
+        "active_model_weight": 250.0,
+        "active_particles": 250,
+        "time_s": 1.9999999999999998e-05
+      },
+      {
+        "active_model_weight": 236.0,
+        "active_particles": 236,
+        "time_s": 2.9999999999999997e-05
+      },
+      {
+        "active_model_weight": 223.0,
+        "active_particles": 223,
+        "time_s": 3.9999999999999996e-05
+      },
+      {
+        "active_model_weight": 219.0,
+        "active_particles": 219,
+        "time_s": 4.9999999999999996e-05
+      },
+      {
+        "active_model_weight": 214.0,
+        "active_particles": 214,
+        "time_s": 5.9999999999999995e-05
+      },
+      {
+        "active_model_weight": 210.0,
+        "active_particles": 210,
+        "time_s": 7e-05
+      },
+      {
+        "active_model_weight": 208.0,
+        "active_particles": 208,
+        "time_s": 7.999999999999999e-05
+      },
+      {
+        "active_model_weight": 205.0,
+        "active_particles": 205,
+        "time_s": 8.999999999999999e-05
+      },
+      {
+        "active_model_weight": 198.0,
+        "active_particles": 198,
+        "time_s": 9.999999999999999e-05
+      },
+      {
+        "active_model_weight": 190.0,
+        "active_particles": 190,
+        "time_s": 0.00010999999999999999
+      },
+      {
+        "active_model_weight": 180.0,
+        "active_particles": 180,
+        "time_s": 0.00011999999999999999
+      },
+      {
+        "active_model_weight": 168.0,
+        "active_particles": 168,
+        "time_s": 0.00013
+      },
+      {
+        "active_model_weight": 160.0,
+        "active_particles": 160,
+        "time_s": 0.00014
+      },
+      {
+        "active_model_weight": 148.0,
+        "active_particles": 148,
+        "time_s": 0.00015
+      },
+      {
+        "active_model_weight": 137.0,
+        "active_particles": 137,
+        "time_s": 0.00015999999999999999
+      },
+      {
+        "active_model_weight": 127.0,
+        "active_particles": 127,
+        "time_s": 0.00016999999999999999
+      },
+      {
+        "active_model_weight": 121.0,
+        "active_particles": 121,
+        "time_s": 0.00017999999999999998
+      },
+      {
+        "active_model_weight": 107.0,
+        "active_particles": 107,
+        "time_s": 0.00018999999999999998
+      },
+      {
+        "active_model_weight": 104.0,
+        "active_particles": 104,
+        "time_s": 0.00019999999999999998
+      },
+      {
+        "active_model_weight": 102.0,
+        "active_particles": 102,
+        "time_s": 0.00020999999999999998
+      },
+      {
+        "active_model_weight": 95.0,
+        "active_particles": 95,
+        "time_s": 0.00021999999999999998
+      },
+      {
+        "active_model_weight": 92.0,
+        "active_particles": 92,
+        "time_s": 0.00022999999999999998
+      },
+      {
+        "active_model_weight": 87.0,
+        "active_particles": 87,
+        "time_s": 0.00023999999999999998
+      },
+      {
+        "active_model_weight": 82.0,
+        "active_particles": 82,
+        "time_s": 0.00025
+      },
+      {
+        "active_model_weight": 77.0,
+        "active_particles": 77,
+        "time_s": 0.00026
+      },
+      {
+        "active_model_weight": 73.0,
+        "active_particles": 73,
+        "time_s": 0.00026999999999999995
+      },
+      {
+        "active_model_weight": 69.0,
+        "active_particles": 69,
+        "time_s": 0.00028
+      },
+      {
+        "active_model_weight": 67.0,
+        "active_particles": 67,
+        "time_s": 0.00029
+      },
+      {
+        "active_model_weight": 63.0,
+        "active_particles": 63,
+        "time_s": 0.0003
+      },
+      {
+        "active_model_weight": 60.0,
+        "active_particles": 60,
+        "time_s": 0.00030999999999999995
+      },
+      {
+        "active_model_weight": 58.0,
+        "active_particles": 58,
+        "time_s": 0.00031999999999999997
+      },
+      {
+        "active_model_weight": 56.0,
+        "active_particles": 56,
+        "time_s": 0.00033
+      },
+      {
+        "active_model_weight": 53.0,
+        "active_particles": 53,
+        "time_s": 0.00033999999999999997
+      },
+      {
+        "active_model_weight": 51.0,
+        "active_particles": 51,
+        "time_s": 0.00034999999999999994
+      },
+      {
+        "active_model_weight": 51.0,
+        "active_particles": 51,
+        "time_s": 0.00035999999999999997
+      },
+      {
+        "active_model_weight": 44.0,
+        "active_particles": 44,
+        "time_s": 0.00037
+      },
+      {
+        "active_model_weight": 43.0,
+        "active_particles": 43,
+        "time_s": 0.00037999999999999997
+      },
+      {
+        "active_model_weight": 42.0,
+        "active_particles": 42,
+        "time_s": 0.00038999999999999994
+      },
+      {
+        "active_model_weight": 37.0,
+        "active_particles": 37,
+        "time_s": 0.00039999999999999996
+      },
+      {
+        "active_model_weight": 35.0,
+        "active_particles": 35,
+        "time_s": 0.00041
+      },
+      {
+        "active_model_weight": 32.0,
+        "active_particles": 32,
+        "time_s": 0.00041999999999999996
+      },
+      {
+        "active_model_weight": 30.0,
+        "active_particles": 30,
+        "time_s": 0.00042999999999999994
+      },
+      {
+        "active_model_weight": 29.0,
+        "active_particles": 29,
+        "time_s": 0.00043999999999999996
+      },
+      {
+        "active_model_weight": 26.0,
+        "active_particles": 26,
+        "time_s": 0.00045
+      },
+      {
+        "active_model_weight": 24.0,
+        "active_particles": 24,
+        "time_s": 0.00045999999999999996
+      },
+      {
+        "active_model_weight": 23.0,
+        "active_particles": 23,
+        "time_s": 0.00046999999999999993
+      },
+      {
+        "active_model_weight": 21.0,
+        "active_particles": 21,
+        "time_s": 0.00047999999999999996
+      },
+      {
+        "active_model_weight": 17.0,
+        "active_particles": 17,
+        "time_s": 0.00049
+      },
+      {
+        "active_model_weight": 16.0,
+        "active_particles": 16,
+        "time_s": 0.0005
+      },
+      {
+        "active_model_weight": 7.0,
+        "active_particles": 7,
+        "time_s": 0.0006
+      },
+      {
+        "active_model_weight": 4.0,
+        "active_particles": 4,
+        "time_s": 0.0006999999999999999
+      },
+      {
+        "active_model_weight": 3.0,
+        "active_particles": 3,
+        "time_s": 0.0007999999999999999
+      },
+      {
+        "active_model_weight": 1.0,
+        "active_particles": 1,
+        "time_s": 0.0009
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.001
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0010999999999999998
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0012
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0013
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0013999999999999998
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0015
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0015999999999999999
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0016999999999999997
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0018
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0018999999999999998
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0019999999999999996
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0021
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0021999999999999997
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0023
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0024
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0024999999999999996
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0026
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0026999999999999997
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0027999999999999995
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0029
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0029999999999999996
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0030999999999999995
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0031999999999999997
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0032999999999999995
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0033999999999999994
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0034999999999999996
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0035999999999999995
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0036999999999999997
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0037999999999999996
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0038999999999999994
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.004
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0040999999999999995
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0042
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0043
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.004399999999999999
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0045
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0046
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.004699999999999999
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0048
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0049
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.004999999999999999
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.006
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.007
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.008
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.009000000000000001
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.01
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.011
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.012
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.013000000000000001
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.014
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.015000000000000001
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.016
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.017
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.018000000000000002
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.019000000000000003
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.02
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.020999999999999998
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.022
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.023
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.024
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.025
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.026000000000000002
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.027000000000000003
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.027999999999999997
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.028999999999999998
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.03
+      }
+    ],
+    "rows": [
+      {
+        "active_model_weight": 287.0,
+        "active_particles": 287,
+        "time_s": 0.0
+      },
+      {
+        "active_model_weight": 280.0,
+        "active_particles": 280,
+        "time_s": 9.999999999999999e-06
+      },
+      {
+        "active_model_weight": 250.0,
+        "active_particles": 250,
+        "time_s": 1.9999999999999998e-05
+      },
+      {
+        "active_model_weight": 236.0,
+        "active_particles": 236,
+        "time_s": 2.9999999999999997e-05
+      },
+      {
+        "active_model_weight": 223.0,
+        "active_particles": 223,
+        "time_s": 3.9999999999999996e-05
+      },
+      {
+        "active_model_weight": 219.0,
+        "active_particles": 219,
+        "time_s": 4.9999999999999996e-05
+      },
+      {
+        "active_model_weight": 214.0,
+        "active_particles": 214,
+        "time_s": 5.9999999999999995e-05
+      },
+      {
+        "active_model_weight": 210.0,
+        "active_particles": 210,
+        "time_s": 7e-05
+      },
+      {
+        "active_model_weight": 208.0,
+        "active_particles": 208,
+        "time_s": 7.999999999999999e-05
+      },
+      {
+        "active_model_weight": 205.0,
+        "active_particles": 205,
+        "time_s": 8.999999999999999e-05
+      },
+      {
+        "active_model_weight": 198.0,
+        "active_particles": 198,
+        "time_s": 9.999999999999999e-05
+      },
+      {
+        "active_model_weight": 190.0,
+        "active_particles": 190,
+        "time_s": 0.00010999999999999999
+      },
+      {
+        "active_model_weight": 180.0,
+        "active_particles": 180,
+        "time_s": 0.00011999999999999999
+      },
+      {
+        "active_model_weight": 168.0,
+        "active_particles": 168,
+        "time_s": 0.00013
+      },
+      {
+        "active_model_weight": 160.0,
+        "active_particles": 160,
+        "time_s": 0.00014
+      },
+      {
+        "active_model_weight": 148.0,
+        "active_particles": 148,
+        "time_s": 0.00015
+      },
+      {
+        "active_model_weight": 137.0,
+        "active_particles": 137,
+        "time_s": 0.00015999999999999999
+      },
+      {
+        "active_model_weight": 127.0,
+        "active_particles": 127,
+        "time_s": 0.00016999999999999999
+      },
+      {
+        "active_model_weight": 121.0,
+        "active_particles": 121,
+        "time_s": 0.00017999999999999998
+      },
+      {
+        "active_model_weight": 107.0,
+        "active_particles": 107,
+        "time_s": 0.00018999999999999998
+      },
+      {
+        "active_model_weight": 104.0,
+        "active_particles": 104,
+        "time_s": 0.00019999999999999998
+      },
+      {
+        "active_model_weight": 102.0,
+        "active_particles": 102,
+        "time_s": 0.00020999999999999998
+      },
+      {
+        "active_model_weight": 95.0,
+        "active_particles": 95,
+        "time_s": 0.00021999999999999998
+      },
+      {
+        "active_model_weight": 92.0,
+        "active_particles": 92,
+        "time_s": 0.00022999999999999998
+      },
+      {
+        "active_model_weight": 87.0,
+        "active_particles": 87,
+        "time_s": 0.00023999999999999998
+      },
+      {
+        "active_model_weight": 82.0,
+        "active_particles": 82,
+        "time_s": 0.00025
+      },
+      {
+        "active_model_weight": 77.0,
+        "active_particles": 77,
+        "time_s": 0.00026
+      },
+      {
+        "active_model_weight": 73.0,
+        "active_particles": 73,
+        "time_s": 0.00026999999999999995
+      },
+      {
+        "active_model_weight": 69.0,
+        "active_particles": 69,
+        "time_s": 0.00028
+      },
+      {
+        "active_model_weight": 67.0,
+        "active_particles": 67,
+        "time_s": 0.00029
+      },
+      {
+        "active_model_weight": 63.0,
+        "active_particles": 63,
+        "time_s": 0.0003
+      },
+      {
+        "active_model_weight": 60.0,
+        "active_particles": 60,
+        "time_s": 0.00030999999999999995
+      },
+      {
+        "active_model_weight": 58.0,
+        "active_particles": 58,
+        "time_s": 0.00031999999999999997
+      },
+      {
+        "active_model_weight": 56.0,
+        "active_particles": 56,
+        "time_s": 0.00033
+      },
+      {
+        "active_model_weight": 53.0,
+        "active_particles": 53,
+        "time_s": 0.00033999999999999997
+      },
+      {
+        "active_model_weight": 51.0,
+        "active_particles": 51,
+        "time_s": 0.00034999999999999994
+      },
+      {
+        "active_model_weight": 51.0,
+        "active_particles": 51,
+        "time_s": 0.00035999999999999997
+      },
+      {
+        "active_model_weight": 44.0,
+        "active_particles": 44,
+        "time_s": 0.00037
+      },
+      {
+        "active_model_weight": 43.0,
+        "active_particles": 43,
+        "time_s": 0.00037999999999999997
+      },
+      {
+        "active_model_weight": 42.0,
+        "active_particles": 42,
+        "time_s": 0.00038999999999999994
+      },
+      {
+        "active_model_weight": 37.0,
+        "active_particles": 37,
+        "time_s": 0.00039999999999999996
+      },
+      {
+        "active_model_weight": 35.0,
+        "active_particles": 35,
+        "time_s": 0.00041
+      },
+      {
+        "active_model_weight": 32.0,
+        "active_particles": 32,
+        "time_s": 0.00041999999999999996
+      },
+      {
+        "active_model_weight": 30.0,
+        "active_particles": 30,
+        "time_s": 0.00042999999999999994
+      },
+      {
+        "active_model_weight": 29.0,
+        "active_particles": 29,
+        "time_s": 0.00043999999999999996
+      },
+      {
+        "active_model_weight": 26.0,
+        "active_particles": 26,
+        "time_s": 0.00045
+      },
+      {
+        "active_model_weight": 24.0,
+        "active_particles": 24,
+        "time_s": 0.00045999999999999996
+      },
+      {
+        "active_model_weight": 23.0,
+        "active_particles": 23,
+        "time_s": 0.00046999999999999993
+      },
+      {
+        "active_model_weight": 21.0,
+        "active_particles": 21,
+        "time_s": 0.00047999999999999996
+      },
+      {
+        "active_model_weight": 17.0,
+        "active_particles": 17,
+        "time_s": 0.00049
+      },
+      {
+        "active_model_weight": 16.0,
+        "active_particles": 16,
+        "time_s": 0.0005
+      },
+      {
+        "active_model_weight": 7.0,
+        "active_particles": 7,
+        "time_s": 0.0006
+      },
+      {
+        "active_model_weight": 4.0,
+        "active_particles": 4,
+        "time_s": 0.0006999999999999999
+      },
+      {
+        "active_model_weight": 3.0,
+        "active_particles": 3,
+        "time_s": 0.0007999999999999999
+      },
+      {
+        "active_model_weight": 1.0,
+        "active_particles": 1,
+        "time_s": 0.0009
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.001
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0010999999999999998
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0012
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0013
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0013999999999999998
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0015
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0015999999999999999
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0016999999999999997
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0018
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0018999999999999998
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0019999999999999996
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0021
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0021999999999999997
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0023
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0024
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0024999999999999996
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0026
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0026999999999999997
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0027999999999999995
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0029
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0029999999999999996
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0030999999999999995
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0031999999999999997
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0032999999999999995
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0033999999999999994
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0034999999999999996
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0035999999999999995
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0036999999999999997
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0037999999999999996
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0038999999999999994
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.004
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0040999999999999995
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0042
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0043
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.004399999999999999
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0045
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0046
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.004699999999999999
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0048
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.0049
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.004999999999999999
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.006
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.007
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.008
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.009000000000000001
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.01
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.011
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.012
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.013000000000000001
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.014
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.015000000000000001
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.016
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.017
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.018000000000000002
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.019000000000000003
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.02
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.020999999999999998
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.022
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.023
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.024
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.025
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.026000000000000002
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.027000000000000003
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.027999999999999997
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.028999999999999998
+      },
+      {
+        "active_model_weight": 0.0,
+        "active_particles": 0,
+        "time_s": 0.03
+      }
+    ],
+    "source": "saved trajectory frames"
+  },
+  "analysis_revision": "result_population_spatial_interaction_terminal_v5",
+  "boundary_interactions": [
+    {
+      "boundary_id": 6,
+      "events": 47,
+      "first_time_s": 7.2722363579429155e-06,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0005383488652350048,
+      "material_id": 0,
+      "model_weight": 47.0,
+      "outcome": "reflected",
+      "weighted_mean_time_s": 0.000137560968586704
+    },
+    {
+      "boundary_id": 6,
+      "events": 43,
+      "first_time_s": 6.009938094394784e-06,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0007538981333193496,
+      "material_id": 0,
+      "model_weight": 43.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 0.00012700154485799082
+    },
+    {
+      "boundary_id": 8,
+      "events": 64,
+      "first_time_s": 7.871664190047887e-05,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0008340292118728539,
+      "material_id": 0,
+      "model_weight": 64.0,
+      "outcome": "reflected",
+      "weighted_mean_time_s": 0.00026762029180835796
+    },
+    {
+      "boundary_id": 8,
+      "events": 71,
+      "first_time_s": 9.986077929514612e-05,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0009751505199677413,
+      "material_id": 0,
+      "model_weight": 71.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 0.00027018996830238705
+    },
+    {
+      "boundary_id": 28,
+      "events": 1,
+      "first_time_s": 3.0276275494625223e-05,
+      "interaction_kind": "wall",
+      "last_time_s": 3.0276275494625223e-05,
+      "material_id": 0,
+      "model_weight": 1.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 3.0276275494625223e-05
+    },
+    {
+      "boundary_id": 29,
+      "events": 2,
+      "first_time_s": 1.2274918186292326e-05,
+      "interaction_kind": "wall",
+      "last_time_s": 0.00041917623278950485,
+      "material_id": 0,
+      "model_weight": 2.0,
+      "outcome": "reflected",
+      "weighted_mean_time_s": 0.0002157255754878986
+    },
+    {
+      "boundary_id": 29,
+      "events": 2,
+      "first_time_s": 3.181863507463822e-05,
+      "interaction_kind": "wall",
+      "last_time_s": 0.00014257893326341038,
+      "material_id": 0,
+      "model_weight": 2.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 8.71987841690243e-05
+    },
+    {
+      "boundary_id": 33,
+      "events": 62,
+      "first_time_s": 7.175817747359588e-06,
+      "interaction_kind": "wall",
+      "last_time_s": 0.00045408404281300363,
+      "material_id": 0,
+      "model_weight": 62.0,
+      "outcome": "reflected",
+      "weighted_mean_time_s": 5.59290075715809e-05
+    },
+    {
+      "boundary_id": 33,
+      "events": 54,
+      "first_time_s": 6.196380516527824e-06,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0004266539874800574,
+      "material_id": 0,
+      "model_weight": 54.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 5.511579748773688e-05
+    },
+    {
+      "boundary_id": 34,
+      "events": 2,
+      "first_time_s": 5.0187835229526166e-05,
+      "interaction_kind": "wall",
+      "last_time_s": 0.00031597624213813467,
+      "material_id": 0,
+      "model_weight": 2.0,
+      "outcome": "reflected",
+      "weighted_mean_time_s": 0.0001830820386838304
+    },
+    {
+      "boundary_id": 34,
+      "events": 1,
+      "first_time_s": 0.00031671625929784934,
+      "interaction_kind": "wall",
+      "last_time_s": 0.00031671625929784934,
+      "material_id": 0,
+      "model_weight": 1.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 0.00031671625929784934
+    },
+    {
+      "boundary_id": 35,
+      "events": 36,
+      "first_time_s": 5.023490481521503e-05,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0008134712479868685,
+      "material_id": 1,
+      "model_weight": 36.0,
+      "outcome": "escaped",
+      "weighted_mean_time_s": 0.00025120012164093466
+    },
+    {
+      "boundary_id": 36,
+      "events": 5,
+      "first_time_s": 0.000121182486601635,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0007521091143101584,
+      "material_id": 0,
+      "model_weight": 5.0,
+      "outcome": "reflected",
+      "weighted_mean_time_s": 0.0003584193392570963
+    },
+    {
+      "boundary_id": 36,
+      "events": 2,
+      "first_time_s": 0.0002831783561900038,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0004620837911800263,
+      "material_id": 0,
+      "model_weight": 2.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 0.000372631073685015
+    },
+    {
+      "boundary_id": 37,
+      "events": 8,
+      "first_time_s": 0.00021193817944401689,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0005857308544857319,
+      "material_id": 0,
+      "model_weight": 8.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 0.00039179367827746033
+    },
+    {
+      "boundary_id": 38,
+      "events": 4,
+      "first_time_s": 0.0001406897584645794,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0004947993850676498,
+      "material_id": 0,
+      "model_weight": 4.0,
+      "outcome": "reflected",
+      "weighted_mean_time_s": 0.00026715212905794314
+    },
+    {
+      "boundary_id": 38,
+      "events": 3,
+      "first_time_s": 0.00012360406448603135,
+      "interaction_kind": "wall",
+      "last_time_s": 0.00027469998473613806,
+      "material_id": 0,
+      "model_weight": 3.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 0.0001912478256239203
+    },
+    {
+      "boundary_id": 40,
+      "events": 5,
+      "first_time_s": 0.0001483899810907624,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0006567221747526909,
+      "material_id": 0,
+      "model_weight": 5.0,
+      "outcome": "reflected",
+      "weighted_mean_time_s": 0.0002895543445726791
+    },
+    {
+      "boundary_id": 40,
+      "events": 5,
+      "first_time_s": 0.00010513128714796675,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0006470565484033114,
+      "material_id": 0,
+      "model_weight": 5.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 0.0002986217856332836
+    },
+    {
+      "boundary_id": 41,
+      "events": 36,
+      "first_time_s": 8.759948005973183e-05,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0008041963512909586,
+      "material_id": 0,
+      "model_weight": 36.0,
+      "outcome": "reflected",
+      "weighted_mean_time_s": 0.00027358592795815174
+    },
+    {
+      "boundary_id": 41,
+      "events": 49,
+      "first_time_s": 8.151625784199223e-05,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0006475946147699351,
+      "material_id": 0,
+      "model_weight": 49.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 0.0002445193901918414
+    },
+    {
+      "boundary_id": 45,
+      "events": 5,
+      "first_time_s": 1.7496614962465174e-05,
+      "interaction_kind": "wall",
+      "last_time_s": 0.0001882843933113845,
+      "material_id": 0,
+      "model_weight": 5.0,
+      "outcome": "reflected",
+      "weighted_mean_time_s": 9.562896489243493e-05
+    },
+    {
+      "boundary_id": 45,
+      "events": 6,
+      "first_time_s": 7.211148685961234e-06,
+      "interaction_kind": "wall",
+      "last_time_s": 8.851563454453207e-05,
+      "material_id": 0,
+      "model_weight": 6.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 3.54468653538787e-05
+    },
+    {
+      "boundary_id": 46,
+      "events": 1,
+      "first_time_s": 6.782673472370561e-06,
+      "interaction_kind": "wall",
+      "last_time_s": 6.782673472370561e-06,
+      "material_id": 0,
+      "model_weight": 1.0,
+      "outcome": "reflected",
+      "weighted_mean_time_s": 6.782673472370561e-06
+    },
+    {
+      "boundary_id": 46,
+      "events": 3,
+      "first_time_s": 1.0397508616871277e-05,
+      "interaction_kind": "wall",
+      "last_time_s": 0.00023105416975722798,
+      "material_id": 0,
+      "model_weight": 3.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 8.623669190024675e-05
+    },
+    {
+      "boundary_id": 47,
+      "events": 2,
+      "first_time_s": 0.00014217841796772062,
+      "interaction_kind": "wall",
+      "last_time_s": 0.00024174570144066092,
+      "material_id": 0,
+      "model_weight": 2.0,
+      "outcome": "reflected",
+      "weighted_mean_time_s": 0.00019196205970419076
+    },
+    {
+      "boundary_id": 47,
+      "events": 3,
+      "first_time_s": 0.00013780124672818056,
+      "interaction_kind": "wall",
+      "last_time_s": 0.00015958411911328173,
+      "material_id": 0,
+      "model_weight": 3.0,
+      "outcome": "stuck",
+      "weighted_mean_time_s": 0.0001492179288973509
+    }
+  ],
+  "deposition": [
+    {
+      "boundary_id": 6,
+      "material_id": 0,
+      "model_weight": 43.0,
+      "particles": 43
+    },
+    {
+      "boundary_id": 8,
+      "material_id": 0,
+      "model_weight": 71.0,
+      "particles": 71
+    },
+    {
+      "boundary_id": 28,
+      "material_id": 0,
+      "model_weight": 1.0,
+      "particles": 1
+    },
+    {
+      "boundary_id": 29,
+      "material_id": 0,
+      "model_weight": 2.0,
+      "particles": 2
+    },
+    {
+      "boundary_id": 33,
+      "material_id": 0,
+      "model_weight": 54.0,
+      "particles": 54
+    },
+    {
+      "boundary_id": 34,
+      "material_id": 0,
+      "model_weight": 1.0,
+      "particles": 1
+    },
+    {
+      "boundary_id": 36,
+      "material_id": 0,
+      "model_weight": 2.0,
+      "particles": 2
+    },
+    {
+      "boundary_id": 37,
+      "material_id": 0,
+      "model_weight": 8.0,
+      "particles": 8
+    },
+    {
+      "boundary_id": 38,
+      "material_id": 0,
+      "model_weight": 3.0,
+      "particles": 3
+    },
+    {
+      "boundary_id": 40,
+      "material_id": 0,
+      "model_weight": 5.0,
+      "particles": 5
+    },
+    {
+      "boundary_id": 41,
+      "material_id": 0,
+      "model_weight": 49.0,
+      "particles": 49
+    },
+    {
+      "boundary_id": 45,
+      "material_id": 0,
+      "model_weight": 6.0,
+      "particles": 6
+    },
+    {
+      "boundary_id": 46,
+      "material_id": 0,
+      "model_weight": 3.0,
+      "particles": 3
+    },
+    {
+      "boundary_id": 47,
+      "material_id": 0,
+      "model_weight": 3.0,
+      "particles": 3
+    }
+  ],
+  "deposition_coverage": {
+    "eligible_stuck_particles": 251,
+    "missing_terminal_boundary": 0
+  },
+  "fate": [
+    {
+      "lifecycle": "stuck",
+      "model_weight": 251.0,
+      "particles": 251
+    },
+    {
+      "lifecycle": "escaped",
+      "model_weight": 36.0,
+      "particles": 36
+    }
+  ],
+  "first_boundary_hit": {
+    "model_weight": 287.0,
+    "particles": 287,
+    "quantile_meaning": "unweighted computational-particle quantiles",
+    "time_s_quantiles_p10_p50_p90": [
+      1.092277409085941e-05,
+      9.338828589305103e-05,
+      0.00022133487355787296
+    ],
+    "weighted_mean_time_s": 0.00010399157633445081
+  },
+  "histograms": {
+    "coordinate0_axis": {
+      "name": "x",
+      "unit": "m"
+    },
+    "retained_final_coordinate0_m": null,
+    "terminal_time_s": null
+  },
+  "labels": {
+    "axis_policy": "none",
+    "boundaries": [
+      {
+        "boundary_id": 6,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 8,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 28,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 29,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 32,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 33,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 34,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 35,
+        "group_name": "outlet",
+        "material_id": 1
+      },
+      {
+        "boundary_id": 36,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 37,
+        "group_name": "inlet_adhesion",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 38,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 40,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 41,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 45,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 46,
+        "group_name": "wall",
+        "material_id": 0
+      },
+      {
+        "boundary_id": 47,
+        "group_name": "wall",
+        "material_id": 0
+      }
+    ],
+    "boundary_conditions": [
+      {
+        "contact_geometry": "particle_center",
+        "group_name": "wall",
+        "law": "probabilistic_stick",
+        "parameters": {
+          "otherwise": {
+            "law": "isotropic_hemisphere"
+          },
+          "probability": 0.5
+        },
+        "priority": 10
+      },
+      {
+        "contact_geometry": "particle_center",
+        "group_name": "outlet",
+        "law": "escape",
+        "parameters": {},
+        "priority": 20
+      },
+      {
+        "contact_geometry": "particle_center",
+        "group_name": "inlet_adhesion",
+        "law": "stick",
+        "parameters": {},
+        "priority": 10
+      }
+    ],
+    "motion_mode": "axisymmetric_rz_xyz",
+    "sources": [
+      {
+        "kind": "table",
+        "name": "release",
+        "particle_count": 287,
+        "source_id": 0,
+        "table": "particles",
+        "weight_meaning": "model"
+      }
+    ],
+    "state_basis": "cartesian_xyz",
+    "state_components": [
+      "x",
+      "y",
+      "z"
+    ]
+  },
+  "meanings": {
+    "boundary_interactions": "all recorded wall/topology interactions including repeats",
+    "deposition": "one numerically stuck final particle counted once; not certified physical adhesion",
+    "first_boundary_hit": "first recorded material-wall hit per particle; excludes periodic transfers",
+    "terminal": "stop, hold, escape or failure; not first arrival"
+  },
+  "parameters": {
+    "axial_bin_edges_m": null,
+    "azimuth_bin_edges_rad": null,
+    "coordinate0_bin_edges_m": null,
+    "event_batch_rows": 4096,
+    "flux_window_s": null,
+    "particle_ids": null,
+    "particle_ids_file": null,
+    "radial_bin_edges_m": null,
+    "source_ids": null,
+    "source_names": null,
+    "surface_boundary_ids": null,
+    "terminal_time_bin_edges_s": null
+  },
+  "population": {
+    "count_unit": "computational_particles",
+    "model_weight": 287.0,
+    "selected_particles": 287,
+    "weight_meaning": "declared per source; no inferred physical rate"
+  },
+  "source_result": {
+    "case_file_hash": "sha256:97f7ac9accc4a57b9ff7d8e27f4822a49c957d19331a502abbbe8010f7a92295",
+    "case_name": "caseA_10nm_refined_xyz_common_model",
+    "content_files": {
+      "context.h5": "sha256:785fbf460b8a36ef5725f25c267f74fb3c629dc4aaf68dfbc4551bf615bf7928",
+      "final.h5": "sha256:43447d3837b1d22d1c44713d4ec3841fc7de7f27ed48dee280c93334d6cfa652",
+      "segments/epoch-000000.h5": "sha256:abb6cabec4acd67465064603b01208f9f8d4f8094ea6d5ac28065b164bae71c5"
+    },
+    "context": {
+      "content_hash": "sha256:7d9e2ccc6fe8684f1289e153392035ccccbe6469d450d2027bcfdbe98381c325",
+      "file_sha256": "sha256:785fbf460b8a36ef5725f25c267f74fb3c629dc4aaf68dfbc4551bf615bf7928",
+      "path": "context.h5",
+      "state_dimension": 3
+    },
+    "data_content_hash": "sha256:3e2f49a9e9f0d92b6e3da852027da7bb7f29cf6786d592906a405e6b8b976d8d",
+    "manifest_sha256": "sha256:dde89d52f729e3ab96621e75134b4ca420cce7faaef6aa5f84f9fb36441cd201",
+    "result_algorithm_revision": "committed_content_segmented_result_v9",
+    "result_schema_version": 6
+  },
+  "sources": [
+    {
+      "fate": [
+        {
+          "lifecycle": "stuck",
+          "model_weight": 251.0,
+          "particles": 251
+        },
+        {
+          "lifecycle": "escaped",
+          "model_weight": 36.0,
+          "particles": 36
+        }
+      ],
+      "kind": "table",
+      "model_weight": 287.0,
+      "name": "release",
+      "particles": 287,
+      "source_id": 0,
+      "table": "particles",
+      "weight_meaning": "model"
+    }
+  ],
+  "spatial_distribution": null,
+  "terminal": [
+    {
+      "eligible_particles": 251,
+      "lifecycle": "stuck",
+      "missing_terminal_events": 0,
+      "model_weight": 251.0,
+      "particles": 251,
+      "quantile_meaning": "unweighted computational-particle quantiles",
+      "time_s_quantiles_p10_p50_p90": [
+        1.591027390254203e-05,
+        0.00014859589392239103,
+        0.00041104973625705947
+      ],
+      "weighted_mean_time_s": 0.00018720779481424537
+    },
+    {
+      "eligible_particles": 36,
+      "lifecycle": "escaped",
+      "missing_terminal_events": 0,
+      "model_weight": 36.0,
+      "particles": 36,
+      "quantile_meaning": "unweighted computational-particle quantiles",
+      "time_s_quantiles_p10_p50_p90": [
+        0.0001034444184830413,
+        0.00017694709249062087,
+        0.00048538877366776707
+      ],
+      "weighted_mean_time_s": 0.0002512001216409347
+    },
+    {
+      "eligible_particles": 0,
+      "lifecycle": "failed",
+      "missing_terminal_events": 0,
+      "model_weight": 0.0,
+      "particles": 0,
+      "quantile_meaning": "unweighted computational-particle quantiles",
+      "time_s_quantiles_p10_p50_p90": null,
+      "weighted_mean_time_s": null
+    },
+    {
+      "eligible_particles": 0,
+      "lifecycle": "held",
+      "missing_terminal_events": 0,
+      "model_weight": 0.0,
+      "particles": 0,
+      "quantile_meaning": "unweighted computational-particle quantiles",
+      "time_s_quantiles_p10_p50_p90": null,
+      "weighted_mean_time_s": null
+    }
+  ],
+  "verification": {
+    "content_files": {
+      "context.h5": "sha256:785fbf460b8a36ef5725f25c267f74fb3c629dc4aaf68dfbc4551bf615bf7928",
+      "final.h5": "sha256:43447d3837b1d22d1c44713d4ec3841fc7de7f27ed48dee280c93334d6cfa652",
+      "segments/epoch-000000.h5": "sha256:abb6cabec4acd67465064603b01208f9f8d4f8094ea6d5ac28065b164bae71c5"
+    },
+    "scope": "all_payload_file_bytes",
+    "semantics": "SHA-256 checked on the same open handle as each read; no guarantee against concurrent in-place writes."
+  }
+}

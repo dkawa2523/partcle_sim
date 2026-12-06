@@ -1,0 +1,13 @@
+case_key,variant,case,diameter_nm,trajectory_rows,trajectory_columns,particles,stored_times,duplicate_keys,required_nulls,infinite_values,state_errors,release_matches,final_matches,active,frozen,stuck,escaped,grid_rows,grid_rows_all_nan,mesh_field_rows,declared_validation_non_pass
+formal_iondrag_image_minimal_corrected/caseA_100nm,formal_iondrag_image_minimal_corrected,A,100,34727,86,287,121,0,1008,0,0,True,True,209,0,56,22,90601,0,33449,0
+formal_iondrag_image_minimal_corrected/caseA_10nm,formal_iondrag_image_minimal_corrected,A,10,34727,86,287,121,0,5355,0,0,True,True,192,0,0,95,90601,0,33449,0
+formal_iondrag_image_minimal_corrected/caseA_30nm,formal_iondrag_image_minimal_corrected,A,30,34727,86,287,121,0,2009,0,0,True,True,254,0,0,33,90601,0,33449,0
+formal_iondrag_image_minimal_corrected/caseP_100nm,formal_iondrag_image_minimal_corrected,P,100,34727,85,287,121,0,0,0,0,True,True,260,0,27,0,90601,0,33449,0
+formal_iondrag_image_minimal_corrected/caseP_10nm,formal_iondrag_image_minimal_corrected,P,10,34727,85,287,121,0,0,0,0,True,True,287,0,0,0,90601,0,33449,0
+formal_iondrag_image_minimal_corrected/caseP_30nm,formal_iondrag_image_minimal_corrected,P,30,34727,85,287,121,0,0,0,0,True,True,287,0,0,0,90601,0,33449,0
+formal_iondrag_theory_consistent/caseA_100nm,formal_iondrag_theory_consistent,A,100,34727,86,287,121,0,17227,0,0,True,True,51,0,56,180,90601,0,33449,0
+formal_iondrag_theory_consistent/caseA_10nm,formal_iondrag_theory_consistent,A,10,34727,86,287,121,0,24206,0,0,True,True,11,0,0,276,90601,0,33449,0
+formal_iondrag_theory_consistent/caseA_30nm,formal_iondrag_theory_consistent,A,30,34727,86,287,121,0,20664,0,0,True,True,51,0,0,236,90601,0,33449,0
+formal_iondrag_theory_consistent/caseP_100nm,formal_iondrag_theory_consistent,P,100,34727,85,287,121,0,0,0,0,True,True,287,0,0,0,90601,0,33449,0
+formal_iondrag_theory_consistent/caseP_10nm,formal_iondrag_theory_consistent,P,10,34727,85,287,121,0,0,0,0,True,True,287,0,0,0,90601,0,33449,0
+formal_iondrag_theory_consistent/caseP_30nm,formal_iondrag_theory_consistent,P,30,34727,85,287,121,0,0,0,0,True,True,287,0,0,0,90601,0,33449,0

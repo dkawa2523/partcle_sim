@@ -1,0 +1,984 @@
+{
+  "scope": "2026-11-26 A/P each50000 real XYZ spot transport and matched RZ projection; new24 executions and saved-result scientific evaluation",
+  "completed_utc": "2026-11-26T11:33:32.228399+00:00",
+  "git": {
+    "branch": "feature/rz-xyz-static-20261126",
+    "head": "d8d8bbf9c02939d6e283fe016244bf4b2c16e342",
+    "source_identity": "pre-existing dirty source retained; frozen77 byte map is authoritative for these runs"
+  },
+  "source_guard": {
+    "files": 77,
+    "before_after_current_equal": true,
+    "map_file": ".artifacts\\spot_ap_50000_20261126\\source_after.json"
+  },
+  "plan_sha256": "7957d9db667a8225149fba5d80bd01c80478e3ea3e6941ae1968f771e69b584b",
+  "evidence_python": {
+    "analyze_comparison.py": "555fdc0cfed248d80a5b8810614ccd6d16caf0fe960457937efd184acfcbff6b",
+    "analyze_resolution.py": "8da8f5d4231fda4be1e3436fab033cd7e898c16f128661b298e06ee950c0ea1b",
+    "prepare_cases.py": "d96e4ef3dbc37ec84f3ece7bb5ee687fc0acb4605b6c0a4f7cd67edaabe926ac"
+  },
+  "run_totals": {
+    "result_sets": 24,
+    "kinds": {
+      "main": 4,
+      "deterministic": 4,
+      "pilot": 16
+    },
+    "particle_runs_not_unique_particles": 233792,
+    "failure_events": 0,
+    "executed_worker_counts": [
+      8
+    ]
+  },
+  "result_bindings": [
+    {
+      "case_id": "caseA_rz_main_h0p5us_d2",
+      "kind": "main",
+      "mode": "rz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\main\\rz\\h0p5us_d2\\result",
+      "manifest_sha256": "72de961b2750f7efffc1f65beaf5daf260d273210e3273160ca77df8493ea8aa",
+      "case_file_hash": "sha256:ed85853457c6e1487f28e71b6e3398f1384fabf1a4ada0bf916d15a820a8f6ea",
+      "data_content_hash": "sha256:27636bf327766726e90d0e5565265353bd2673de2c06ee519ecd964e6044aa0a",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 91958,
+        "failure_events": 0,
+        "frame_rows": 5492449,
+        "frames": 121,
+        "macro_steps": 60000,
+        "particles": 50000,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 50000,
+        "series": 60000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 5914,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 44086
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseA_rz_deterministic_h0p5us_no_noise_specular",
+      "kind": "deterministic",
+      "mode": "rz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\deterministic\\rz\\h0p5us_no_noise_specular\\result",
+      "manifest_sha256": "0a417b024cff6d337980fba01c2abbd39beb35dfca0fe1ba2d460b3b30581cec",
+      "case_file_hash": "sha256:f9611b7707efe2d9190754ff6bfcb47f119dd7351c07710b2ced9500a834faf6",
+      "data_content_hash": "sha256:ae260347a59d69a7a73717c77d6a050a919c6c7fda8afaed39652e48299bdcea",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 0,
+        "failure_events": 0,
+        "frame_rows": 3072,
+        "frames": 12,
+        "macro_steps": 20,
+        "particles": 256,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 256,
+        "series": 20
+      },
+      "lifecycle_counts": {
+        "active": 256,
+        "escaped": 0,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 0
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseA_rz_pilot_h1us_d2",
+      "kind": "pilot",
+      "mode": "rz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\pilot\\rz\\h1us_d2\\result",
+      "manifest_sha256": "14148d3a4ae5d51a64cc9f2f5730431e2748f5065bc6faaaacca78eff4f47bc8",
+      "case_file_hash": "sha256:e970083176170d9b98c8b89fd9080c527327de66dabc33f5508d25d11ee1815f",
+      "data_content_hash": "sha256:b5d6624fb1a70d7116136d6f33f860b20dfd986d5fcf5c175e8779f43679e94b",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3823,
+        "failure_events": 0,
+        "frame_rows": 179596,
+        "frames": 96,
+        "macro_steps": 5000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 5000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 249,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1799
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseA_rz_pilot_h0p5us_d2",
+      "kind": "pilot",
+      "mode": "rz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\pilot\\rz\\h0p5us_d2\\result",
+      "manifest_sha256": "30a7811d136a1179a2fd0c3a4c6b75bd643d11af60f988ad2b3c5994aa7ba836",
+      "case_file_hash": "sha256:756d984787ef564afcd268ba723c706246ce7ec153c55b81b5b38286666b6d60",
+      "data_content_hash": "sha256:85596671b43604d15d08e699be996e559a96570c7185e910d9d2be3b158e584b",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3873,
+        "failure_events": 0,
+        "frame_rows": 181377,
+        "frames": 96,
+        "macro_steps": 10000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 10000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 223,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1825
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseA_rz_pilot_h0p25us_d2",
+      "kind": "pilot",
+      "mode": "rz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\pilot\\rz\\h0p25us_d2\\result",
+      "manifest_sha256": "54d863ed43fc28d51bdf95b15ddadd31a7c946be2b5d9f73fe6e8ffe49ea2c02",
+      "case_file_hash": "sha256:6d31008aec4c41c9630d0032e9ef1389968dca590dea6895edd8b2cba3465bcf",
+      "data_content_hash": "sha256:cdff2dd15b2118072d714861db11876acb574d2bbf1bab06c0b824ff0610d57a",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3839,
+        "failure_events": 0,
+        "frame_rows": 180813,
+        "frames": 96,
+        "macro_steps": 20000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 20000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 231,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1817
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseA_xyz_main_h0p5us_d2",
+      "kind": "main",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\main\\xyz\\h0p5us_d2\\result",
+      "manifest_sha256": "c3c96566f815512a9222780316c25533ccb7b62ac55c428725c73020c1044fea",
+      "case_file_hash": "sha256:534d022710e3e74a2c209e0ee078310cb0fb7d2b843a195f2fc5128a84154a34",
+      "data_content_hash": "sha256:f58ba0008e3e2036af539fac2553181f308d9c5b64e6cec742482e3a69904bf6",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 90334,
+        "failure_events": 0,
+        "frame_rows": 5394744,
+        "frames": 121,
+        "macro_steps": 60000,
+        "particles": 50000,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 50000,
+        "series": 60000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 6945,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 43055
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseA_xyz_deterministic_h0p5us_no_noise_specular",
+      "kind": "deterministic",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\deterministic\\xyz\\h0p5us_no_noise_specular\\result",
+      "manifest_sha256": "e89872923e6f0b1b8a605d172945d2f84e5cb6fa413b09831ffb76b342710a3a",
+      "case_file_hash": "sha256:a67fe35047396e8f13a1502cea850fe72262e48253642d5a08baac5c433b62af",
+      "data_content_hash": "sha256:3996f58aede0651f21135cf4251fb0a562d667d6331679bf395cb80d4394a189",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 0,
+        "failure_events": 0,
+        "frame_rows": 3072,
+        "frames": 12,
+        "macro_steps": 20,
+        "particles": 256,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 256,
+        "series": 20
+      },
+      "lifecycle_counts": {
+        "active": 256,
+        "escaped": 0,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 0
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseA_xyz_pilot_h1us_d2",
+      "kind": "pilot",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\pilot\\xyz\\h1us_d2\\result",
+      "manifest_sha256": "a5c1cf97844f5e7cf5c404e1f8e68708b59d89f69be0ab9793b789ed975f99bf",
+      "case_file_hash": "sha256:694419b95d5f371317a2cadcc9c06f19df01a9b6340317cd3f0d4e5c650d47fa",
+      "data_content_hash": "sha256:fad92ab177b6ba85c0e9c368012749dba0c79dd0522486b050a46e1c405ad5af",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3782,
+        "failure_events": 0,
+        "frame_rows": 174974,
+        "frames": 96,
+        "macro_steps": 5000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 5000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 310,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1738
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseA_xyz_pilot_h0p5us_d2",
+      "kind": "pilot",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\pilot\\xyz\\h0p5us_d2\\result",
+      "manifest_sha256": "3eee8b2d2b6a15809e179d8026ab31a8a4e806953625029adeca21e3e7749312",
+      "case_file_hash": "sha256:02652d830939c6bc568c5c8907f480b4fce2452e0ef74a3fea3b290ecad3a304",
+      "data_content_hash": "sha256:6a4bcb99ac4d59978733ee54d301dba70926d30014162f3ddd88a175a059ad3d",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3734,
+        "failure_events": 0,
+        "frame_rows": 174730,
+        "frames": 96,
+        "macro_steps": 10000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 10000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 316,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1732
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseA_xyz_pilot_h0p25us_d2",
+      "kind": "pilot",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\pilot\\xyz\\h0p25us_d2\\result",
+      "manifest_sha256": "3a6116938d2aa3ffb0dd5fbe0a7171fa3ea86d19308b12d38c614f19ba5041a3",
+      "case_file_hash": "sha256:0939712f60848273c3f0e47156e3c290b0d5896763bd90fe7d12bc9ff021616b",
+      "data_content_hash": "sha256:e286dcaa46c14e2e3d9a36600bd59eeb7b380143625aeb4c70a3c622d2a38f8e",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3763,
+        "failure_events": 0,
+        "frame_rows": 174570,
+        "frames": 96,
+        "macro_steps": 20000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 20000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 317,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1731
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseA_xyz_pilot_h0p25us_d3",
+      "kind": "pilot",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\pilot\\xyz\\h0p25us_d3\\result",
+      "manifest_sha256": "dfc054dd9c682ad380be6d70df2351943a93d8af3fc06a2848b826ddfa36ab3d",
+      "case_file_hash": "sha256:4a36f2d837e009f2963c64c6c83d72a30611ef3f10b16095a88e6c0e58087e54",
+      "data_content_hash": "sha256:50513954c061b4a28f405b52aea03b5c717b68720c88437647504eee9093543f",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3763,
+        "failure_events": 0,
+        "frame_rows": 174570,
+        "frames": 96,
+        "macro_steps": 20000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 20000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 317,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1731
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseA_xyz_pilot_h0p25us_d4",
+      "kind": "pilot",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\pilot\\xyz\\h0p25us_d4\\result",
+      "manifest_sha256": "f1b56b75ac36be09e098b8d75831b2a71c748b2ea6a0497397a03ce341303438",
+      "case_file_hash": "sha256:352d7549d973c69a59f76ec724918249dcf54f23f6c0bc3626c0bc1d7a3f4dd6",
+      "data_content_hash": "sha256:7079eff179e1f9e6dca3f876539980aa0cc632824b8e5ca75c316adcb3e1f5c9",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3763,
+        "failure_events": 0,
+        "frame_rows": 174570,
+        "frames": 96,
+        "macro_steps": 20000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 20000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 317,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1731
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseP_rz_main_h0p5us_d2",
+      "kind": "main",
+      "mode": "rz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\main\\rz\\h0p5us_d2\\result",
+      "manifest_sha256": "e54b219e6280d3b3fcf3b1b69062f28ffb1f39323ae6e73ca2d62114f17366f9",
+      "case_file_hash": "sha256:5111f24b3c15a57a87f6edf153cdfec7316a992faf1dd4035dca6dba7332384c",
+      "data_content_hash": "sha256:dc1e1422116389fe2bc263e550edab69ea6ef6c9c60a0dec9cc5cbecdbee1e0a",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 92100,
+        "failure_events": 0,
+        "frame_rows": 5506177,
+        "frames": 121,
+        "macro_steps": 60000,
+        "particles": 50000,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 50000,
+        "series": 60000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 5779,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 44221
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseP_rz_deterministic_h0p5us_no_noise_specular",
+      "kind": "deterministic",
+      "mode": "rz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\deterministic\\rz\\h0p5us_no_noise_specular\\result",
+      "manifest_sha256": "868f4add7205818c7d1b37777d86ab09d0a228575560b2bb72ea112c849e0903",
+      "case_file_hash": "sha256:d0cfae3b8039bc5fb2e7acd4ac4b3df207b29565a937456a87037fe4856bb657",
+      "data_content_hash": "sha256:50d2fc44e34883db8039b08d224197459acd6002abe5b8d94bd66ba313cfd167",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 0,
+        "failure_events": 0,
+        "frame_rows": 3072,
+        "frames": 12,
+        "macro_steps": 20,
+        "particles": 256,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 256,
+        "series": 20
+      },
+      "lifecycle_counts": {
+        "active": 256,
+        "escaped": 0,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 0
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseP_rz_pilot_h1us_d2",
+      "kind": "pilot",
+      "mode": "rz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\pilot\\rz\\h1us_d2\\result",
+      "manifest_sha256": "fc5715d16690e763bad726887ebdbc2f57fdc962467093df0477205852127587",
+      "case_file_hash": "sha256:0c7b454e695faba6ca19c4bae3d1c5ad0789c39d07b66f01352624d9d3e52cf2",
+      "data_content_hash": "sha256:2261b5ac25384451eebadd3875f0a2f943e9a7579efd3dc6768b32b6b24e0fb8",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3855,
+        "failure_events": 0,
+        "frame_rows": 180214,
+        "frames": 96,
+        "macro_steps": 5000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 5000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 238,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1810
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseP_rz_pilot_h0p5us_d2",
+      "kind": "pilot",
+      "mode": "rz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\pilot\\rz\\h0p5us_d2\\result",
+      "manifest_sha256": "d2b95a01c90b3af4377ddb5a17f1c7e4012af0814a21efc5a5d8a1f2bcdd1954",
+      "case_file_hash": "sha256:61c673e8b1efff2afb8e38d7521782109e75fcf21220ac0ffc786319f624208a",
+      "data_content_hash": "sha256:94069858a2dc81bacba0e3051f7d21a5653ab4be7dddb0498b32f218eebfed0f",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3877,
+        "failure_events": 0,
+        "frame_rows": 181128,
+        "frames": 96,
+        "macro_steps": 10000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 10000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 228,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1820
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseP_rz_pilot_h0p25us_d2",
+      "kind": "pilot",
+      "mode": "rz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\pilot\\rz\\h0p25us_d2\\result",
+      "manifest_sha256": "3827dc40644973cdcdfd5bf9039c0da0cee2fd185bd878b1e387dca3b954a242",
+      "case_file_hash": "sha256:b0b0439b169939bcfadb826245cfdb8c5efd2450586c1a1b47db2746f0ec1ae7",
+      "data_content_hash": "sha256:aa9102f3e3117dedc18f72db7a442c7c37d3cf36d4342cc690dcceb92b0339bc",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3857,
+        "failure_events": 0,
+        "frame_rows": 181426,
+        "frames": 96,
+        "macro_steps": 20000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 20000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 224,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1824
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseP_xyz_main_h0p5us_d2",
+      "kind": "main",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\main\\xyz\\h0p5us_d2\\result",
+      "manifest_sha256": "d66b72242e380c3f1a55b8665833d4a5ef59ecf02548c439327c03f011ae0633",
+      "case_file_hash": "sha256:7a5221655bf9e42c167c0f27da23355fd1fe9afabbe0473ff8e670f5940fe85d",
+      "data_content_hash": "sha256:9671c469fb8fe4772248a579de78e65db3e2dfb773858440f6727bf2be7f1804",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 90582,
+        "failure_events": 0,
+        "frame_rows": 5414857,
+        "frames": 121,
+        "macro_steps": 60000,
+        "particles": 50000,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 50000,
+        "series": 60000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 6731,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 43269
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseP_xyz_deterministic_h0p5us_no_noise_specular",
+      "kind": "deterministic",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\deterministic\\xyz\\h0p5us_no_noise_specular\\result",
+      "manifest_sha256": "8ec5a5155e075c05edab4e77433ee24da4a11f61a913eb2afda09635b9508545",
+      "case_file_hash": "sha256:5f9ff8e2806065a81015fdf1ab9e2e4b84f5b13e219798d50968407fa4c1d9c9",
+      "data_content_hash": "sha256:1fb52c46828d0412965f905647aab0b99de91086073aef6d7448f9097fc54826",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 0,
+        "failure_events": 0,
+        "frame_rows": 3072,
+        "frames": 12,
+        "macro_steps": 20,
+        "particles": 256,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 256,
+        "series": 20
+      },
+      "lifecycle_counts": {
+        "active": 256,
+        "escaped": 0,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 0
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseP_xyz_pilot_h1us_d2",
+      "kind": "pilot",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\pilot\\xyz\\h1us_d2\\result",
+      "manifest_sha256": "c36852bf2aa0f02f74414927a3ea7bc972c6cbde3b504f10cb9b437f25144ef4",
+      "case_file_hash": "sha256:d13cf6d7b749b0aa87bbaa3bd38914d503101232fd756b726916f61a5bb52025",
+      "data_content_hash": "sha256:fec282a0c552977e49b5e98ceeaba90f2cc822513ca4ca4385ebf3bde096b0f2",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3782,
+        "failure_events": 0,
+        "frame_rows": 176146,
+        "frames": 96,
+        "macro_steps": 5000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 5000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 292,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1756
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseP_xyz_pilot_h0p5us_d2",
+      "kind": "pilot",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\pilot\\xyz\\h0p5us_d2\\result",
+      "manifest_sha256": "a229d6a9d7215178e5e38bc34e7f299f994dccc9a0d5cbba05700b0312122659",
+      "case_file_hash": "sha256:c68b5d511e2da8d976289e052430e7450aef7e01b1433ed62b7e52b1d573d404",
+      "data_content_hash": "sha256:c71944d4d3969cb4b33218e3f4f87d9f36c5c8cd97ddc5fe08a0159e1116688a",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3756,
+        "failure_events": 0,
+        "frame_rows": 176521,
+        "frames": 96,
+        "macro_steps": 10000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 10000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 291,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1757
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseP_xyz_pilot_h0p25us_d2",
+      "kind": "pilot",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\pilot\\xyz\\h0p25us_d2\\result",
+      "manifest_sha256": "2c72b9b944ab5164a1fab8411b4b78c28753142290beab76b23d5db2427723bf",
+      "case_file_hash": "sha256:905bfce0987658bd2eb2a79c9e96fd9c181467479ea8fc95347f45769c298122",
+      "data_content_hash": "sha256:36504bcc81a6a41483e46f49edd1b7dab1d1d98cc7dc97c4ca282f8972b246c4",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3748,
+        "failure_events": 0,
+        "frame_rows": 175558,
+        "frames": 96,
+        "macro_steps": 20000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 20000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 306,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1742
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseP_xyz_pilot_h0p25us_d3",
+      "kind": "pilot",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\pilot\\xyz\\h0p25us_d3\\result",
+      "manifest_sha256": "bf94e4bc8b2a1128dc679f08f33edf284e4564bcfe0a8c39a47aee29ff9c6879",
+      "case_file_hash": "sha256:1c066b659977a9dd0127bee46c1dd0ebf93b2ffc8ae4322fccd3d19ad89f98fe",
+      "data_content_hash": "sha256:1de7a163704ecc4545ed56eb6bc1a8d4cfd9586874921f6eb720393ce4892ff9",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3748,
+        "failure_events": 0,
+        "frame_rows": 175558,
+        "frames": 96,
+        "macro_steps": 20000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 20000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 306,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1742
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    },
+    {
+      "case_id": "caseP_xyz_pilot_h0p25us_d4",
+      "kind": "pilot",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\pilot\\xyz\\h0p25us_d4\\result",
+      "manifest_sha256": "839bdd24ff96bf69aa0584ef6664e974fa29a2130e19164c8df9be276a4ce075",
+      "case_file_hash": "sha256:7ee2fb3d4c19e108a5f27bf67187edfd0845bb6accc20fbd2d0624b2341073a1",
+      "data_content_hash": "sha256:fc3f4178f43e04ecf66cad46b1d92d58d351b16e4be4dca3aa9e9dad4a016913",
+      "status": "complete",
+      "counts": {
+        "boundary_events": 3748,
+        "failure_events": 0,
+        "frame_rows": 175558,
+        "frames": 96,
+        "macro_steps": 20000,
+        "particles": 2048,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 2048,
+        "series": 20000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 306,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 1742
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      }
+    }
+  ],
+  "artifacts": {
+    "inventory.json": "c2dc5295b8dd26e3e737d19c7f55c6146735cbbd994307fa5ddc6244d19ec4e3",
+    "source_before.json": "9adaca187fc9649366db1e779cd777175aa442940c158d720034beab1fc31a7b",
+    "source_after.json": "d14deb9715ccd5ce59027ade815ce00b00f6045b77b263642965c69b90cd8274",
+    "performance_main.json": "1deb71c07a4d4a729492c54e1715d8782ccd28d691be0acfbc282b9a3177fe26",
+    "scales.json": "7a3caeda32a46e34b564dbd8e52f7b5a763b66a46a714067d393a00c718a234b",
+    "main_source_field_retention_review.json": "bb0ead8d213c2e8d8811c17a7cd7532176a254f4e8651b9edbf46b3f354a522d",
+    "resolution_final.json": "436f7724c1df52ac73df1ba5f44da7ec4921911bbfbc05311ad9250da369b494",
+    "comparison_final/comparison.json": "1b998339e10296a7e04e566eb4ea2300849d45cc5e5f603197de4cb553ea59df",
+    "comparison_final/readout_excerpt.json": "ca2e12793c453c7206dbf8eaa895036e11d922072953f8770397b4418519379e",
+    "pilot_execution_A/batch_status.json": "6ed77e9d0564e145166c849625c02a03d2d8dd4fa6ef6fa33b58ff0d014eb155",
+    "pilot_execution_P/summary.json": "82e77aec6eeba4a7d4fd3e8f5265494057e41993a755baac30b759015245299f",
+    "prefix_final_state_identity.json": "9bfd27ff79cf7910f03d9d669686dea83c787740985b4529dae11f39488a4d17"
+  },
+  "checks": {
+    "main_public_inspect_verify": [
+      "main_A_rz_inspect.json",
+      "main_A_xyz_inspect.json",
+      "main_P_rz_inspect.json",
+      "main_P_xyz_inspect.json"
+    ],
+    "main_public_analyze": true,
+    "xyz_public_view_generated": true,
+    "all24_result_content_and_execution_binding": "analysis consumers and individual public result verification; resolution_final.json retains actual per-run evidence",
+    "ruff_check": "passed",
+    "ruff_format_check": "passed",
+    "readme_local_links_checked": 20,
+    "static_images_viewed_by_root": [
+      "population_outcomes.png",
+      "xyz_spot_capture_xy.png",
+      "caseP_rz_active_panels.png"
+    ],
+    "interactive_browser_qa": false,
+    "production_tests_repeated_for_this_data_only_task": false,
+    "final_report_sha256": "72d85e7c07fdb873291720c4bfe962360ca327cf5d9eaac04d490dcad651d408"
+  },
+  "independent_review": {
+    "source_producer_and_initial_join": "evaluation_design; native particle_id144 semantics clarified in report",
+    "comparison_reducer_math": "source_audit independently reviewed analytical/coverage definitions",
+    "numerical_consumer_and_actual_json": "visual_preflight and source_audit independently reviewed",
+    "final_report": "visual_preflight; source_audit corrected prepare versus executed memory-plan labeling",
+    "required_corrections_resolved": [
+      "source particle_id144 distinguished from source group",
+      "publication prepare and actual-run memory plans distinguished",
+      "noise-free control restricted to all-active zero-event regime"
+    ],
+    "final_numerical_report": "visual_preflight reviewed fully integrated section4 against actual resolution_final.json; no required fixes remain"
+  },
+  "qualification": {
+    "absolute_numerical_error_bound": "NOT_TESTED",
+    "formal_convergence_order": "NOT_TESTED",
+    "native_3d_parity": "NOT_TESTED",
+    "physical_validation": "NOT_TESTED"
+  },
+  "purpose_verdict": "Observed same-order transport and dimensional redistribution; exact2pp capture effect, all CDF differences and full50000 numerical convergence are not certified; no fitted tolerance or noise adjustment",
+  "limits": [
+    "Comparison is fresh solver XYZ versus solver RZ using existing A/P field/model lineage, not a new matching native50000 COMSOL solve",
+    "One runtime seed; fixed2048-prefix h/path sensitivity is not an absolute full-cohort numerical error bound",
+    "Model weights/counts and numerical sticking, no physical source rate/adhesion/experimental validation",
+    "Data artifacts are local untracked execution evidence, not included automatically in a repository clone"
+  ]
+}

@@ -73,6 +73,9 @@ A saved-knot diagnostic cannot discover a pulse between observations or certify 
 ## Identity and use
 
 The producer binds source/config/content identity, field lineage, layouts, selected norms and resources.
+Each resampled field's `source_field_identity` binds its values, time knots, metadata, actual layout topology/support
+and coordinate system through the canonical `field_identity` owner. The target `layout_sha256` identifies that
+layout alone; it is not a field or whole-bundle identity.
 Explicit `derived_field_generations` provenance is preserved and checked before publication;
 retained coefficient groups cannot silently lose their declared primitive/property dependencies.
 This does not infer relationships for independent prescribed fields or regenerate physical coefficients.

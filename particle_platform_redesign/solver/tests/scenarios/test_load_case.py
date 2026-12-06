@@ -425,12 +425,12 @@ def test_typed_trajectory_schedule_is_strict_and_normalized(tmp_path: Path) -> N
 @pytest.mark.parametrize(
     "trajectories",
     [
-        {"selection": "all", "schedule": {"times_s": [0.0]}},
+        {"selection": "all", "schedule": {"unknown_times_s": [0.0]}},
         {"selection": "all", "schedule": {"explicit_times_s": [0.25, 0.25]}},
         {"selection": "all", "schedule": {"explicit_times_s": [-0.1, 0.5]}},
-        {"selection": "ids", "schedule": {"explicit_times_s": [0.5]}},
+        {"selection": "unsupported", "schedule": {"explicit_times_s": [0.5]}},
     ],
-    ids=("old-key", "duplicate", "outside-interval", "unsupported-selection"),
+    ids=("unknown-key", "duplicate", "outside-interval", "unsupported-selection"),
 )
 def test_invalid_trajectory_schedule_is_rejected(
     tmp_path: Path, trajectories: dict[str, object]
@@ -487,7 +487,6 @@ def test_null_probe_schedule_is_disabled(tmp_path: Path) -> None:
         {"particle_ids": [2**63], "schedule": {"explicit_times_s": [0.5]}},
         {"particle_ids": [42], "schedule": {"explicit_times_s": [0.5, 0.5]}},
         {"particle_ids": [42], "schedule": {"explicit_times_s": [1.1]}},
-        {"particle_ids": [42], "schedule": {"times_s": [0.5]}},
     ],
     ids=(
         "empty-ids",
@@ -497,7 +496,6 @@ def test_null_probe_schedule_is_disabled(tmp_path: Path) -> None:
         "id-overflow",
         "duplicate-time",
         "outside-interval",
-        "old-time-key",
     ),
 )
 def test_invalid_probe_schedule_is_rejected(tmp_path: Path, probes: dict[str, object]) -> None:
@@ -512,15 +510,15 @@ def test_invalid_probe_schedule_is_rejected(tmp_path: Path, probes: dict[str, ob
         load_case(yaml_path)
 
 
-def test_old_optional_result_flags_and_missing_motion_are_rejected(tmp_path: Path) -> None:
+def test_output_rejects_unknown_keys_and_motion_is_required(tmp_path: Path) -> None:
     data_path = tmp_path / "case.h5"
     info = write(data_path, _bundle())
     document = yaml.safe_load(_case_yaml("case.h5", info.content_hash))
-    document["output"]["events"] = True
-    with_flags = tmp_path / "with-flags.yaml"
-    with_flags.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
+    document["output"]["unknown_option"] = True
+    unknown_output = tmp_path / "unknown-output.yaml"
+    unknown_output.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
     with pytest.raises(CaseError):
-        load_case(with_flags)
+        load_case(unknown_output)
 
     document = yaml.safe_load(_case_yaml("case.h5", info.content_hash))
     del document["motion"]

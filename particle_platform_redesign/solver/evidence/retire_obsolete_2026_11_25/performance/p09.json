@@ -1,0 +1,570 @@
+{
+  "benchmark": "p09_load_prepare_runtime_memory_v1",
+  "captured_at_utc": "2026-11-25T00:32:31.428652+00:00",
+  "conditions": {
+    "case_materialization_in_measured_scope": false,
+    "fresh_process_note": "fresh means a new Python process; filesystem caches are not flushed",
+    "memory_limit_mb": 4096,
+    "modes": [
+      "fresh",
+      "warm"
+    ],
+    "particle_counts": [
+      32
+    ],
+    "repeats": 1,
+    "scopes": [
+      "load",
+      "prepare",
+      "run"
+    ],
+    "warmup_runs_for_warm_mode": 1
+  },
+  "identity": {
+    "by_particle_count": {
+      "32": {
+        "exact_match": true,
+        "observations_compared": 2,
+        "semantic_result_sha256": "sha256:fc7f92d15b8c75e6aa25106ff6db8875b74fb8c34fecc5364347ce00f86754d7"
+      }
+    },
+    "definition": "stable manifest semantics plus final/events/series/frames/probes; timing and RSS excluded"
+  },
+  "interpretation": {
+    "prepare_scope": "prepare is an internal characterization of the production engine, not a public API or compatibility contract",
+    "rss": "OS process high-water RSS includes Python, native libraries, and HDF5; it is distinct from the solver-owned array memory plan",
+    "timing": "absolute seconds are descriptive and never a CI threshold"
+  },
+  "machine": {
+    "chamber_particles": "0.5.0",
+    "h5py": "3.16.0",
+    "logical_cpu_count": 20,
+    "machine": "AMD64",
+    "numpy": "2.5.3",
+    "peak_rss_source": "Windows GetProcessMemoryInfo",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+    "python": "3.12.13",
+    "uv_lock_sha256": "sha256:98e11cd5d326044f3a85d85e254ba92ffc558b9a67eaf0d57bff175394cc63b5"
+  },
+  "non_gating": true,
+  "observations": [
+    {
+      "algorithms": {},
+      "case_artifact_bytes": 26936,
+      "identity": {
+        "case_file_hash": "sha256:820ca38ed98a4582c3572a15eda96e512a8afb6dc03969c9b8c1bd3dca419d18",
+        "data_content_hash": "sha256:dc8fbff949a6d2234424953bc0a43ac1ae98cfa57f0240565a79bb15796482bf"
+      },
+      "memory": {
+        "additional_process_high_water_bytes": 3395584,
+        "measurement_source": "Windows GetProcessMemoryInfo",
+        "peak_rss_after_measured_scope_bytes": 90062848,
+        "peak_rss_before_measured_scope_bytes": 86667264,
+        "rss_after_measured_scope_bytes": 90062848,
+        "rss_before_measured_scope_bytes": 86667264,
+        "solver_memory_plan": null
+      },
+      "mode": "fresh",
+      "particle_count": 32,
+      "repeat": 0,
+      "result_artifact_bytes": 0,
+      "result_artifact_bytes_per_particle": 0.0,
+      "scope": "load",
+      "semantic_result_sha256": null,
+      "timing_s": {
+        "load_case_s": 0.0127874999307096
+      }
+    },
+    {
+      "algorithms": {},
+      "case_artifact_bytes": 26936,
+      "identity": {
+        "case_file_hash": "sha256:820ca38ed98a4582c3572a15eda96e512a8afb6dc03969c9b8c1bd3dca419d18",
+        "data_content_hash": "sha256:dc8fbff949a6d2234424953bc0a43ac1ae98cfa57f0240565a79bb15796482bf"
+      },
+      "memory": {
+        "additional_process_high_water_bytes": 3481600,
+        "measurement_source": "Windows GetProcessMemoryInfo",
+        "peak_rss_after_measured_scope_bytes": 90341376,
+        "peak_rss_before_measured_scope_bytes": 86859776,
+        "rss_after_measured_scope_bytes": 90341376,
+        "rss_before_measured_scope_bytes": 86859776,
+        "solver_memory_plan": {
+          "certificate_work_bytes_per_particle": 0,
+          "components": {
+            "active_index": 256,
+            "canonical_data": 3560,
+            "field_runtime": 8,
+            "geometry_query_scratch": 16,
+            "output_buffer": 288,
+            "particle_schedule": 4096,
+            "physics_runtime": 512,
+            "prepared_geometry": 96,
+            "probe_index": 0,
+            "replay_work": 0,
+            "resident_state": 3232,
+            "result_context_validation": 100,
+            "safety_margin": 396481,
+            "slab_certificate_work": 0,
+            "slab_dense_path": 0,
+            "slab_event_staging": 0,
+            "slab_event_work": 0,
+            "slab_failure_staging": 1664,
+            "slab_proposal_replay_work": 0,
+            "slab_proposal_scratch": 12288,
+            "slab_release_work": 0,
+            "slab_stage_composition_work": 0,
+            "slab_stochastic_tree_work": 0,
+            "writer_reserve": 3145728
+          },
+          "dense_path_bytes_per_particle": 0,
+          "event_candidate_capacity": 0,
+          "event_staging_bytes_per_row": 0,
+          "event_staging_capacity": 0,
+          "event_staging_fixed_bytes": 0,
+          "event_work_bytes_per_particle": 0,
+          "failure_staging_bytes_per_particle": 52,
+          "field_preparation_transient_bytes": 0,
+          "geometry_preparation_transient_bytes": 1024,
+          "limit_bytes": 4294967296,
+          "phase_peaks": {
+            "load_case": 69096,
+            "prepare": 78928,
+            "run": 3568325
+          },
+          "planned_bytes": 3568325,
+          "proposal_replay_work_bytes_per_particle": 0,
+          "release_work_bytes_per_particle": 0,
+          "replay_work_bytes": 0,
+          "revision": "solver_owned_memory_plan_v26",
+          "runtime_layout_revision": "resident_soa_process_slab_v14",
+          "scratch_bytes_per_particle": 384,
+          "semantics": "predicted peak of solver-owned arrays; not process RSS",
+          "slab_particles": 32,
+          "stage_composition_work_bytes_per_particle": 0,
+          "stochastic_tree_work_bytes_per_particle": 0,
+          "worker_count": 1
+        }
+      },
+      "mode": "fresh",
+      "particle_count": 32,
+      "repeat": 0,
+      "result_artifact_bytes": 0,
+      "result_artifact_bytes_per_particle": 0.0,
+      "scope": "prepare",
+      "semantic_result_sha256": null,
+      "timing_s": {
+        "load_case_s": 0.011917300056666136,
+        "prepare_s": 0.0011028998997062445
+      }
+    },
+    {
+      "algorithms": {
+        "boundary_algorithm_revision": null,
+        "brownian_charge_dense_revision": null,
+        "brownian_composition_revision": null,
+        "brownian_rng_revision": null,
+        "brownian_tree_policy_revision": null,
+        "compiled_cpu_tile_revision": "compiled_cpu_tile_v31",
+        "engine_algorithm_revision": "particle_engine_v64",
+        "event_algorithm_revision": "line_quadratic_curved_capsule_periodic_first_hit_v23",
+        "exponential_midpoint_enclosure_revision": null,
+        "exponential_midpoint_revision": null,
+        "field_location_revision": "field_location_v5",
+        "field_time_revision": "fixed_topology_linear_time_v3",
+        "geometry_algorithm_revision": "line_boundary_capsule_contact_bvh_v8",
+        "joint_ou_revision": null,
+        "joint_ou_split_revision": null,
+        "macro_grid_revision": "fixed_macro_grid_field_knots_v1",
+        "physics_catalog_revision": "declared_primitive_physics_catalog_v25",
+        "physics_runtime_revision": "record_bound_physics_runtime_v26",
+        "required_field_revision": "required_field_value_constraints_v7",
+        "result_algorithm_revision": "committed_content_segmented_result_v8",
+        "rk4_dense_path_revision": null,
+        "rk4_enclosure_revision": null,
+        "rng_algorithm_revision": "philox4x32_10_v2",
+        "source_algorithm_revision": "realized_internal_surface_contact_schedule_v5",
+        "step_proposal_revision": "coupled_fixed_step_proposal_v10",
+        "topology_algorithm_revision": null
+      },
+      "case_artifact_bytes": 26936,
+      "identity": {
+        "case_file_hash": "sha256:820ca38ed98a4582c3572a15eda96e512a8afb6dc03969c9b8c1bd3dca419d18",
+        "data_content_hash": "sha256:dc8fbff949a6d2234424953bc0a43ac1ae98cfa57f0240565a79bb15796482bf"
+      },
+      "memory": {
+        "additional_process_high_water_bytes": 66121728,
+        "measurement_source": "Windows GetProcessMemoryInfo",
+        "peak_rss_after_measured_scope_bytes": 152956928,
+        "peak_rss_before_measured_scope_bytes": 86835200,
+        "rss_after_measured_scope_bytes": 151887872,
+        "rss_before_measured_scope_bytes": 86835200,
+        "solver_memory_plan": {
+          "certificate_work_bytes_per_particle": 0,
+          "components": {
+            "active_index": 256,
+            "canonical_data": 3560,
+            "field_runtime": 8,
+            "geometry_query_scratch": 16,
+            "output_buffer": 288,
+            "particle_schedule": 4096,
+            "physics_runtime": 512,
+            "prepared_geometry": 96,
+            "probe_index": 0,
+            "replay_work": 0,
+            "resident_state": 3232,
+            "result_context_validation": 100,
+            "safety_margin": 396481,
+            "slab_certificate_work": 0,
+            "slab_dense_path": 0,
+            "slab_event_staging": 0,
+            "slab_event_work": 0,
+            "slab_failure_staging": 1664,
+            "slab_proposal_replay_work": 0,
+            "slab_proposal_scratch": 12288,
+            "slab_release_work": 0,
+            "slab_stage_composition_work": 0,
+            "slab_stochastic_tree_work": 0,
+            "writer_reserve": 3145728
+          },
+          "dense_path_bytes_per_particle": 0,
+          "event_candidate_capacity": 0,
+          "event_staging_bytes_per_row": 0,
+          "event_staging_capacity": 0,
+          "event_staging_fixed_bytes": 0,
+          "event_work_bytes_per_particle": 0,
+          "failure_staging_bytes_per_particle": 52,
+          "field_preparation_transient_bytes": 0,
+          "geometry_preparation_transient_bytes": 1024,
+          "limit_bytes": 4294967296,
+          "phase_peaks": {
+            "load_case": 69096,
+            "prepare": 78928,
+            "run": 3568325
+          },
+          "planned_bytes": 3568325,
+          "proposal_replay_work_bytes_per_particle": 0,
+          "release_work_bytes_per_particle": 0,
+          "replay_work_bytes": 0,
+          "revision": "solver_owned_memory_plan_v26",
+          "runtime_layout_revision": "resident_soa_process_slab_v14",
+          "scratch_bytes_per_particle": 384,
+          "semantics": "predicted peak of solver-owned arrays; not process RSS",
+          "slab_particles": 32,
+          "stage_composition_work_bytes_per_particle": 0,
+          "stochastic_tree_work_bytes_per_particle": 0,
+          "worker_count": 1
+        }
+      },
+      "mode": "fresh",
+      "particle_count": 32,
+      "repeat": 0,
+      "result_artifact_bytes": 120400,
+      "result_artifact_bytes_per_particle": 3762.5,
+      "scope": "run",
+      "semantic_result_sha256": "sha256:fc7f92d15b8c75e6aa25106ff6db8875b74fb8c34fecc5364347ce00f86754d7",
+      "timing_s": {
+        "load_case_s": 0.013797200052067637,
+        "open_result_s": 0.015602600062265992,
+        "simulate_s": 0.7284949000459164
+      }
+    },
+    {
+      "algorithms": {},
+      "case_artifact_bytes": 26936,
+      "identity": {
+        "case_file_hash": "sha256:820ca38ed98a4582c3572a15eda96e512a8afb6dc03969c9b8c1bd3dca419d18",
+        "data_content_hash": "sha256:dc8fbff949a6d2234424953bc0a43ac1ae98cfa57f0240565a79bb15796482bf"
+      },
+      "memory": {
+        "additional_process_high_water_bytes": 16384,
+        "measurement_source": "Windows GetProcessMemoryInfo",
+        "peak_rss_after_measured_scope_bytes": 90005504,
+        "peak_rss_before_measured_scope_bytes": 89989120,
+        "rss_after_measured_scope_bytes": 90005504,
+        "rss_before_measured_scope_bytes": 89989120,
+        "solver_memory_plan": null
+      },
+      "mode": "warm",
+      "particle_count": 32,
+      "repeat": 0,
+      "result_artifact_bytes": 0,
+      "result_artifact_bytes_per_particle": 0.0,
+      "scope": "load",
+      "semantic_result_sha256": null,
+      "timing_s": {
+        "load_case_s": 0.0058292001485824585
+      }
+    },
+    {
+      "algorithms": {},
+      "case_artifact_bytes": 26936,
+      "identity": {
+        "case_file_hash": "sha256:820ca38ed98a4582c3572a15eda96e512a8afb6dc03969c9b8c1bd3dca419d18",
+        "data_content_hash": "sha256:dc8fbff949a6d2234424953bc0a43ac1ae98cfa57f0240565a79bb15796482bf"
+      },
+      "memory": {
+        "additional_process_high_water_bytes": 16384,
+        "measurement_source": "Windows GetProcessMemoryInfo",
+        "peak_rss_after_measured_scope_bytes": 90402816,
+        "peak_rss_before_measured_scope_bytes": 90386432,
+        "rss_after_measured_scope_bytes": 90402816,
+        "rss_before_measured_scope_bytes": 90386432,
+        "solver_memory_plan": {
+          "certificate_work_bytes_per_particle": 0,
+          "components": {
+            "active_index": 256,
+            "canonical_data": 3560,
+            "field_runtime": 8,
+            "geometry_query_scratch": 16,
+            "output_buffer": 288,
+            "particle_schedule": 4096,
+            "physics_runtime": 512,
+            "prepared_geometry": 96,
+            "probe_index": 0,
+            "replay_work": 0,
+            "resident_state": 3232,
+            "result_context_validation": 100,
+            "safety_margin": 396481,
+            "slab_certificate_work": 0,
+            "slab_dense_path": 0,
+            "slab_event_staging": 0,
+            "slab_event_work": 0,
+            "slab_failure_staging": 1664,
+            "slab_proposal_replay_work": 0,
+            "slab_proposal_scratch": 12288,
+            "slab_release_work": 0,
+            "slab_stage_composition_work": 0,
+            "slab_stochastic_tree_work": 0,
+            "writer_reserve": 3145728
+          },
+          "dense_path_bytes_per_particle": 0,
+          "event_candidate_capacity": 0,
+          "event_staging_bytes_per_row": 0,
+          "event_staging_capacity": 0,
+          "event_staging_fixed_bytes": 0,
+          "event_work_bytes_per_particle": 0,
+          "failure_staging_bytes_per_particle": 52,
+          "field_preparation_transient_bytes": 0,
+          "geometry_preparation_transient_bytes": 1024,
+          "limit_bytes": 4294967296,
+          "phase_peaks": {
+            "load_case": 69096,
+            "prepare": 78928,
+            "run": 3568325
+          },
+          "planned_bytes": 3568325,
+          "proposal_replay_work_bytes_per_particle": 0,
+          "release_work_bytes_per_particle": 0,
+          "replay_work_bytes": 0,
+          "revision": "solver_owned_memory_plan_v26",
+          "runtime_layout_revision": "resident_soa_process_slab_v14",
+          "scratch_bytes_per_particle": 384,
+          "semantics": "predicted peak of solver-owned arrays; not process RSS",
+          "slab_particles": 32,
+          "stage_composition_work_bytes_per_particle": 0,
+          "stochastic_tree_work_bytes_per_particle": 0,
+          "worker_count": 1
+        }
+      },
+      "mode": "warm",
+      "particle_count": 32,
+      "repeat": 0,
+      "result_artifact_bytes": 0,
+      "result_artifact_bytes_per_particle": 0.0,
+      "scope": "prepare",
+      "semantic_result_sha256": null,
+      "timing_s": {
+        "load_case_s": 0.005247799912467599,
+        "prepare_s": 0.0008260998874902725
+      }
+    },
+    {
+      "algorithms": {
+        "boundary_algorithm_revision": null,
+        "brownian_charge_dense_revision": null,
+        "brownian_composition_revision": null,
+        "brownian_rng_revision": null,
+        "brownian_tree_policy_revision": null,
+        "compiled_cpu_tile_revision": "compiled_cpu_tile_v31",
+        "engine_algorithm_revision": "particle_engine_v64",
+        "event_algorithm_revision": "line_quadratic_curved_capsule_periodic_first_hit_v23",
+        "exponential_midpoint_enclosure_revision": null,
+        "exponential_midpoint_revision": null,
+        "field_location_revision": "field_location_v5",
+        "field_time_revision": "fixed_topology_linear_time_v3",
+        "geometry_algorithm_revision": "line_boundary_capsule_contact_bvh_v8",
+        "joint_ou_revision": null,
+        "joint_ou_split_revision": null,
+        "macro_grid_revision": "fixed_macro_grid_field_knots_v1",
+        "physics_catalog_revision": "declared_primitive_physics_catalog_v25",
+        "physics_runtime_revision": "record_bound_physics_runtime_v26",
+        "required_field_revision": "required_field_value_constraints_v7",
+        "result_algorithm_revision": "committed_content_segmented_result_v8",
+        "rk4_dense_path_revision": null,
+        "rk4_enclosure_revision": null,
+        "rng_algorithm_revision": "philox4x32_10_v2",
+        "source_algorithm_revision": "realized_internal_surface_contact_schedule_v5",
+        "step_proposal_revision": "coupled_fixed_step_proposal_v10",
+        "topology_algorithm_revision": null
+      },
+      "case_artifact_bytes": 26936,
+      "identity": {
+        "case_file_hash": "sha256:820ca38ed98a4582c3572a15eda96e512a8afb6dc03969c9b8c1bd3dca419d18",
+        "data_content_hash": "sha256:dc8fbff949a6d2234424953bc0a43ac1ae98cfa57f0240565a79bb15796482bf"
+      },
+      "memory": {
+        "additional_process_high_water_bytes": 679936,
+        "measurement_source": "Windows GetProcessMemoryInfo",
+        "peak_rss_after_measured_scope_bytes": 127565824,
+        "peak_rss_before_measured_scope_bytes": 126885888,
+        "rss_after_measured_scope_bytes": 126496768,
+        "rss_before_measured_scope_bytes": 125829120,
+        "solver_memory_plan": {
+          "certificate_work_bytes_per_particle": 0,
+          "components": {
+            "active_index": 256,
+            "canonical_data": 3560,
+            "field_runtime": 8,
+            "geometry_query_scratch": 16,
+            "output_buffer": 288,
+            "particle_schedule": 4096,
+            "physics_runtime": 512,
+            "prepared_geometry": 96,
+            "probe_index": 0,
+            "replay_work": 0,
+            "resident_state": 3232,
+            "result_context_validation": 100,
+            "safety_margin": 396481,
+            "slab_certificate_work": 0,
+            "slab_dense_path": 0,
+            "slab_event_staging": 0,
+            "slab_event_work": 0,
+            "slab_failure_staging": 1664,
+            "slab_proposal_replay_work": 0,
+            "slab_proposal_scratch": 12288,
+            "slab_release_work": 0,
+            "slab_stage_composition_work": 0,
+            "slab_stochastic_tree_work": 0,
+            "writer_reserve": 3145728
+          },
+          "dense_path_bytes_per_particle": 0,
+          "event_candidate_capacity": 0,
+          "event_staging_bytes_per_row": 0,
+          "event_staging_capacity": 0,
+          "event_staging_fixed_bytes": 0,
+          "event_work_bytes_per_particle": 0,
+          "failure_staging_bytes_per_particle": 52,
+          "field_preparation_transient_bytes": 0,
+          "geometry_preparation_transient_bytes": 1024,
+          "limit_bytes": 4294967296,
+          "phase_peaks": {
+            "load_case": 69096,
+            "prepare": 78928,
+            "run": 3568325
+          },
+          "planned_bytes": 3568325,
+          "proposal_replay_work_bytes_per_particle": 0,
+          "release_work_bytes_per_particle": 0,
+          "replay_work_bytes": 0,
+          "revision": "solver_owned_memory_plan_v26",
+          "runtime_layout_revision": "resident_soa_process_slab_v14",
+          "scratch_bytes_per_particle": 384,
+          "semantics": "predicted peak of solver-owned arrays; not process RSS",
+          "slab_particles": 32,
+          "stage_composition_work_bytes_per_particle": 0,
+          "stochastic_tree_work_bytes_per_particle": 0,
+          "worker_count": 1
+        }
+      },
+      "mode": "warm",
+      "particle_count": 32,
+      "repeat": 0,
+      "result_artifact_bytes": 120400,
+      "result_artifact_bytes_per_particle": 3762.5,
+      "scope": "run",
+      "semantic_result_sha256": "sha256:fc7f92d15b8c75e6aa25106ff6db8875b74fb8c34fecc5364347ce00f86754d7",
+      "timing_s": {
+        "load_case_s": 0.005268399836495519,
+        "open_result_s": 0.013673699926584959,
+        "simulate_s": 0.0537599001545459
+      }
+    }
+  ],
+  "payload_digest_revision": "public_result_record_stream_v1",
+  "summaries": [
+    {
+      "maximum_peak_rss_bytes": 90062848,
+      "median_timing_s": {
+        "load_case_s": 0.0127874999307096
+      },
+      "mode": "fresh",
+      "observations": 1,
+      "particle_count": 32,
+      "result_artifact_bytes_per_particle": 0.0,
+      "scope": "load"
+    },
+    {
+      "maximum_peak_rss_bytes": 90341376,
+      "median_timing_s": {
+        "load_case_s": 0.011917300056666136,
+        "prepare_s": 0.0011028998997062445
+      },
+      "mode": "fresh",
+      "observations": 1,
+      "particle_count": 32,
+      "result_artifact_bytes_per_particle": 0.0,
+      "scope": "prepare"
+    },
+    {
+      "maximum_peak_rss_bytes": 152956928,
+      "median_timing_s": {
+        "load_case_s": 0.013797200052067637,
+        "open_result_s": 0.015602600062265992,
+        "simulate_s": 0.7284949000459164
+      },
+      "mode": "fresh",
+      "observations": 1,
+      "particle_count": 32,
+      "result_artifact_bytes_per_particle": 3762.5,
+      "scope": "run"
+    },
+    {
+      "maximum_peak_rss_bytes": 90005504,
+      "median_timing_s": {
+        "load_case_s": 0.0058292001485824585
+      },
+      "mode": "warm",
+      "observations": 1,
+      "particle_count": 32,
+      "result_artifact_bytes_per_particle": 0.0,
+      "scope": "load"
+    },
+    {
+      "maximum_peak_rss_bytes": 90402816,
+      "median_timing_s": {
+        "load_case_s": 0.005247799912467599,
+        "prepare_s": 0.0008260998874902725
+      },
+      "mode": "warm",
+      "observations": 1,
+      "particle_count": 32,
+      "result_artifact_bytes_per_particle": 0.0,
+      "scope": "prepare"
+    },
+    {
+      "maximum_peak_rss_bytes": 127565824,
+      "median_timing_s": {
+        "load_case_s": 0.005268399836495519,
+        "open_result_s": 0.013673699926584959,
+        "simulate_s": 0.0537599001545459
+      },
+      "mode": "warm",
+      "observations": 1,
+      "particle_count": 32,
+      "result_artifact_bytes_per_particle": 3762.5,
+      "scope": "run"
+    }
+  ]
+}

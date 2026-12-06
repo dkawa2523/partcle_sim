@@ -14,7 +14,7 @@ import chamber_particles.engine as engine_module
 import chamber_particles.output as output_module
 from chamber_particles import SimulationError, load_case, open_result, simulate
 from chamber_particles.case_format import write
-from chamber_particles.fields import FIELD_TIME_REVISION
+from chamber_particles.fields.temporal import FIELD_TIME_REVISION
 from tests.verification.microcases import materialize_microcase
 
 _ELEMENTARY_CHARGE_C = 1.602176634e-19

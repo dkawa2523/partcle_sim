@@ -10,35 +10,32 @@ kept out of timing.  Absolute values are evidence, never portable gates.
 from __future__ import annotations
 
 import argparse
-import ctypes
 import gc
-import hashlib
 import json
 import math
-import os
-import platform
 import statistics
-import struct
 import subprocess
 import sys
 import tempfile
 import time
 import tracemalloc
 from collections.abc import Mapping, Sequence
-from dataclasses import fields
 from datetime import UTC, datetime
-from importlib import metadata
 from pathlib import Path
 from typing import Any
 
-import h5py
 import numpy as np
 import yaml
 
 from chamber_particles import load_case, open_result, simulate
 from chamber_particles.cpu import MEMORY_PLAN_REVISION
-from chamber_particles.engine import BROWNIAN_TREE_POLICY_REVISION, ENGINE_ALGORITHM_REVISION
 from chamber_particles.events import EVENT_ALGORITHM_REVISION
+from chamber_particles.preparation import BROWNIAN_TREE_POLICY_REVISION, ENGINE_ALGORITHM_REVISION
+from tests.performance.process_memory import directory_bytes, machine_metadata, process_memory_bytes
+from tests.performance.result_payload import (
+    RESULT_PAYLOAD_DIGEST_REVISION,
+    scientific_payload_digest,
+)
 from tests.scenarios.test_brownian_run import _brownian_case, _brownian_rz_case
 
 _B02 = "b02_xy_fixed_drag"
@@ -67,21 +64,6 @@ _SEED = 1_741
 _PAIR_RADIAL_SHIFT_M = 1.5
 _PAIR_INITIAL_VELOCITY_M_S = np.asarray([0.2, -0.1])
 _PAIR_GAS_VELOCITY_M_S = np.asarray([0.1, -0.05])
-
-
-class _WindowsProcessMemoryCounters(ctypes.Structure):
-    _fields_ = [
-        ("cb", ctypes.c_ulong),
-        ("page_fault_count", ctypes.c_ulong),
-        ("peak_working_set_size", ctypes.c_size_t),
-        ("working_set_size", ctypes.c_size_t),
-        ("quota_peak_paged_pool_usage", ctypes.c_size_t),
-        ("quota_paged_pool_usage", ctypes.c_size_t),
-        ("quota_peak_non_paged_pool_usage", ctypes.c_size_t),
-        ("quota_non_paged_pool_usage", ctypes.c_size_t),
-        ("pagefile_usage", ctypes.c_size_t),
-        ("peak_pagefile_usage", ctypes.c_size_t),
-    ]
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -199,6 +181,7 @@ def _driver(arguments: argparse.Namespace) -> None:
         summaries = _summaries(observations)
         array_accounting = _array_accounting(observations)
         report = {
+            "payload_digest_revision": RESULT_PAYLOAD_DIGEST_REVISION,
             "benchmark": "b03_public_api_warm_performance_memory_characterization_v1",
             "captured_at_utc": datetime.now(UTC).isoformat(),
             "non_gating": True,
@@ -228,7 +211,7 @@ def _driver(arguments: argparse.Namespace) -> None:
             "summaries": summaries,
             "paired_fixed_drag_characterization": paired,
             "memory_array_accounting": array_accounting,
-            "machine": _machine_metadata(),
+            "machine": machine_metadata(driver_path=Path(__file__).resolve()),
             "interpretation": {
                 "timing": (
                     "warm public load_case + simulate + open_result wall time; absolute seconds "
@@ -456,7 +439,7 @@ def _worker(arguments: argparse.Namespace) -> None:
         del warm_result, case
         gc.collect()
 
-    peak_before, rss_before, rss_source = _process_memory_bytes()
+    peak_before, rss_before, rss_source = process_memory_bytes()
     started = time.perf_counter()
     load_started = time.perf_counter()
     case = load_case(arguments.worker_case)
@@ -468,7 +451,7 @@ def _worker(arguments: argparse.Namespace) -> None:
     result = open_result(arguments.worker_output / "measured")
     open_elapsed = time.perf_counter() - open_started
     total_elapsed = time.perf_counter() - started
-    peak_after, rss_after, _ = _process_memory_bytes()
+    peak_after, rss_after, _ = process_memory_bytes()
     observation = _observation(
         arguments.worker_scenario,
         arguments.worker_particle_count,
@@ -501,7 +484,7 @@ def _worker(arguments: argparse.Namespace) -> None:
             simulate(traced_case, arguments.worker_output / "traced")
             traced_result = open_result(arguments.worker_output / "traced")
             current, peak = tracemalloc.get_traced_memory()
-            traced_digest = _scientific_payload_digest(traced_result)
+            traced_digest = scientific_payload_digest(traced_result)
         finally:
             tracemalloc.stop()
         if traced_digest != measured_digest:
@@ -596,9 +579,9 @@ def _observation(
             "brownian_composition_revision": manifest["brownian_composition_revision"],
             "brownian_charge_dense_revision": manifest["brownian_charge_dense_revision"],
         },
-        "case_artifact_bytes": _directory_bytes(case_path.parent),
-        "result_artifact_bytes": _directory_bytes(output_path),
-        "scientific_payload_sha256": _scientific_payload_digest(result),
+        "case_artifact_bytes": directory_bytes(case_path.parent),
+        "result_artifact_bytes": directory_bytes(output_path),
+        "scientific_payload_sha256": scientific_payload_digest(result),
     }
 
 
@@ -1000,111 +983,6 @@ def _case_matrix() -> list[dict[str, Any]]:
             "role": "nonzero axis-crossing/root-restart work observation",
         },
     ]
-
-
-def _process_memory_bytes() -> tuple[int, int | None, str]:
-    if sys.platform == "win32":
-        counters = _windows_process_memory()
-        return (
-            int(counters.peak_working_set_size),
-            int(counters.working_set_size),
-            "Windows GetProcessMemoryInfo",
-        )
-    import resource
-
-    # Windows type information has no Unix resource attributes.
-    unix_resource: Any = resource
-    maximum = int(unix_resource.getrusage(unix_resource.RUSAGE_SELF).ru_maxrss)
-    peak_bytes = maximum if sys.platform == "darwin" else maximum * 1_024
-    if sys.platform.startswith("linux"):
-        fields_value = Path("/proc/self/statm").read_text(encoding="ascii").split()
-        resident_pages = int(fields_value[1])
-        return peak_bytes, resident_pages * int(os.sysconf("SC_PAGE_SIZE")), "getrusage + /proc"
-    return peak_bytes, None, "getrusage"
-
-
-def _windows_process_memory() -> _WindowsProcessMemoryCounters:
-    if sys.platform != "win32":
-        raise OSError("Windows process memory requires win32")
-    else:
-        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-        psapi = ctypes.WinDLL("psapi", use_last_error=True)
-        get_current_process = kernel32.GetCurrentProcess
-        get_current_process.restype = ctypes.c_void_p
-        get_process_memory_info = psapi.GetProcessMemoryInfo
-        get_process_memory_info.argtypes = [
-            ctypes.c_void_p,
-            ctypes.POINTER(_WindowsProcessMemoryCounters),
-            ctypes.c_ulong,
-        ]
-        get_process_memory_info.restype = ctypes.c_int
-        counters = _WindowsProcessMemoryCounters()
-        counters.cb = ctypes.sizeof(counters)
-        if not get_process_memory_info(
-            get_current_process(),
-            ctypes.byref(counters),
-            counters.cb,
-        ):
-            raise OSError(ctypes.get_last_error(), "GetProcessMemoryInfo failed")
-        return counters
-
-
-def _scientific_payload_digest(result: Any) -> str:
-    digest = hashlib.sha256()
-    for name, reader in (
-        ("final", result.read_final),
-        ("release_events", result.read_release_events),
-        ("boundary_events", result.read_boundary_events),
-        ("failure_events", result.read_failure_events),
-        ("lifecycle_series", result.read_lifecycle_series),
-    ):
-        value = reader()
-        digest.update(name.encode("utf-8"))
-        for field in fields(value):
-            array = np.asarray(getattr(value, field.name))
-            digest.update(field.name.encode("utf-8"))
-            digest.update(str(array.dtype).encode("ascii"))
-            digest.update(struct.pack("<Q", array.ndim))
-            for extent in array.shape:
-                digest.update(struct.pack("<Q", extent))
-            if array.dtype.kind in "OSU":
-                digest.update(
-                    json.dumps(array.tolist(), ensure_ascii=False, separators=(",", ":")).encode(
-                        "utf-8"
-                    )
-                )
-            else:
-                digest.update(np.ascontiguousarray(array).tobytes())
-    return f"sha256:{digest.hexdigest()}"
-
-
-def _machine_metadata() -> dict[str, Any]:
-    repository = Path(__file__).resolve().parents[2]
-    return {
-        "platform": platform.platform(),
-        "machine": platform.machine(),
-        "processor": platform.processor() or "unreported",
-        "logical_cpu_count": os.cpu_count(),
-        "python": sys.version.split()[0],
-        "numpy": np.__version__,
-        "h5py": h5py.__version__,
-        "chamber_particles": metadata.version("chamber-particles"),
-        "uv_lock_sha256": _file_sha256(repository / "uv.lock"),
-        "driver_sha256": _file_sha256(Path(__file__).resolve()),
-        "peak_rss_source": _process_memory_bytes()[2],
-    }
-
-
-def _file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1_024 * 1_024), b""):
-            digest.update(block)
-    return f"sha256:{digest.hexdigest()}"
-
-
-def _directory_bytes(path: Path) -> int:
-    return sum(item.stat().st_size for item in path.rglob("*") if item.is_file())
 
 
 if __name__ == "__main__":

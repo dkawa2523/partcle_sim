@@ -20,7 +20,7 @@ from chamber_particles.case_format import (
     Q1QuadLayout,
     RegularLayout,
 )
-from chamber_particles.field_numerics import FieldLocationError
+from chamber_particles.fields.conditioning import FieldLocationError
 
 type FloatArray = NDArray[np.float64]
 type OutsideReason = Literal["outside_layout", "masked_cell"]

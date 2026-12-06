@@ -123,7 +123,7 @@ not readback. Candidate bindings remain unresolved until candidate data exist.
 Preflight classifies meaning, not transfer accuracy or successful execution.
 
 The ordinary CSV client is `chamber_particles_tools.csv_import`, with
-format-4 `provider: comsol` retaining dataset/solution/member lineage.
+format-5 `provider: comsol` retaining dataset/solution/member lineage.
 `provider: csv` is a caller-declared source and creates no evidence of a COMSOL
 solve. Publish runnable inputs through `chamber_particles_tools.inputs`; native
 inspection does not choose particle models or author a second case writer.

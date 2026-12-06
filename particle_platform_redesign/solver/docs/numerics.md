@@ -2,10 +2,13 @@
 
 本書は現在の積分、field supportの証明、数値path、first hit、axis、RNG、accepted stateと観測の規則を所有する。
 物理式・適用域・wallの応答式は[physics models](physics_models.md)、入力の構文・SI・hashは
-[case format](case_format_v3.md)、永続形式とreader/recoveryは[result format](result_format_v5.md)を参照する。
+[case format](case_format.md)、永続形式とreader/recoveryは[result format](result_format.md)を参照する。
 process資源・容量・性能は[CPU execution](parallel_execution_plan.md)、外部比較の資格は
 [V&V methodology](../../vv_methodology.md)が所有する。以下のmicrocase値や限定oracleを一般defaultへ流用しない。
 過去の導入順、旧gate、revision roster、時間/RSSはGit履歴とsource付き実行receiptに残し、現在の受理規則へ混ぜない。
+静的RZ場＋XYZ粒子も同じengineと以下の数値規則を使う。採用理由と後続拡張の境界は
+[3D設計](rz_xyz_design.md)、実行済み・未確認の範囲は[現在の実装記録](../evidence/rz_xyz_2026_11_26/README.md)を参照する。
+直接3D入力も含む空間/時間の責務・採用field契約は[空間・時間場設計](spacetime_field_design.md)を参照する。
 
 ## State, stages and data flow
 
@@ -28,6 +31,27 @@ linear relaxationのrate/targetとadditive accelerationを同じ評価から返�
 親prepareは入力/provenance、解決済み実行facts、出力時刻、field knot、境界説明、全memory planを保持する。
 transport/workerは固定numeric binding、prepared proof/bounds、場・geometry・scheduleと必要なcapacityだけを受ける。
 point値を評価できることと、全pathのsupport/applicabilityやconstant specializationの証明は別である。
+
+### RZ fields with Cartesian XYZ state
+
+`axisymmetric_rz_xyz`は、geometryとfield queryをRZのまま、位置・速度をCartesian三成分で進める。
+stage位置`(x,y,z)`から`(hypot(x,y),z)`を求め、同じrequired fieldを既存samplerで一度だけ評価する。
+no-swirl vector`(A_r,A_z)`は、`r>0`で`(A_r*x/r,A_r*y/r,A_z)`へ変換し、scalarは同値で渡す。
+input packの二成分とstage packの三成分を区別し、速度をRZ二成分へ射影して物理式へ渡さない。
+連続帯電を含む全選択force・rate・適用域は、その実stageのXYZ位置・速度・Zで評価する。
+
+XYZ stateにsigned radial chart、axis fold、axisでのOU restartは適用しない。
+軸上では入力のaxis regularityによりradial fieldが厳密に0の場合だけ`(0,0,A_z)`へ写す。
+粒子の横方向速度は消さず連続に軸を通過する。軸上に実material disk等があれば、その材料面hitは通常どおり処理する。
+背景のno-swirlは粒子の方位速度0を意味せず、Cartesian方程式へ遠心力やCoriolis力を重ねて足さない。
+
+位置box`[x_l,x_u]×[y_l,y_u]×[z_l,z_u]`のRZ像は、横方向boxから原点への最短・最長距離を
+外向きに丸めたradial区間と、元のz区間で囲う。同じ座標ownerの写像をsupport/local proofとevent broad phaseが使う。
+各endpointをRZへ移したchordはこの包含の代用品にならない。motionとquery座標は別に解決し、axis処理のboolへ兼務させない。
+
+現在のXYZ profileは静的なselected required fields、no-swirl RZ入力、point contact、周期topologyなしに限定する。
+sourceのcontact radiusは厳密に0、全material ruleは`particle_center`を要求し、正のcontact radiusをprepareで拒否する。
+2D用snapshot補間・finite-radius・XY translation periodicがあることを、XYZでの対応や資格へ流用しない。
 
 ## Clocks and numerical intervals
 
@@ -85,6 +109,9 @@ P1/Q1のstrict-interior hintだけをfast pathにし、miss/共有面はsupporte
 
 ### Fixed-topology time fields
 
+この時間補間は現在XYとRZ meridionalで受理する。静的XYZ profileのrequired fieldに時間軸があればprepareで拒否し、
+snapshotを一枚選ぶ、端点をholdする等の暗黙変換は行わない。
+
 stage時刻を \(t\in[t_k,t_{k+1}]\)、既存regular/P1/Q1/cell空間補間作用素を \(S_x\) とすると、
 
 \[
@@ -100,6 +127,10 @@ conditioning、support、共有面owner、RZ basis/axis regularityは同じ空�
 snapshot範囲外を外挿して証明せず、区間が範囲外ならfail-closedにする。
 
 snapshot端点は閉区間として受理し、範囲外は外挿・clampせず`FIELD_KERNEL_TIME_OUTSIDE`でfail-closedにする。
+時刻が有限でも両端差がfloat64でoverflowする場合がある。通常の有限幅では従来の比を使い、
+非有限幅の場合だけ両端と照会時刻を1/2にscaleした同じ線形補間比を評価する。
+scale後の幅の有限性・正値性とweightの有限性・範囲を検査し、誤った下側snapshot値へ退化させない。
+この数値修正は`fixed_topology_linear_time_v3`として識別し、単なるmodule移動と区別する。
 required fieldはprepare時にrunの閉区間全体を覆う必要がある。積分器はactual stage timeをsamplerへ渡し、
 required temporal fieldのrun内部snapshot knotの和集合を固定`dt_s` gridへ併合する。これにより係数の傾きが
 変わるknotを一つのmacro intervalが跨がない。gridと一致するknotは重複境界にせず、静的場だけのcaseは従来の
@@ -114,11 +145,13 @@ force-free pathは `x(t)=x_release+(t-t_release)*v_release`、`v(t)=v_release` �
 macroごとの丸め済み位置を新しい解析originへ積み上げず、releaseまたは物理応答後のoriginを保持する。
 release時刻の読取りは入力stateを厳密に返す。有限入力からelapsed/位置が表現不能なら成功形へclampしない。
 
-fixed charge、dragなし、`cartesian_xy`に加え、全選択contributionについてprepareのconstant acceleration証明が成立した場合だけ、
+fixed charge、dragなし、全選択contributionについてprepareのCartesian一定加速度証明が成立した場合だけ、
 粒子別合成加速度pathをこのspecializationへ送る。field値の一様性だけでは速度依存lift等を排除できず、十分条件ではない。
 使用するfieldの全canonical node値は全snapshotを通じてcomponentごとに厳密一致することを要求し、近似的に一様な入力を
 暗黙のtoleranceで一定扱いしない。補間後の値は加重和の丸めで最下位bitが変わり得るため、certificateはcanonical
 DOFをauthorityとし、実stage samplingはsupportとapplicabilityの確認に使う。
+XYZではRZのradial成分が空間一様でもCartesian方向は方位に従って変わるため、一般の非零radial forceを一定加速度とはしない。
+軸方向だけの一定force等、実Cartesian加速度が一定と証明できる選択に限ってspecializationを使う。
 
 区間幅を`h`、正規化時刻を`theta in [0,1]`として
 
@@ -140,7 +173,7 @@ DOFをauthorityとし、実stage samplingはsupportとapplicabilityの確認に�
 である。BVH broad phaseはendpoint chord AABBをこの偏差と既存の最大facet budgetで膨張する。速度normは一定加速度
 区間で凸なので、budgetに使う厳密上界は`max(||v0||,||v0+a h||)`である。
 
-facet始点`f0`、edge`e`に対し`cross(x(theta)-f0,e)=c0+c1 theta+c2 theta^2=0`を局所scaleで
+XY/RZ meridionalのfacet始点`f0`、edge`e`に対し`cross(x(theta)-f0,e)=c0+c1 theta+c2 theta^2=0`を局所scaleで
 正規化して解く。判別式が丸めbudget内、pathがfacet lineと共線、根または残差をfloat64で認証できない場合は
 no-hitへ丸めず`EventLocationError`とする。候補facetごとのposition/time budget、同時hitの対称結合、
 positive-time規則はballistic locatorと共通である。
@@ -340,6 +373,8 @@ first-hit探索と実際の支持/適用判定がaccepted prefixを決める。�
 各rootのnoise-free coupled predictorでmidpointを作り、gamma,u,a,G,J,Z_midを一回評価して凍結する。
 `u_eff=u+a/gamma`と上記affine chargeを使い、support/applicabilityはroot draw前に確定する。
 prepareのgamma*dtと各rootのgamma*hは有限な正値で1e6以下を要求するが、これだけで表現可能性は保証されない。
+noise model revisionはmotionの成分数を明示する。XYZでは同じ凍結係数を三つのCartesian成分に使い、
+各成分で独立なjoint位置・速度incrementを作る。二成分のOUへ後から方位角を付ける処理ではない。
 
 ### Joint position and velocity increment
 
@@ -371,6 +406,9 @@ Q_xx = theta (2 gamma h - 3 + 4a - a^2)/gamma^2
 これにより短時間極限`Q_xx~(2/3)theta gamma h^3`、`Q_xv~theta gamma h^2`、
 `Q_vv~2 theta gamma h`を直接保つ。長時間では`Q_vv→theta`、
 `Q_xv→theta/gamma`、`Q_xx~2 theta h/gamma`となる。
+XYZの凍結係数conditional lawでは成分間cross covarianceは0である。state-dependent係数を持つ全軌道の成分独立性は主張しない。
+軸から横方向平均0で始め、位置二成分の分散がともに`σ²`のGaussian極限では、半径のCDFは
+`P(R<=a)=1-exp(-a²/(2σ²))`である。二自由度signed-radial OUの絶対値分布とは異なる独立oracleとして扱う。
 
 ### Conditional tree
 
@@ -404,7 +442,7 @@ guardで短縮しなければmacro終端、短縮rootはstart+guarded_duration�
 最後のdyadic nodeだけをabsolute targetで閉じ、内部nodeはfraction時刻を使う。
 wall/axis/release後の丸めtailを余分なnoise root、frame clamp、近似時刻比較で吸収しない。
 
-active wall、axis、periodic transferでは認証済みprefixをcommitし、post-event stateから残時間を
+active wall、meridional axis、対応するXY periodic transferでは認証済みprefixをcommitし、post-event stateから残時間を
 次root ordinalのfresh drawと再評価した係数で始める。元rootの未使用cubic tailを反射/fold/restrictしない。
 surfaceのzero-time responseはroot係数を作る前に解決する。root/guard/base/DFSの数値非有限は
 最後のaccepted stateで粒子failureへ局在させ、正常rowや独立right subtreeを継続する。
@@ -425,11 +463,49 @@ clearなら全区間のsupport/applicabilityを確認してからendpointをcomm
 ### Point and finite-radius contact
 
 接触は独立contact_radiusを使う。0はpoint、正はstatic XY disk/RZ sphere中心対segment-capsuleのfirst contactである。
+このfinite-radius規則は二自由度の対応範囲であり、XYZ回転面は下記のpoint contactだけを受理する。
 groupのparticle_center指定は当該facetの幾何半径だけを0とし、drag/electric寸法を変更しない。
 path enclosureを接触半径で膨張したbroad phaseと、segment本体/端capのnarrow phaseを使う。
 各candidateのcontact normalと同時接触集合を保持し、law/priorityから接触方式を推測しない。
 exact反射後は各candidateへの接触と離脱を再証明できたzero-time rootだけを除外する。
 原点やsource facetを無条件に除外せず、後刻impactを通常探索へ残す。位置nudgeを使わない。
+
+### Revolved point contact in XYZ
+
+XYZではRZのmaterial `line2`を全周回転した面をcollision authorityとする。水平線はdisk/annulus、
+鉛直線は有限円筒、斜線は有限円錐面になる。RZ軸の母線を材料面へ追加せず、表示用surface triangleへhitを置き換えない。
+RZ facetの外向き法線`(n_r,n_z)`、始点`(r0,z0)`に対する支持面は
+`n_r*(hypot(x,y)-r0)+n_z*(z-z0)=0`であり、母線内の有限parameterも同時に検査する。
+
+線形・二次のXYZ pathは同じpathの三次Bernstein表現へ次数を上げる。RK4 denseとOU leafのHermite pathも、
+integratorが提供した補償済みroot相対control boundsを使う。locatorはimmutableなroot controlsを部分区間へ制限し、
+外向きde Casteljau包含と左優先の探索で最早rootを局在する。二次式の二乗による偽根や、endpoint間で壁を越えて戻るpathを
+endpoint chordだけでclearにしない。導関数はroot controlsを先に微分してからその二次Bernstein polynomialを制限する。
+深く細分した絶対座標controlの差を微分して、丸め幅から偽の接線・符号不定を作らない。
+
+非多項式の再積分exponential pathは、この三次pathへ読み替えない。chordを使えるのは実position pathを含むtube、
+そのposition pathの法線方向導関数の厳密な符号、有限facet範囲、位置・時刻budgetを同時に証明できる場合だけである。
+物理的なvelocity enclosureや短縮stepのsecant boundだけを、再積分位置関数の導関数と同一視しない。
+必要な導関数certificateを持たない候補は`split`へ戻し、work budgetを尽くした場合は明示failureとする。
+certificateが閉じないことを場の精度不足やphysical escapeへ読み替えない。
+
+局在したbracketの下端をaccepted prefixの時刻に選ぶ。hit x/v/Zは同じmethod/pathから評価し、場のsupportと適用域を確認した後、
+position budget内のcanonical wall projectionだけで面上へ確定する。bracket上端が僅かに気体外へ出る場合にsupport検査を省略しない。
+projectionはsingle facetならRZ母線、同時facetなら共通canonical nodeの意味を保ち、同じ方位へXYZを復元する。
+axisから非零半径へのprojectionや、budget外の移動を許さず、内向きのepsilon nudgeは加えない。
+
+`r>0`の法線は`(n_r*x/r,n_r*y/r,n_z)`である。axis上の水平diskは軸方向法線を持つが、
+円錐apexのように一意な法線を定義できない接触はfail-closedにする。incident facet集合とcorner policyは二自由度と共通で、
+応答後の速度はpriorityで除外されたものを含む全incident面へ内向く必要がある。
+
+静止XYZ壁はterminal、specular、restitution、`isotropic_hemisphere`とその確率stick組合せを扱う。
+半球lawは独立な`μ=U1, φ=2πU2`から速さ保存の立体角一様方向を作り、平面角一様`isotropic`やcosine diffuseと区別する。
+specularでは三成分の法線/接線分解、restitutionでは二つの接線成分へ同じ接線係数を適用する。
+lawの式と入力条件は[wall response laws](physics_models.md#wall-response-laws)が所有し、planar MaxwellをXYZへ流用しない。
+
+bounded event arenaはrow/candidate容量を検査してから書き込み、XYZ位置・法線は幅3、RZ query boxは幅2を保つ。
+回転面の証明stackは再利用する固定scratchであり、全粒子分のpath treeやPython callbackを作らない。
+scratch、三成分control、worker私有workは通常のmemory planへ算入する。容量不足と幾何的な不確定を同じstatusにしない。
 
 ### Event budgets and bounded work
 
@@ -536,7 +612,7 @@ corner selector
    決定論的な`specular`と`restitution`は、解決済み`normal_restitution`と`tangential_restitution`が
    ともに同じ場合に限り互換である。このためparameterなしの`specular`は`restitution`の1/1と互換になる。
    `maxwell_thermal`同士は`wall_temperature_K`、`diffuse_reflection_fraction`、`wall_velocity_m_s`がすべて
-   同じ時だけ互換である。parameterなしの`isotropic`同士は互換とする。
+   同じ時だけ互換である。parameterなしの`isotropic`同士、または`isotropic_hemisphere`同士は互換とし、両lawの混在は互換にしない。
    `probabilistic_stick`はtop-level law、`probability`、fallback law、そのfallbackの
    解決済み反発係数またはMaxwell parameterを含む完全なsignatureを一致させる。`stick`と`escape`も互いに
    別signatureである。
@@ -575,7 +651,7 @@ s=\frac{u(r_0+r_1)}{r_0+r}
 position、owner、normalはprepared geometryをauthorityとして一度だけ導出する。velocity、release時刻、粒子物性は
 すべて粒子ごとの入力rowであり、solver内では分布を標本化しない。
 
-一定加速度surfaceのdepartureは外向き法線`n`に対し、次の順で分類する。
+二自由度の一定加速度surfaceのdepartureは外向き法線`n`に対し、次の順で分類する。
 
 1. `v·n`がscale-aware budgetより負なら内向きdeparture、正ならzero-time impact。
 2. `v·n`がbudget内でも非零なら、加速度で符号を上書きせずfail-closed。
@@ -603,7 +679,17 @@ zero-time反射または通常hitのactive応答後も、post速度が明確に�
 terminal stateも同時刻から有効なので、surface release、stick、escape、hold、reflectionのframe意味論は右連続である。
 holdはhit状態を保持したinactive terminalで、残時間や後続macroで物理更新しない。
 
+XYZ pointのsurfaceでは法線速度に加え、接線方向の直進による回転面との離隔を区別する。
+滑らかな`r>0`では符号付き面関数の二階微分に`n_r*v_theta²/r`が現れるため、単に`a·n`だけでは分類しない。
+これは接触の幾何微分であり、Cartesianのforceへ遠心力を追加することではない。
+accepted wall originのdeparture参照はmacroを跨いで保持する。contact-set参照がある場合も、実originがbudget内で接する有限facetだけを対象にし、
+そのpieceの法線方向導関数が厳密に内向くと証明された初期rootだけを除外する。source facet IDがない内部sourceにも同じ寿命規則を使う。
+未知のzero-time contactをaccepted departureとみなさず、別facetと後刻の再衝突は通常検索へ残す。
+
 ## RZ chart and axis
+
+このsigned-chart/fold規則は`axisymmetric_rz_meridional`の二自由度に限る。
+`axisymmetric_rz_xyz`は本書冒頭のCartesian state規則を使い、以下のaxis eventを発生させない。
 
 resident状態とfieldはcanonicalな`r >= 0`のRZ基底を使う。一方、軸を横切るRK4 pieceだけは滑らかな
 signed radial chart `(rho,z)`で積分する。signed chartの速度を`w=d rho/dt`、向きを
@@ -632,7 +718,7 @@ otherwise   : [min(abs(l), abs(u)), max(abs(l), abs(u))]
 であり、axial区間は不変である。速度・加速度の絶対値boundとEpsteinの相対速度normはradial符号反転で
 変わらないため、共通のcontinuous applicability certificateを同じauthorityとして使う。
 軸上でradial位置・速度がともに0のRK4 stateは不変状態としてclearとし、偽のcrossingを作らない。
-`fields.py`の`axis_accessible`は、geometryがaxisへ接する場合だけでなく、boundaryless fully-supported regular
+`fields/runtime.py`の`axis_accessible`は、geometryがaxisへ接する場合だけでなく、boundaryless fully-supported regular
 support boxの`r_min=0`も含む。この判定はrequired vectorのaxis regularityだけを所有する。
 `gravity_buoyancy_standard_v1`はこれと無関係に、annular domainを含む全RZ caseでradial gravityを厳密に0とする。
 regularity検査済みのRZ vectorでも、skew P1/Q1の補間加算によりcanonical `r==0` sampleへ微小なradial丸め値が
@@ -650,7 +736,7 @@ cornerの完全tieは一般RK4 cornerとして局在不能ならfail-closedと�
 
 Brownianのaxis foldはfresh-root restartに数えるが、材料wall event、physical wall ordinal、wall RNGを作らない。
 決定論的axis foldも壁の付着判定を適用しない。RZ meridionalは二自由度モデルであり、
-等方3-D Brownianのradial dynamicsを表さない。採用済み3-D拡張の方針は[技術調査](../../technical_research.md#adopted-unimplemented-3d)を参照する。
+等方3-D Brownianのradial dynamicsを表さない。XYZでは三成分OUとno-foldのCartesian pathを使う。
 
 ## Static XY translation periodicity
 
@@ -681,7 +767,8 @@ axis、periodic、release、numerical failureをmaterial応答へ読み替えな
 壁drawのidentityは `(seed,particle_id,physical_boundary_event_ordinal,law_stream)`、Brownianは
 `(seed,particle_id,macro_interval,root_interval,tree_level,tree_index,component,root-or-split stream)` である。
 配列順、slab/worker数、保存頻度、checkpoint/resumeから独立し、mutable global cursorを持たない。
-wallでは付着・混合branch・法線・接線streamを分離し、isotropicとMaxwellは同一eventで排他的なdraw bankを共有する。
+wallでは付着・混合branch・法線・接線streamを分離し、排他的なlaw間でdraw bankを共有する。
+XYZ半球方向の二つのuniform drawは独立streamとし、確率stick判定のdrawを角度へ再利用しない。
 coreはsource分布をsampleせず、外部でrealizeしたsource rowを使う。超越関数のplatform間最下位bitまでの一般保証はしない。
 
 粒子に局在できるevent予算枯渇、局在/応答/departure不決定、support/applicability/invariant逸脱、非有限導出を
@@ -697,7 +784,7 @@ frame/probeはaccepted pathのstate_atから評価し、residentを観測時刻�
 `W=macro_steps+accepted_particle_pieces+candidate_queries+refinements` のepoch差が
 `T=max(2^20,128N)`以上か最終macroの時にdurable commitを要求する。
 これはoutput schedule/slab幅に依存しない。途中macroのworkをcheckpointへ混ぜない。
-writer、checkpoint配列、immutable context、hash検証、回復と公開例外は[result format](result_format_v5.md)が所有する。
+writer、checkpoint配列、immutable context、hash検証、回復と公開例外は[result format](result_format.md)が所有する。
 
 ## Independent verification and limits
 
@@ -719,6 +806,9 @@ C01–C10の入力・解析期待値とmethod別budgetのauthorityは`tests/veri
 
 RK4のsmooth-case形式次数をP1界面・model switch・impact後へ一律に要求しない。
 同じshared arithmetic同士の一致だけを解析的正しさの根拠にせず、限定oracleのPASSを任意SDEや物理validationへ拡張しない。
+XYZの非零方位速度による円筒到達、axis通過、角運動量、三成分OU・半球角度と公開入口の実行範囲は
+[現在の実装記録](../evidence/rz_xyz_2026_11_26/README.md)へ固定する。
+2Dの以下の保存キャンペーンをXYZへの新しい資格として数えず、A/P三自由度referenceとの比較と独立resolutionも区別する。
 
 ### Finite Hermite observations and planar first arrival
 

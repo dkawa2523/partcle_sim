@@ -11,9 +11,7 @@ import argparse
 import copy
 import gc
 import json
-import platform
 import statistics
-import sys
 import tempfile
 import time
 import tracemalloc
@@ -27,6 +25,7 @@ import yaml
 
 from chamber_particles import load_case, open_result, simulate
 from chamber_particles.case_format import BoundaryData, DataBundle, RealizedTableSource, write
+from tests.performance.process_memory import directory_bytes, machine_metadata
 from tests.verification.microcases import MicrocaseDefinition, build_microcase
 
 
@@ -394,7 +393,7 @@ def _measure(
             elapsed_s=elapsed_s,
             macro_step_count=summary.macro_step_count,
             planned_memory_bytes=int(manifest["memory_plan"]["planned_bytes"]),
-            artifact_bytes=_directory_bytes(output),
+            artifact_bytes=directory_bytes(output),
             boundary_events=summary.boundary_event_count,
             recorded_event_facet_ids=int(boundary_events.candidate_facet_id.size),
             engine_algorithm_revision=str(result.manifest["engine_algorithm_revision"]),
@@ -468,10 +467,6 @@ def _numpy_trace_calibration() -> int:
     return current_bytes
 
 
-def _directory_bytes(path: Path) -> int:
-    return sum(item.stat().st_size for item in path.rglob("*") if item.is_file())
-
-
 def _report(
     arguments: argparse.Namespace,
     observations: dict[str, tuple[_Observation, ...]],
@@ -492,6 +487,7 @@ def _report(
     rk4_material_frame_elapsed = measurements["rk4_material_hits_interior_frame"]["elapsed_s"][
         "median"
     ]
+    host = machine_metadata()
     return {
         "benchmark": "proposal_event_output_cost_v1",
         "captured_at_utc": datetime.now(UTC).isoformat(),
@@ -501,10 +497,7 @@ def _report(
             "repeats": arguments.repeats,
             "warmups": arguments.warmups,
             "timed_scope": "load_case + simulate + open_result",
-            "python": sys.version.split()[0],
-            "numpy": np.__version__,
-            "platform": platform.platform(),
-            "processor": platform.processor() or "unreported",
+            **{name: host[name] for name in ("python", "numpy", "platform", "processor")},
         },
         "measurements": measurements,
         "comparisons": {

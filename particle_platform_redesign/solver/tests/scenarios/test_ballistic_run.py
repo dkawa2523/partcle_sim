@@ -26,7 +26,10 @@ from chamber_particles.case_format import (
     RegularLayout,
     write,
 )
+from chamber_particles.events import EVENT_ALGORITHM_REVISION
+from chamber_particles.geometry.runtime import GEOMETRY_ALGORITHM_REVISION
 from chamber_particles.integrators import (
+    STEP_PROPOSAL_REVISION,
     ProposalPrefixWorkspace,
     ProposalSample,
     ProposalSampleBuffer,
@@ -34,6 +37,7 @@ from chamber_particles.integrators import (
 )
 from chamber_particles.numerical_status import INTEGRATOR_NUMERICAL_FAILURE
 from chamber_particles.output import RESULT_ALGORITHM_REVISION
+from chamber_particles.preparation import prepare_run
 from tests.verification.microcases import materialize_microcase
 
 
@@ -125,15 +129,13 @@ def test_c01_runs_through_all_three_public_operations(tmp_path: Path) -> None:
     np.testing.assert_array_equal(population, np.full(summary.macro_step_count, 1, dtype="<u8"))
     assert result.manifest["engine_algorithm_revision"] == "particle_engine_v64"
     assert result.manifest["compiled_cpu_tile_revision"] == "compiled_cpu_tile_v31"
-    assert result.manifest["step_proposal_revision"] == "coupled_fixed_step_proposal_v10"
+    assert result.manifest["step_proposal_revision"] == STEP_PROPOSAL_REVISION
     assert result.manifest["rk4_enclosure_revision"] is None
     assert result.manifest["rk4_dense_path_revision"] is None
     assert result.manifest["field_location_revision"] == "field_location_v5"
-    assert result.manifest["geometry_algorithm_revision"] == "line_boundary_capsule_contact_bvh_v8"
+    assert result.manifest["geometry_algorithm_revision"] == GEOMETRY_ALGORITHM_REVISION
     assert result.manifest["topology_algorithm_revision"] is None
-    assert result.manifest["event_algorithm_revision"] == (
-        "line_quadratic_curved_capsule_periodic_first_hit_v23"
-    )
+    assert result.manifest["event_algorithm_revision"] == (EVENT_ALGORITHM_REVISION)
     assert result.manifest["boundary_algorithm_revision"] is None
     assert result.manifest["result_algorithm_revision"] == RESULT_ALGORITHM_REVISION
     assert result.manifest["counts"] == {
@@ -475,7 +477,7 @@ def test_ballistic_run_does_not_allocate_unused_force_stage_buffers(
 ) -> None:
     paths = materialize_microcase(case_id, tmp_path / case_id)
     case = load_case(paths.case_path)
-    run = engine_module._prepare(case)
+    run = prepare_run(case)
     prepared = run.transport
     dynamics = prepared.dynamics
     stage = dynamics.native_workspace

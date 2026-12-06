@@ -68,8 +68,9 @@ Cartesian 2D/3Dでは上式を直交basisで解く。axisymmetric RZ no-swirlで
 `F_phi`が診断列に存在し合力magnitudeにも含まれるが、実solverの運動DOFはr/zだけである。
 従ってRZ軌道比較にはr/z成分を使い、3D magnitudeを加速度の権威にしない。
 
-ただし、等方Brownian運動は物理的には方位速度も生成する。したがって`r,z,v_r,v_z`だけの
-meridional kernelは、決定論的か方位力ゼロの高速近似であり、3D Brownian軌道と等価ではない。
+ただし、等方Brownian運動は物理的には方位速度も生成する。初期方位速度と方位力がともにゼロの決定論的条件では
+meridional運動へ縮約できるが、方位力がゼロでも初期方位速度が非ゼロならその縮約は成立しない。
+`r,z,v_r,v_z`だけのmeridional kernelを3D Brownian軌道と等価には扱わない。
 <a id="adopted-unimplemented-3d"></a>
 
 Brownianや方位運動を扱う拡張の採用方針は、2D RZ場を参照しつつ粒子をCartesian 3Dで積分する
@@ -77,9 +78,12 @@ Brownianや方位運動を扱う拡張の採用方針は、2D RZ場を参照し�
 完全3-D geometry/field meshは別の縦切りである。現在のmeridional二自由度を物理3-Dと呼ばず、
 採用方針を現在の実装範囲だけに縮めて取り消さない。
 
-RZ swirlでは`v_theta`を加え、円柱座標の幾何項を含む別kernelが必要である。これは理論catalog上の
-将来候補で、初期製品modeには含めない。`r=0`は物理壁ではなく座標の継ぎ目であり、軸横断の
-basis変換をwall reflectionと混同しない。
+採用する具体的な式・数値path・回転面event・受入条件は[3D数値設計](solver/docs/rz_xyz_design.md)へ統合する。
+基盤の直接3D入力と離散時刻場の組合せ、非線形派生量・時計・storageの採用契約は
+[空間・時間場設計](solver/docs/spacetime_field_design.md)を参照する。RZ方式を全3D入力の前提にはしない。
+円柱座標で方位速度も積分する理論表現には幾何項が必要だが、採用するXYZ方式ではCartesian運動方程式がその効果を表す。
+方位流を将来追加する場合も、必要なfield成分・基底・正則性を追加し、swirl専用の第二kernelを前提にしない。
+`r=0`は物理壁ではない。現行meridionalのchart foldと、将来XYZの連続した軸通過を区別する。
 
 2D軸対称surfaceから3Dの粒子fluxを復元するとき、線素`ds`は回転面積`2πr ds`を表す。
 一様surface releaseを外部でrealizeする場合、2D edgeを等確率に選ぶのではなく、この面積で重み付けし、
@@ -717,6 +721,8 @@ drag径、静電半径で代用しない。finite-radius broad phaseはpath encl
 segment本体と端capの最初の接触を求める。接触法線は中心からcandidate segmentの最近点への方向であり、cornerの
 同時candidateを保持する。採用済み未実装の`axisymmetric_field_cartesian3d`ではCartesian pathを
 `(r(t),z(t))`へ写した曲線とRZ断面境界を交差させ、RZ法線を衝突点thetaでCartesianへ戻す。
+初回はpoint contactだけを対象とする。XYZの包絡・回転面first hit・軸上法線の一意性は上記3D数値設計へ対応させ、
+現在のmeridional capsuleの認証を3D有限半径接触へ流用しない。
 
 現行2-D/RZではgroupの`contact_geometry=particle_center`を明示した境界だけ中心通過で判定する。
 physical contact radiusをゼロへ置換せず、材料端capと中心開口のfirst-hitを同じ候補/BVHで比較する。
@@ -865,7 +871,7 @@ outer thread poolや第二schedulerを併存させない。配分、同期、mem
 
 全N×T保持を標準にしない。例えば `1e6*1001*73*8 byte` は約584 GBであり、resident stateだけの容量とは桁が違う。
 final/event/選択probeをstreamし、出力のため数値pathを変えない。schema、commit、hash、reader/recoveryは
-[result format](solver/docs/result_format_v5.md)が所有する。owned-array planはOS RSSのhard capではない。
+[result format](solver/docs/result_format.md)が所有する。owned-array planはOS RSSのhard capではない。
 
 GPU/NUMA/out-of-coreは将来評価対象だが未実装である。JAX等を評価する場合は
 [dtype/X64](https://docs.jax.dev/en/latest/101/default_dtypes.html)、

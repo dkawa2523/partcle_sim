@@ -14,13 +14,28 @@ format. Timings and process-memory observations are local measurements.
 | `p14_matrix` | Orthogonal regular/P1/Q1, location, crossing, event, output and size matrix | Exact event counts and output-independent science |
 | `p14u_representative` | Surface release, nonuniform forces, material target, XY/RZ refinement | Separate finer time/mesh references and target geometry |
 | `b03_characterization` | Inertial Brownian fixed/continuous drag/charge and conditional refinement | Translated XY/RZ pair and axis/charge checks; OU limits run separately |
-| `p19l_local_applicability` | Global versus local applicability proof costs on identical reached fields | Safe physical cohort and equal full public science |
+| `p19l_local_applicability` | Global versus local applicability proof costs on identical reached fields | Safe physical cohort and equal core records; no frames/probes requested |
 | `process_workers` | Same-input worker-count throughput, science and cleanup | Known target capture plus separate P14-U refinement |
 
 The names identify workload families; they do not select historical runtimes.
 `process_workers` is the current same-run parallel measurement entry. The process
 architecture and interpretation are owned by
 [`docs/parallel_execution_plan.md`](../../docs/parallel_execution_plan.md).
+
+OS RSS, process environment, and artifact sizes have one measurement owner in
+`process_memory.py`; runners do not import those facts from the P09 workload.
+`result_payload.py` owns the record digest encoding. Its named scopes distinguish
+core records (final, release, boundary, failure, lifecycle), full science (core
+plus every emitted frame/probe), probes alone, and same-case semantics (stable
+manifest facts plus full science). Reports identify the encoding revision.
+Profiles and traced allocations are separate observations, not trajectory data.
+Saved reports retain their original encoding and execution-source meaning.
+
+The focused P06 and P10 clients remain necessary: P06 separates exact and curved
+proposal/event costs, interior observation times, and traced allocations; P10
+also measures cold/warm constant relaxation against the separate C03 analytic
+verification. The orthogonal matrix does not replace those workloads. P09's
+separate load/prepare/run RSS scopes are likewise distinct from a complete run.
 
 ## Run current workflows
 
@@ -109,3 +124,12 @@ Current foundation measurements and their execution-source limits are recorded i
 [`evidence/foundation_2026_11_23`](../../evidence/foundation_2026_11_23/README.md).
 The preceding cleanup execution and limits are recorded in
 [`evidence/current_only_2026_11_23`](../../evidence/current_only_2026_11_23/README.md).
+
+C0/C1責務再構成後のP14 smoke・Brownian 32粒子・process 256粒子の実行は
+[再構成記録](../../evidence/restructure_existing_2026_11_25/README.md)を参照してください。
+このsmokeを以前の全scale matrixや速度改善の認定へ付け替えません。
+
+共通の計測・identity owner整理後に8 familiesを個別に小型実行した条件、
+比較範囲、参照と限界は[2026-11-25 performance記録](../../evidence/retire_obsolete_2026_11_25/performance_summary.json)を参照してください。
+workload、RSS scope、matrix行、refinement、worker pairは異なる観測単位です。
+共有host上のこの実行を全scale資格や速度比の因果的評価には用いません。

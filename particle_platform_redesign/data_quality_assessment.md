@@ -363,7 +363,7 @@ COMSOL と同じ乱数生成器・粒子/component への割当・step 更新順
 - 表面電位増分など粒径・電荷依存量
 - ion-drag の断面積、Coulomb logarithm、screening cutoff
 
-現行基盤では明示prescribed係数場も入力できる。その場合はproducerが式・依存parameter・粒子物性・原始場と係数の対応を保持し、宣言済み生成recordはpublisherが照合する。詳細は[物理model](solver/docs/physics_models.md#explicit-coefficient-reference-revisions)と[入力形式](solver/docs/case_format_v3.md)が所有する。ここで示す再export条件を新しいcanonical keyや暗黙の係数再生成仕様にしない。
+現行基盤では明示prescribed係数場も入力できる。その場合はproducerが式・依存parameter・粒子物性・原始場と係数の対応を保持し、宣言済み生成recordはpublisherが照合する。詳細は[物理model](solver/docs/physics_models.md#explicit-coefficient-reference-revisions)と[入力形式](solver/docs/case_format.md)が所有する。ここで示す再export条件を新しいcanonical keyや暗黙の係数再生成仕様にしない。
 
 ### 8.2 mesh field を node ID 付きで export する
 

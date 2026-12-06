@@ -15,6 +15,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from chamber_particles.case_format import (
+    SOURCE_WEIGHT_MEANINGS,
     DataBundle,
     RealizedSource,
     RealizedSurfaceSource,
@@ -55,11 +56,14 @@ class _SourceSpecification:
     velocity: _CSVVelocity
     filters: tuple[SourceFilter, ...]
     inherit_table: str | None
+    state_basis: str | None
+    weight_meaning: str
 
 
 _ELEMENTARY_CHARGE_C = 1.602176634e-19
 _LENGTH_UNITS = {"m": 1.0, "cm": 1e-2, "mm": 1e-3, "um": 1e-6, "nm": 1e-9}
 _FIELD_UNITS = {
+    "azimuth_rad": {"rad": 1.0, "deg": np.pi / 180.0},
     "release_time_s": {"s": 1.0, "ms": 1e-3, "us": 1e-6, "ns": 1e-9},
     "position_m": _LENGTH_UNITS,
     "mass_kg": {"kg": 1.0, "g": 1e-3, "mg": 1e-6, "ug": 1e-9, "ng": 1e-12},
@@ -102,6 +106,10 @@ def _retained_components(
         "cartesian_xy": (("x", "y"), ("x", "y", "z"), 2),
         "axisymmetric_rz": (("r", "z"), ("r", "phi", "z"), 1),
     }
+    if coordinate_system == "cartesian_xyz":
+        if array.ndim != 2 or array.shape[1] != 3 or names != ("x", "y", "z"):
+            raise ValueError("cartesian_xyz vectors require components [x,y,z] and shape [N,3]")
+        return array
     if coordinate_system not in orders:
         raise ValueError("only cartesian_xy and axisymmetric_rz are supported")
     pair, triple, third = orders[coordinate_system]
@@ -118,11 +126,12 @@ def _retained_components(
 
 def _rotate(vector: FloatArray, basis_to_case: ArrayLike) -> FloatArray:
     basis = _finite(basis_to_case, "basis_to_case")
-    if basis.shape not in ((2, 2), (vector.shape[0], 2, 2)):
-        raise ValueError("basis_to_case must have shape [2,2] or [N,2,2]")
+    dimension = vector.shape[1]
+    if basis.shape not in ((dimension, dimension), (vector.shape[0], dimension, dimension)):
+        raise ValueError("basis_to_case dimensions must match the vector state basis")
     gram = np.swapaxes(basis, -1, -2) @ basis
     budget = 64 * np.finfo(np.float64).eps
-    if not np.allclose(gram, np.eye(2), rtol=0, atol=budget) or not np.allclose(
+    if not np.allclose(gram, np.eye(dimension), rtol=0, atol=budget) or not np.allclose(
         np.linalg.det(basis), 1.0, rtol=0, atol=budget
     ):
         raise ValueError("basis_to_case must be an oriented orthonormal basis")
@@ -328,7 +337,13 @@ def _configuration(config: Mapping[str, object]) -> _SourceSpecification:
         "frame",
         "metadata",
     }
-    optional = {"direction_columns", "filter_equals", "inherit_from"}
+    optional = {
+        "direction_columns",
+        "filter_equals",
+        "inherit_from",
+        "state_basis",
+        "weight_meaning",
+    }
     if (
         not isinstance(config, Mapping)
         or set(config) - required - optional
@@ -340,7 +355,19 @@ def _configuration(config: Mapping[str, object]) -> _SourceSpecification:
     kind = config["kind"]
     if kind not in ("table", "surface"):
         raise ValueError("source kind must be table or surface")
-    columns = _source_columns(config["columns"], cast(SourceKind, kind))
+    state_basis = config.get("state_basis")
+    weight_meaning = config.get("weight_meaning", "model")
+    if not isinstance(weight_meaning, str) or weight_meaning not in SOURCE_WEIGHT_MEANINGS:
+        raise ValueError("source configuration.weight_meaning is unsupported")
+    if state_basis is not None and state_basis not in (
+        "cartesian_xy",
+        "cylindrical_rz",
+        "cartesian_xyz",
+    ):
+        raise ValueError("source configuration.state_basis is unsupported")
+    columns = _source_columns(
+        config["columns"], cast(SourceKind, kind), state_basis == "cartesian_xyz"
+    )
     _source_metadata(config["metadata"])
     return _SourceSpecification(
         _text(config["table"], "table"),
@@ -350,6 +377,8 @@ def _configuration(config: Mapping[str, object]) -> _SourceSpecification:
         _velocity_configuration(config),
         _source_filters(config.get("filter_equals", {})),
         _inheritance_configuration(config.get("inherit_from")),
+        cast(str | None, state_basis),
+        cast(str, weight_meaning),
     )
 
 
@@ -365,18 +394,27 @@ def _column_sequence(value: object, label: str, count: int) -> tuple[str, ...]:
     return tuple(_text(item, label) for item in value)
 
 
-def _source_columns(raw: object, kind: SourceKind) -> _SourceColumns:
+def _source_columns(raw: object, kind: SourceKind, xyz: bool) -> _SourceColumns:
     if not isinstance(raw, Mapping):
         raise ValueError("source configuration.columns must be a mapping")
     location = {"position_m"} if kind == "table" else {"facet_id", "facet_parameter"}
+    if kind == "surface" and xyz:
+        location.add("azimuth_rad")
     if set(raw) - {"particle_id", "release_time_s", *location, *_PROPERTIES}:
         raise ValueError("unknown canonical source column")
     if {"particle_id", "release_time_s", *location} - set(raw):
         raise ValueError("CSV must explicitly supply particle ID, release time and location")
     places = (
-        _column_sequence(raw["position_m"], "columns.position_m", 2)
+        _column_sequence(raw["position_m"], "columns.position_m", 3 if xyz else 2)
         if kind == "table"
-        else tuple(_text(raw[name], f"columns.{name}") for name in ("facet_id", "facet_parameter"))
+        else tuple(
+            _text(raw[name], f"columns.{name}")
+            for name in (
+                ("facet_id", "facet_parameter", "azimuth_rad")
+                if xyz
+                else ("facet_id", "facet_parameter")
+            )
+        )
     )
     properties = {name: _text(raw[name], f"columns.{name}") for name in _PROPERTIES if name in raw}
     return _SourceColumns(
@@ -539,26 +577,50 @@ def _source_from_rows(
     release = _scaled_csv_values(
         rows, columns.release_time, specification.unit_factors["release_time_s"], "release_time_s"
     )
-    velocity = _csv_velocity(
-        rows, properties["mass_kg"], data.coordinate_system, specification.velocity
-    )
+    basis, coordinate_system = _source_basis(data, specification)
+    velocity = _csv_velocity(rows, properties["mass_kg"], coordinate_system, specification.velocity)
     common: dict[str, Any] = dict(
         name=specification.table,
         particle_id=ids,
         release_time_s=release,
         velocity_m_s=velocity,
+        state_basis=basis,
+        weight_meaning=specification.weight_meaning,
         **properties,
     )
     if specification.kind == "surface":
         return RealizedSurfaceSource(
             facet_id=_integer_column(rows, columns.location[0], "<i8"),
             facet_parameter=_csv_values(rows, columns.location[1]),
+            azimuth_rad=(
+                _scaled_csv_values(
+                    rows,
+                    columns.location[2],
+                    specification.unit_factors["azimuth_rad"],
+                    "azimuth_rad",
+                )
+                if basis == "cartesian_xyz"
+                else None
+            ),
             **common,
         )
     position = _scaled_csv_values(
         rows, columns.location, specification.unit_factors["position_m"], "position_m"
     )
     return RealizedTableSource(position_m=position, **common)
+
+
+def _source_basis(data: DataBundle, specification: _SourceSpecification) -> tuple[str, str]:
+    basis = specification.state_basis
+    expected = "cylindrical_rz" if data.coordinate_system == "axisymmetric_rz" else "cartesian_xy"
+    if basis not in (None, expected, "cartesian_xyz") or (
+        basis == "cartesian_xyz" and data.coordinate_system != "axisymmetric_rz"
+    ):
+        raise ValueError("source state_basis is incompatible with geometry")
+    return (
+        expected if basis is None else basis,
+        "cartesian_xyz" if basis == "cartesian_xyz" else data.coordinate_system,
+    )
 
 
 def _csv_velocity(

@@ -85,7 +85,7 @@ source_modules = [
   "chamber_particles.cpu",
   "chamber_particles.time_grid",
   "chamber_particles.lifecycle",
-  "chamber_particles.field_numerics",
+  "chamber_particles.dynamics",
   "chamber_particles.coordinates",
   "chamber_particles.geometry",
   "chamber_particles.topology",
@@ -100,6 +100,7 @@ forbidden_modules = [
   "chamber_particles.api",
   "chamber_particles.case",
   "chamber_particles.engine",
+  "chamber_particles.preparation",
   "chamber_particles.output",
   "chamber_particles.yaml_input",
   "chamber_particles_tools",
@@ -124,6 +125,7 @@ forbidden_modules = [
   "chamber_particles.case",
   "chamber_particles.case_format",
   "chamber_particles.engine",
+  "chamber_particles.preparation",
   "chamber_particles.output",
   "chamber_particles.fields",
   "chamber_particles.geometry",
@@ -145,10 +147,10 @@ forbidden_modules = ["chamber_particles_tools"]
 name = "Particle transport stays independent of coordinator and process management"
 type = "forbidden"
 source_modules = ["chamber_particles.transport"]
-forbidden_modules = ["chamber_particles.engine", "chamber_particles.execution", "chamber_particles.api", "chamber_particles_tools"]
+forbidden_modules = ["chamber_particles.engine", "chamber_particles.preparation", "chamber_particles.execution", "chamber_particles.api", "chamber_particles_tools"]
 
 [[tool.importlinter.contracts]]
-name = "Process execution stays independent of parent coordinator"
+name = "Shared preparation and process execution stay independent of parent coordinator"
 type = "forbidden"
-source_modules = ["chamber_particles.execution"]
+source_modules = ["chamber_particles.execution", "chamber_particles.preparation"]
 forbidden_modules = ["chamber_particles.engine", "chamber_particles.api", "chamber_particles_tools"]

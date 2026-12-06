@@ -1,4 +1,4 @@
-"""Canonical, producer-neutral ``case.h5`` schema v3.
+"""Canonical, producer-neutral ``case.h5`` schema v4.
 
 This module owns the durable representation of reusable geometry, fields, and
 realized particle sources.  It deliberately does not know about run settings,
@@ -14,7 +14,7 @@ import re
 import struct
 import tempfile
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Final, Literal, cast
 
@@ -22,8 +22,9 @@ import h5py
 import numpy as np
 from numpy.typing import NDArray
 
-SCHEMA_VERSION: Final = 3
-CONTENT_HASH_PREFIX: Final = b"chamber-particles-case\0v3\0"
+SCHEMA_VERSION: Final = 4
+CONTENT_HASH_PREFIX: Final = b"chamber-particles-case\0v4\0"
+SOURCE_WEIGHT_MEANINGS: Final = frozenset({"model", "physical_particle_count", "probability"})
 
 _F8: Final = np.dtype("<f8")
 _I8: Final = np.dtype("<i8")
@@ -140,6 +141,8 @@ class RealizedTableSource:
     displaced_volume_m3: FloatArray
     model_weight: FloatArray
     material_id: Int32Array
+    state_basis: str | None = None
+    weight_meaning: str = "model"
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,6 +163,9 @@ class RealizedSurfaceSource:
     displaced_volume_m3: FloatArray
     model_weight: FloatArray
     material_id: Int32Array
+    state_basis: str | None = None
+    azimuth_rad: FloatArray | None = None
+    weight_meaning: str = "model"
 
 
 type RealizedSource = RealizedTableSource | RealizedSurfaceSource
@@ -180,7 +186,21 @@ class DataBundle:
         object.__setattr__(self, "provenance_json", _canonical_provenance(self.provenance_json))
         object.__setattr__(self, "layouts", tuple(self.layouts))
         object.__setattr__(self, "fields", tuple(self.fields))
-        object.__setattr__(self, "sources", tuple(self.sources))
+        # Python producers may omit the already determined 2-D basis. Durable
+        # files always carry it; width three is never inferred from geometry.
+        sources = tuple(
+            _bind_source_basis(source, self.coordinate_system) for source in self.sources
+        )
+        object.__setattr__(self, "sources", sources)
+
+
+def _bind_source_basis(
+    source: RealizedSource, coordinate_system: CoordinateSystem
+) -> RealizedSource:
+    if source.state_basis is not None:
+        return source
+    basis = "cylindrical_rz" if coordinate_system == "axisymmetric_rz" else "cartesian_xy"
+    return replace(source, state_basis=basis)
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,7 +229,7 @@ class _DatasetRecord:
 
 
 def content_hash(data: DataBundle) -> str:
-    """Return the schema-v3 logical SHA-256 for *data*.
+    """Return the schema-v4 logical SHA-256 for *data*.
 
     The digest is independent of HDF5 allocation, chunking, and creation order.
     Floating-point bytes are preserved exactly, including negative zero.
@@ -219,33 +239,8 @@ def content_hash(data: DataBundle) -> str:
     return _content_hash_validated(data)
 
 
-def field_sha256(field: FieldData) -> str:
-    """Identify field values/time/metadata with the existing cache hash rule.
-
-    This legacy-named digest binds the layout *name*, not its topology. Use
-    :func:`field_identity` when reusing a field with its actual layout.
-    """
-    metadata = json.dumps(
-        {
-            "association": field.association,
-            "components": field.components,
-            "layout": field.layout,
-            "name": field.name,
-            "stored_basis": field.stored_basis,
-            "unit": field.unit,
-        },
-        separators=(",", ":"),
-        sort_keys=True,
-    ).encode("utf-8")
-    digest = hashlib.sha256(metadata)
-    digest.update(memoryview(np.ascontiguousarray(field.values)).cast("B"))
-    if field.time_s is not None:
-        digest.update(memoryview(np.ascontiguousarray(field.time_s)).cast("B"))
-    return f"sha256:{digest.hexdigest()}"
-
-
 def layout_sha256(layout: Layout) -> str:
-    """Identify layout topology/support with the unchanged cache hash rule."""
+    """Identify a layout's element family, coordinates, topology and support."""
     kind = (
         "regular"
         if isinstance(layout, RegularLayout)
@@ -271,8 +266,7 @@ def layout_sha256(layout: Layout) -> str:
 def field_identity(field: FieldData, layout: Layout, coordinate_system: CoordinateSystem) -> str:
     """Bind field bytes/clock/basis to layout content and coordinate meaning.
 
-    This is a new composite identity; it does not change the existing field or
-    layout hash algorithms or the canonical schema-v3 logical hash.
+    The schema-v4 bundle logical hash remains a separate whole-input identity.
     """
     if field.layout != layout.name:
         raise ValueError("field identity requires its declared layout")
@@ -327,6 +321,8 @@ def resident_array_bytes(data: DataBundle) -> int:
             arrays.append(source.position_m)
         else:
             arrays.extend((source.facet_id, source.facet_parameter))
+            if source.azimuth_rad is not None:
+                arrays.append(source.azimuth_rad)
         arrays.extend(
             (
                 source.velocity_m_s,
@@ -406,7 +402,7 @@ def write(path: str | os.PathLike[str], data: DataBundle) -> CaseFileInfo:
 
 
 def read(path: str | os.PathLike[str]) -> DataBundle:
-    """Read and strictly validate one canonical schema-v3 file."""
+    """Read and strictly validate one canonical schema-v4 file."""
 
     data, _footprint = _read_validated(path)
     return data
@@ -884,6 +880,13 @@ def _validate_source(
     coordinate_system: CoordinateSystem,
     geometry: GeometryData,
 ) -> None:
+    if (
+        not isinstance(source.weight_meaning, str)
+        or source.weight_meaning not in SOURCE_WEIGHT_MEANINGS
+    ):
+        raise ValueError(
+            "source weight_meaning must be model, physical_particle_count or probability"
+        )
     particle_id = _require_array(source.particle_id, _I8, 1, f"sources.{source.name}.particle_id")
     count = particle_id.size
     if count == 0 or bool((particle_id < 0).any()):
@@ -893,7 +896,8 @@ def _validate_source(
         raise ValueError("source material_id length does not match particle_id")
     if bool((material_id < 0).any()):
         raise ValueError("source material_id must be nonnegative")
-    _validate_source_velocity(source, count)
+    dimension = _source_dimension(source, coordinate_system)
+    _validate_source_velocity(source, count, dimension)
     scalars = _source_scalar_arrays(source)
     for label, array in scalars:
         checked = _require_array(array, _F8, 1, f"sources.{source.name}.{label}")
@@ -902,24 +906,36 @@ def _validate_source(
         _require_finite(checked, f"sources.{source.name}.{label}")
     _validate_source_ranges(source)
     if isinstance(source, RealizedTableSource):
-        position = _validate_table_source_positions(source, count)
-        if coordinate_system == "axisymmetric_rz" and bool((position[:, 0] < 0).any()):
+        position = _validate_table_source_positions(source, count, dimension)
+        if source.state_basis == "cylindrical_rz" and bool((position[:, 0] < 0).any()):
             raise ValueError("axisymmetric source positions require r >= 0")
     else:
         _validate_surface_source_locations(source, count, geometry)
 
 
-def _validate_source_velocity(source: RealizedSource, count: int) -> None:
+def _source_dimension(source: RealizedSource, coordinate_system: CoordinateSystem) -> int:
+    basis = source.state_basis
+    expected = "cylindrical_rz" if coordinate_system == "axisymmetric_rz" else "cartesian_xy"
+    if basis == expected:
+        return 2
+    if basis == "cartesian_xyz" and coordinate_system == "axisymmetric_rz":
+        return 3
+    raise ValueError("source state_basis is incompatible with the canonical geometry")
+
+
+def _validate_source_velocity(source: RealizedSource, count: int, dimension: int) -> None:
     velocity = _require_array(source.velocity_m_s, _F8, 2, f"sources.{source.name}.velocity_m_s")
-    if velocity.shape != (count, 2):
-        raise ValueError("source velocity_m_s must have shape [N, 2]")
+    if velocity.shape != (count, dimension):
+        raise ValueError(f"source velocity_m_s must have shape [N, {dimension}]")
     _require_finite(velocity, f"sources.{source.name}.velocity_m_s")
 
 
-def _validate_table_source_positions(source: RealizedTableSource, count: int) -> FloatArray:
+def _validate_table_source_positions(
+    source: RealizedTableSource, count: int, dimension: int
+) -> FloatArray:
     position = _require_array(source.position_m, _F8, 2, f"sources.{source.name}.position_m")
-    if position.shape != (count, 2):
-        raise ValueError("table source position_m must have shape [N, 2]")
+    if position.shape != (count, dimension):
+        raise ValueError(f"table source position_m must have shape [N, {dimension}]")
     _require_finite(position, f"sources.{source.name}.position_m")
     return position
 
@@ -940,6 +956,16 @@ def _validate_surface_source_locations(
     _require_finite(parameter, f"sources.{source.name}.facet_parameter")
     if bool(((parameter <= 0.0) | (parameter >= 1.0)).any()):
         raise ValueError("surface source facet_parameter must be strictly inside (0, 1)")
+    if source.state_basis == "cartesian_xyz":
+        azimuth = _require_array(source.azimuth_rad, _F8, 1, f"sources.{source.name}.azimuth_rad")
+        if azimuth.shape != (count,):
+            raise ValueError("XYZ surface source azimuth_rad must have shape [N]")
+        _require_finite(azimuth, f"sources.{source.name}.azimuth_rad")
+        facets = geometry.nodes_m[geometry.boundary.line2[facet_id]]
+        if bool((facets[:, :, 0] == 0.0).all(axis=1).any()):
+            raise ValueError("an RZ axis facet does not define a revolved material surface")
+    elif source.azimuth_rad is not None:
+        raise ValueError("azimuth_rad is only defined for cartesian_xyz surface sources")
 
 
 def _source_scalar_arrays(source: RealizedSource) -> tuple[tuple[str, FloatArray], ...]:
@@ -1039,6 +1065,8 @@ def _field_records(field: FieldData) -> list[_DatasetRecord]:
 def _source_records(source: RealizedSource) -> list[_DatasetRecord]:
     root = f"/sources/{source.name}"
     records = [
+        _string_record(f"{root}/state_basis", cast(str, source.state_basis)),
+        _string_record(f"{root}/weight_meaning", source.weight_meaning),
         _numeric_record(f"{root}/particle_id", source.particle_id),
         _numeric_record(f"{root}/velocity_m_s", source.velocity_m_s),
         _numeric_record(f"{root}/material_id", source.material_id),
@@ -1052,6 +1080,8 @@ def _source_records(source: RealizedSource) -> list[_DatasetRecord]:
                 _numeric_record(f"{root}/facet_parameter", source.facet_parameter),
             )
         )
+        if source.azimuth_rad is not None:
+            records.append(_numeric_record(f"{root}/azimuth_rad", source.azimuth_rad))
     records.extend(
         _numeric_record(f"{root}/{label}", array) for label, array in _source_scalar_arrays(source)
     )
@@ -1176,12 +1206,16 @@ def _write_field(group: h5py.Group, field: FieldData) -> None:
 
 
 def _write_source(group: h5py.Group, source: RealizedSource) -> None:
+    _write_string(group, "state_basis", cast(str, source.state_basis))
+    _write_string(group, "weight_meaning", source.weight_meaning)
     _write_numeric(group, "particle_id", source.particle_id)
     if isinstance(source, RealizedTableSource):
         _write_numeric(group, "position_m", source.position_m)
     else:
         _write_numeric(group, "facet_id", source.facet_id)
         _write_numeric(group, "facet_parameter", source.facet_parameter)
+        if source.azimuth_rad is not None:
+            _write_numeric(group, "azimuth_rad", source.azimuth_rad)
     _write_numeric(group, "velocity_m_s", source.velocity_m_s)
     _write_numeric(group, "material_id", source.material_id)
     for label, array in _source_scalar_arrays(source):
@@ -1231,7 +1265,7 @@ def _read_bundle(handle: h5py.File) -> DataBundle:
         raise ValueError(f"unsupported case schema version: {int(schema)}")
     coordinate_system = _read_string_scalar(meta, "coordinate_system")
     if _read_string_scalar(meta, "coordinate_units") != "m":
-        raise ValueError("schema v3 coordinate_units must be 'm'")
+        raise ValueError("schema v4 coordinate_units must be 'm'")
     provenance = _read_string_scalar(meta, "provenance_json")
     if _canonical_provenance(provenance) != provenance:
         raise ValueError("stored provenance_json is not canonical")
@@ -1445,6 +1479,8 @@ def _read_fields(group: h5py.Group) -> tuple[FieldData, ...]:
 def _read_sources(group: h5py.Group) -> tuple[RealizedSource, ...]:
     sources: list[RealizedSource] = []
     common = {
+        "state_basis",
+        "weight_meaning",
         "particle_id",
         "release_time_s",
         "velocity_m_s",
@@ -1465,7 +1501,10 @@ def _read_sources(group: h5py.Group) -> tuple[RealizedSource, ...]:
             _expect_children(source_group, common | {"position_m"})
             sources.append(_read_table_source(name, source_group))
         else:
-            _expect_children(source_group, common | {"facet_id", "facet_parameter"})
+            location = {"facet_id", "facet_parameter"}
+            if _read_string_scalar(source_group, "state_basis") == "cartesian_xyz":
+                location.add("azimuth_rad")
+            _expect_children(source_group, common | location)
             sources.append(_read_surface_source(name, source_group))
     return tuple(sources)
 
@@ -1473,6 +1512,8 @@ def _read_sources(group: h5py.Group) -> tuple[RealizedSource, ...]:
 def _read_table_source(name: str, group: h5py.Group) -> RealizedTableSource:
     return RealizedTableSource(
         name=name,
+        state_basis=_read_string_scalar(group, "state_basis"),
+        weight_meaning=_read_string_scalar(group, "weight_meaning"),
         particle_id=cast(Int64Array, _read_numeric(group, "particle_id", _I8, 1)),
         release_time_s=cast(FloatArray, _read_numeric(group, "release_time_s", _F8, 1)),
         position_m=cast(FloatArray, _read_numeric(group, "position_m", _F8, 2)),
@@ -1493,6 +1534,9 @@ def _read_table_source(name: str, group: h5py.Group) -> RealizedTableSource:
 def _read_surface_source(name: str, group: h5py.Group) -> RealizedSurfaceSource:
     return RealizedSurfaceSource(
         name=name,
+        state_basis=_read_string_scalar(group, "state_basis"),
+        weight_meaning=_read_string_scalar(group, "weight_meaning"),
+        azimuth_rad=cast(FloatArray | None, _read_optional_numeric(group, "azimuth_rad", _F8, 1)),
         particle_id=cast(Int64Array, _read_numeric(group, "particle_id", _I8, 1)),
         release_time_s=cast(FloatArray, _read_numeric(group, "release_time_s", _F8, 1)),
         facet_id=cast(Int64Array, _read_numeric(group, "facet_id", _I8, 1)),

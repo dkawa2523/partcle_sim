@@ -12,6 +12,9 @@
 [architecture](architecture_proposal.md)、現行能力は[製品仕様](product_specification.md)、
 未完の実装と条件は[implementation plan](implementation_plan.md)、作業手順と確認は
 [quality tooling](quality_tooling_plan.md)が所有します。式・適用域と数値規則はsolver/docsの各ownerを参照します。
+基盤の目的には既存2D、RZ場を参照するXYZ運動、直接3D入力、離散時間場からの輸送と結果再利用を含めます。
+geometry・field query/基底・motion・source測度・時計を区別し、物理連成は同stageで保ちます。
+未実装構成は[設計記録](reviews/foundation_spacetime_design_2026-11-25.md)に置き、現行能力やmodule配置の義務へ読み替えません。
 この規約へmodule所有表、実行コマンド、schema/revision一覧、作業日誌を重ねません。
 矛盾はその事実のownerで解決し、呼出側と説明を同じ変更で合わせます。
 
@@ -22,6 +25,7 @@
 - core/APIから通常client、native adapter、V&V、analysis、visualization、reportへ逆依存しません。
   import違反をfacade、re-export、`TYPE_CHECKING`で隠しません。
 - engine、canonical形式、設定parser、数値規則のownerを重複させません。通常CLIとPythonは同じ処理を呼びます。
+- 共通prepareとstage/proof合成を、親時計・accepted commitから分けます。新しい入口も同じpublisher・prepare・result経路へ接続します。
 - 公開計算APIは四操作を保ち、mutableなprepare/workspace、writer、backendを公開しません。
   `check_case`は実行同一prepareを使い、worker・writer・粒子更新を開始しません。
 - 公開例外は既存三分類を使い、catch-allや成功形defaultで不正入力・内部不変条件の破損を隠しません。
@@ -51,6 +55,7 @@
 - 要求出力時刻のためにproduction stepを分割しない。
 - 個別release時刻のために全粒子stepを分割しない。
 - RZ meridionalのaxis crossingをwall reflectionとして扱わない。
+- RZ場を参照するXYZ stateにはmeridional foldを適用しない。場のquery基底と運動・保存基底を区別する。
 - point particleと有限半径接触をtoleranceで混同しない。
 - 数値式、補間、event順、tolerance、RNG keyの変更をrefactorと呼ばない。
 
@@ -65,6 +70,7 @@
   exact、一般RK4、exponential、Brownianで同じ候補集合、corner policy、combined normalを使う。
 - zero-time surface departureを位置nudgeで解決しない。
 - RNGはparticle ID、model stream、物理的draw ordinalから決める。
+- 入力sourceのsampling/方位展開の乱数とruntimeのBrownian/wall乱数を分け、表示コピーを独立粒子へ数えない。
 - tile幅、出力頻度、checkpoint/resumeでdrawとeventを変えない。
 - stochastic stepを分割する場合、独立乱数を引き直さず条件付き分割を使う。
 - Brownianの`interval_tree_depth`は全rootへ一様に適用する数値path精度のauthorityとする。

@@ -148,6 +148,7 @@ def _case(
     source = replace(
         case.data.sources[0],
         position_m=np.asarray([[0.25, 0.25]]) + radial_shift,
+        state_basis="cylindrical_rz" if axisymmetric_rz else "cartesian_xy",
         velocity_m_s=np.asarray([[0.1, 0.0]]),
         charge_number=np.asarray([0.0]),
         mass_kg=np.asarray([_PARTICLE_MASS_KG]),

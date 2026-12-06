@@ -10,7 +10,9 @@ uv run --locked python -m chamber_particles check work/xy/case.yaml
 ```
 
 生成先には`case.yaml`、`case.h5`、実現sourceの`particles.csv`、再作成用`recipe.yaml`が入ります。
-`rz-charged`にはfield CSVとmapping、`reduced-electrostatic`にはthermal bundleとbuilder設定も含まれます。
+`rz-charged`と`rz-xyz-charged`にはRZ field CSVとmapping、`xy-time-field`には時間snapshot、
+`reduced-electrostatic`にはthermal bundleとbuilder設定も含まれます。
+XYZ sourceのCSV位置・速度は各三列で、basisはrecipeへ明示します。
 CSV・単位・物性・モデル・時計を編集した後は、元の完成物を上書きせず別directoryへpublishします。
 入力方法の詳細は[source producer](../src/chamber_particles_tools/source_builder/README.md)と
 [CSV importer](../src/chamber_particles_tools/csv_import/README.md)が所有します。

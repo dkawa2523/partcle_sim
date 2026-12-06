@@ -1,0 +1,464 @@
+{
+  "variant_comparisons": [
+    {
+      "case": "P",
+      "diameter_nm": 10,
+      "kind": "grid",
+      "different_columns": []
+    },
+    {
+      "case": "P",
+      "diameter_nm": 10,
+      "kind": "mesh",
+      "different_columns": [
+        {
+          "column": "electric_field_r_V_per_m",
+          "unequal_cells": 15,
+          "max_abs_difference": 4.547473508864641e-13
+        },
+        {
+          "column": "electric_field_z_V_per_m",
+          "unequal_cells": 29,
+          "max_abs_difference": 5.4569682106375694e-12
+        },
+        {
+          "column": "rf_cycle_mean_E2_V2_per_m2",
+          "unequal_cells": 11,
+          "max_abs_difference": 1.1175870895385742e-08
+        },
+        {
+          "column": "gradient_E2_r_V2_per_m3",
+          "unequal_cells": 1,
+          "max_abs_difference": 3.371387720108032e-07
+        },
+        {
+          "column": "gradient_E2_z_V2_per_m3",
+          "unequal_cells": 30,
+          "max_abs_difference": 4.291534423828125e-06
+        },
+        {
+          "column": "electron_density_per_m3",
+          "unequal_cells": 8,
+          "max_abs_difference": 0.5
+        },
+        {
+          "column": "total_positive_ion_density_per_m3",
+          "unequal_cells": 10,
+          "max_abs_difference": 1.0
+        },
+        {
+          "column": "total_negative_ion_density_per_m3",
+          "unequal_cells": 8,
+          "max_abs_difference": 0.01171875
+        },
+        {
+          "column": "electron_temperature_eV_as_V",
+          "unequal_cells": 3,
+          "max_abs_difference": 8.881784197001252e-16
+        },
+        {
+          "column": "effective_positive_ion_mass_kg",
+          "unequal_cells": 3,
+          "max_abs_difference": 4.591774807899561e-41
+        },
+        {
+          "column": "ion_velocity_r_m_per_s",
+          "unequal_cells": 7,
+          "max_abs_difference": 2.7284841053187847e-12
+        },
+        {
+          "column": "ion_velocity_z_m_per_s",
+          "unequal_cells": 7,
+          "max_abs_difference": 9.094947017729282e-12
+        },
+        {
+          "column": "screening_length_m",
+          "unequal_cells": 5,
+          "max_abs_difference": 5.421010862427522e-20
+        }
+      ]
+    },
+    {
+      "case": "P",
+      "diameter_nm": 30,
+      "kind": "grid",
+      "different_columns": []
+    },
+    {
+      "case": "P",
+      "diameter_nm": 30,
+      "kind": "mesh",
+      "different_columns": [
+        {
+          "column": "rf_cycle_mean_potential_V",
+          "unequal_cells": 11,
+          "max_abs_difference": 7.105427357601002e-15
+        },
+        {
+          "column": "electric_field_r_V_per_m",
+          "unequal_cells": 31,
+          "max_abs_difference": 5.4569682106375694e-12
+        },
+        {
+          "column": "electric_field_z_V_per_m",
+          "unequal_cells": 17,
+          "max_abs_difference": 1.5916157281026244e-12
+        },
+        {
+          "column": "rf_cycle_mean_E2_V2_per_m2",
+          "unequal_cells": 8,
+          "max_abs_difference": 2.2351741790771484e-08
+        },
+        {
+          "column": "gradient_E2_r_V2_per_m3",
+          "unequal_cells": 18,
+          "max_abs_difference": 4.76837158203125e-05
+        },
+        {
+          "column": "gradient_E2_z_V2_per_m3",
+          "unequal_cells": 43,
+          "max_abs_difference": 2.86102294921875e-05
+        },
+        {
+          "column": "electron_density_per_m3",
+          "unequal_cells": 13,
+          "max_abs_difference": 2.0
+        },
+        {
+          "column": "total_positive_ion_density_per_m3",
+          "unequal_cells": 17,
+          "max_abs_difference": 12.0
+        },
+        {
+          "column": "total_negative_ion_density_per_m3",
+          "unequal_cells": 33,
+          "max_abs_difference": 12.0
+        },
+        {
+          "column": "electron_temperature_eV_as_V",
+          "unequal_cells": 13,
+          "max_abs_difference": 1.7763568394002505e-15
+        },
+        {
+          "column": "effective_positive_ion_mass_kg",
+          "unequal_cells": 9,
+          "max_abs_difference": 5.739718509874451e-41
+        },
+        {
+          "column": "ion_velocity_r_m_per_s",
+          "unequal_cells": 35,
+          "max_abs_difference": 5.4569682106375694e-12
+        },
+        {
+          "column": "ion_velocity_z_m_per_s",
+          "unequal_cells": 42,
+          "max_abs_difference": 9.094947017729282e-12
+        },
+        {
+          "column": "screening_length_m",
+          "unequal_cells": 8,
+          "max_abs_difference": 5.421010862427522e-20
+        }
+      ]
+    },
+    {
+      "case": "P",
+      "diameter_nm": 100,
+      "kind": "grid",
+      "different_columns": []
+    },
+    {
+      "case": "P",
+      "diameter_nm": 100,
+      "kind": "mesh",
+      "different_columns": [
+        {
+          "column": "rf_cycle_mean_potential_V",
+          "unequal_cells": 22,
+          "max_abs_difference": 7.105427357601002e-15
+        },
+        {
+          "column": "electric_field_r_V_per_m",
+          "unequal_cells": 46,
+          "max_abs_difference": 5.4569682106375694e-12
+        },
+        {
+          "column": "electric_field_z_V_per_m",
+          "unequal_cells": 43,
+          "max_abs_difference": 5.4569682106375694e-12
+        },
+        {
+          "column": "rf_cycle_mean_E2_V2_per_m2",
+          "unequal_cells": 11,
+          "max_abs_difference": 1.1175870895385742e-08
+        },
+        {
+          "column": "gradient_E2_z_V2_per_m3",
+          "unequal_cells": 2,
+          "max_abs_difference": 9.5367431640625e-07
+        },
+        {
+          "column": "electron_density_per_m3",
+          "unequal_cells": 7,
+          "max_abs_difference": 2.0
+        },
+        {
+          "column": "total_positive_ion_density_per_m3",
+          "unequal_cells": 9,
+          "max_abs_difference": 12.0
+        },
+        {
+          "column": "total_negative_ion_density_per_m3",
+          "unequal_cells": 11,
+          "max_abs_difference": 12.0
+        },
+        {
+          "column": "electron_temperature_eV_as_V",
+          "unequal_cells": 1,
+          "max_abs_difference": 8.881784197001252e-16
+        },
+        {
+          "column": "ion_velocity_r_m_per_s",
+          "unequal_cells": 14,
+          "max_abs_difference": 1.8189894035458565e-12
+        },
+        {
+          "column": "ion_velocity_z_m_per_s",
+          "unequal_cells": 20,
+          "max_abs_difference": 3.637978807091713e-12
+        },
+        {
+          "column": "screening_length_m",
+          "unequal_cells": 5,
+          "max_abs_difference": 2.710505431213761e-20
+        }
+      ]
+    },
+    {
+      "case": "A",
+      "diameter_nm": 10,
+      "kind": "grid",
+      "different_columns": []
+    },
+    {
+      "case": "A",
+      "diameter_nm": 10,
+      "kind": "mesh",
+      "different_columns": []
+    },
+    {
+      "case": "A",
+      "diameter_nm": 30,
+      "kind": "grid",
+      "different_columns": []
+    },
+    {
+      "case": "A",
+      "diameter_nm": 30,
+      "kind": "mesh",
+      "different_columns": []
+    },
+    {
+      "case": "A",
+      "diameter_nm": 100,
+      "kind": "grid",
+      "different_columns": []
+    },
+    {
+      "case": "A",
+      "diameter_nm": 100,
+      "kind": "mesh",
+      "different_columns": []
+    }
+  ],
+  "size_comparisons": [
+    {
+      "case": "P",
+      "reference_diameter_nm": 10,
+      "comparison_diameter_nm": 30,
+      "kind": "grid",
+      "different_columns": []
+    },
+    {
+      "case": "P",
+      "reference_diameter_nm": 10,
+      "comparison_diameter_nm": 100,
+      "kind": "grid",
+      "different_columns": []
+    },
+    {
+      "case": "P",
+      "reference_diameter_nm": 10,
+      "comparison_diameter_nm": 30,
+      "kind": "mesh",
+      "different_columns": [
+        {
+          "column": "rf_cycle_mean_potential_V",
+          "unequal_cells": 11,
+          "max_abs_difference": 7.105427357601002e-15
+        },
+        {
+          "column": "electric_field_r_V_per_m",
+          "unequal_cells": 46,
+          "max_abs_difference": 5.4569682106375694e-12
+        },
+        {
+          "column": "electric_field_z_V_per_m",
+          "unequal_cells": 20,
+          "max_abs_difference": 1.5916157281026244e-12
+        },
+        {
+          "column": "rf_cycle_mean_E2_V2_per_m2",
+          "unequal_cells": 7,
+          "max_abs_difference": 1.1059455573558807e-08
+        },
+        {
+          "column": "gradient_E2_r_V2_per_m3",
+          "unequal_cells": 17,
+          "max_abs_difference": 4.76837158203125e-05
+        },
+        {
+          "column": "gradient_E2_z_V2_per_m3",
+          "unequal_cells": 15,
+          "max_abs_difference": 2.86102294921875e-05
+        },
+        {
+          "column": "electron_density_per_m3",
+          "unequal_cells": 7,
+          "max_abs_difference": 2.0
+        },
+        {
+          "column": "total_positive_ion_density_per_m3",
+          "unequal_cells": 7,
+          "max_abs_difference": 12.0
+        },
+        {
+          "column": "total_negative_ion_density_per_m3",
+          "unequal_cells": 27,
+          "max_abs_difference": 12.0
+        },
+        {
+          "column": "electron_temperature_eV_as_V",
+          "unequal_cells": 8,
+          "max_abs_difference": 1.3322676295501878e-15
+        },
+        {
+          "column": "effective_positive_ion_mass_kg",
+          "unequal_cells": 6,
+          "max_abs_difference": 5.739718509874451e-41
+        },
+        {
+          "column": "ion_velocity_r_m_per_s",
+          "unequal_cells": 29,
+          "max_abs_difference": 5.4569682106375694e-12
+        },
+        {
+          "column": "ion_velocity_z_m_per_s",
+          "unequal_cells": 37,
+          "max_abs_difference": 7.275957614183426e-12
+        },
+        {
+          "column": "screening_length_m",
+          "unequal_cells": 3,
+          "max_abs_difference": 2.710505431213761e-20
+        }
+      ]
+    },
+    {
+      "case": "P",
+      "reference_diameter_nm": 10,
+      "comparison_diameter_nm": 100,
+      "kind": "mesh",
+      "different_columns": [
+        {
+          "column": "rf_cycle_mean_potential_V",
+          "unequal_cells": 22,
+          "max_abs_difference": 7.105427357601002e-15
+        },
+        {
+          "column": "electric_field_r_V_per_m",
+          "unequal_cells": 46,
+          "max_abs_difference": 5.4569682106375694e-12
+        },
+        {
+          "column": "electric_field_z_V_per_m",
+          "unequal_cells": 20,
+          "max_abs_difference": 1.5916157281026244e-12
+        },
+        {
+          "column": "rf_cycle_mean_E2_V2_per_m2",
+          "unequal_cells": 10,
+          "max_abs_difference": 1.1175870895385742e-08
+        },
+        {
+          "column": "gradient_E2_z_V2_per_m3",
+          "unequal_cells": 2,
+          "max_abs_difference": 9.5367431640625e-07
+        },
+        {
+          "column": "electron_density_per_m3",
+          "unequal_cells": 7,
+          "max_abs_difference": 2.0
+        },
+        {
+          "column": "total_positive_ion_density_per_m3",
+          "unequal_cells": 9,
+          "max_abs_difference": 12.0
+        },
+        {
+          "column": "total_negative_ion_density_per_m3",
+          "unequal_cells": 11,
+          "max_abs_difference": 12.0
+        },
+        {
+          "column": "electron_temperature_eV_as_V",
+          "unequal_cells": 1,
+          "max_abs_difference": 8.881784197001252e-16
+        },
+        {
+          "column": "ion_velocity_r_m_per_s",
+          "unequal_cells": 14,
+          "max_abs_difference": 1.8189894035458565e-12
+        },
+        {
+          "column": "ion_velocity_z_m_per_s",
+          "unequal_cells": 20,
+          "max_abs_difference": 3.637978807091713e-12
+        },
+        {
+          "column": "screening_length_m",
+          "unequal_cells": 5,
+          "max_abs_difference": 2.710505431213761e-20
+        }
+      ]
+    },
+    {
+      "case": "A",
+      "reference_diameter_nm": 10,
+      "comparison_diameter_nm": 30,
+      "kind": "grid",
+      "different_columns": []
+    },
+    {
+      "case": "A",
+      "reference_diameter_nm": 10,
+      "comparison_diameter_nm": 100,
+      "kind": "grid",
+      "different_columns": []
+    },
+    {
+      "case": "A",
+      "reference_diameter_nm": 10,
+      "comparison_diameter_nm": 30,
+      "kind": "mesh",
+      "different_columns": []
+    },
+    {
+      "case": "A",
+      "reference_diameter_nm": 10,
+      "comparison_diameter_nm": 100,
+      "kind": "mesh",
+      "different_columns": []
+    }
+  ]
+}

@@ -18,7 +18,7 @@ type Int32Array = NDArray[np.int32]
 type Int64Array = NDArray[np.int64]
 type UInt8Array = NDArray[np.uint8]
 
-BOUNDARY_ALGORITHM_REVISION = "contact_wall_laws_v8"
+BOUNDARY_ALGORITHM_REVISION = "contact_wall_laws_v9"
 
 _FLOAT64_EPS = float(np.finfo(np.float64).eps)
 
@@ -36,6 +36,7 @@ BOUNDARY_LAW_PROBABILISTIC_STICK = np.uint8(5)
 BOUNDARY_LAW_HOLD = np.uint8(6)
 BOUNDARY_LAW_MAXWELL_THERMAL = np.uint8(7)
 BOUNDARY_LAW_ISOTROPIC = np.uint8(8)
+BOUNDARY_LAW_ISOTROPIC_HEMISPHERE = np.uint8(9)
 
 _BOUNDARY_LAW_CODES = {
     "stick": BOUNDARY_LAW_STICK,
@@ -46,6 +47,7 @@ _BOUNDARY_LAW_CODES = {
     "hold": BOUNDARY_LAW_HOLD,
     "maxwell_thermal": BOUNDARY_LAW_MAXWELL_THERMAL,
     "isotropic": BOUNDARY_LAW_ISOTROPIC,
+    "isotropic_hemisphere": BOUNDARY_LAW_ISOTROPIC_HEMISPHERE,
 }
 
 BOUNDARY_OUTCOME_NONE = np.uint8(0)
@@ -111,7 +113,7 @@ def prepare_boundary_rule(
 
     if group_id < 0 or priority < 0:
         raise BoundaryLawError("boundary group ID and priority must be nonnegative")
-    if law_id in {"stick", "escape", "specular", "hold", "isotropic"}:
+    if law_id in {"stick", "escape", "specular", "hold", "isotropic", "isotropic_hemisphere"}:
         return _prepare_parameterless_rule(group_id, priority, law_id, parameters)
     if law_id == "restitution":
         return _prepare_restitution_rule(group_id, priority, parameters)
@@ -207,7 +209,7 @@ def _prepare_nested_reflection(
     law_id: object,
     parameters: Mapping[str, object],
 ) -> BoundaryRule:
-    if law_id in {"specular", "isotropic"}:
+    if law_id in {"specular", "isotropic", "isotropic_hemisphere"}:
         return _prepare_parameterless_rule(0, 0, str(law_id), parameters)
     if law_id == "restitution":
         normal, tangential = _restitution_parameters(
@@ -271,6 +273,7 @@ def _pack_boundary_reflection(
             "restitution",
             "maxwell_thermal",
             "isotropic",
+            "isotropic_hemisphere",
         }:
             raise BoundaryLawError("prepared probabilistic law lost its nested reflection law")
         probability[group_id] = rule.stick_probability
@@ -299,6 +302,7 @@ def prepare_boundary_rules(
     rules: Sequence[BoundaryRule],
     *,
     group_count: int | None = None,
+    state_dimension: int = 2,
 ) -> PreparedBoundaryRules:
     """Pack one group-indexed wall table without assigning topology a wall law.
 
@@ -360,7 +364,24 @@ def prepare_boundary_rules(
     )
     for array in arrays:
         array.setflags(write=False)
-    return PreparedBoundaryRules(*arrays)
+    prepared = PreparedBoundaryRules(*arrays)
+    validate_boundary_rule_dimensions(prepared, state_dimension)
+    return prepared
+
+
+def validate_boundary_rule_dimensions(rules: PreparedBoundaryRules, state_dimension: int) -> None:
+    """Keep planar-angle and solid-angle laws as distinct supported models."""
+    if state_dimension not in (2, 3):
+        raise BoundaryLawError("boundary state dimension must be 2 or 3")
+    codes = np.concatenate((rules.law, rules.otherwise_law))
+    if state_dimension == 2 and bool((codes == BOUNDARY_LAW_ISOTROPIC_HEMISPHERE).any()):
+        raise BoundaryLawError("isotropic_hemisphere requires XYZ particle motion")
+    if state_dimension == 3 and bool(
+        np.isin(codes, [BOUNDARY_LAW_ISOTROPIC, BOUNDARY_LAW_MAXWELL_THERMAL]).any()
+    ):
+        raise BoundaryLawError(
+            "XYZ motion requires a supported 3D wall law; planar isotropic/Maxwell are unsupported"
+        )
 
 
 def validate_boundary_rule_frames(
@@ -369,9 +390,11 @@ def validate_boundary_rule_frames(
     facet_normal: FloatArray,
     *,
     roundoff_ulps: int,
+    state_dimension: int = 2,
 ) -> None:
     """Reject scattering-frame normal motion against the static geometry."""
 
+    validate_boundary_rule_dimensions(rules, state_dimension)
     groups = np.asarray(group_id, dtype=np.int32)
     normals = np.asarray(facet_normal, dtype=np.float64)
     if groups.ndim != 1 or normals.shape != (groups.size, 2):
@@ -446,8 +469,11 @@ def resolve_boundary_responses_batch(
         thermal_tangent_draws,
         roundoff_ulps,
     )
+    validate_boundary_rule_dimensions(rules, velocity.shape[1])
     if result_buffer is None:
-        result_buffer = allocate_boundary_response_buffer(row_count)
+        result_buffer = allocate_boundary_response_buffer(
+            row_count, state_dimension=velocity.shape[1]
+        )
     return resolve_boundary_responses_into(
         rules,
         offsets,
@@ -466,18 +492,22 @@ def resolve_boundary_responses_batch(
     )
 
 
-def allocate_boundary_response_buffer(capacity: int) -> BoundaryResponseBatch:
-    """Allocate one exclusive 44-byte-per-row wall response bank."""
+def allocate_boundary_response_buffer(
+    capacity: int, *, state_dimension: int = 2
+) -> BoundaryResponseBatch:
+    """Allocate one exclusive response bank with the declared motion width."""
 
     if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 0:
         raise ValueError("boundary response capacity must be a nonnegative integer")
+    if state_dimension not in (2, 3):
+        raise ValueError("boundary state dimension must be 2 or 3")
     return BoundaryResponseBatch(
         np.empty(capacity, dtype=np.uint8),
         np.empty(capacity, dtype=np.uint8),
         np.empty(capacity, dtype=np.uint8),
-        np.empty((capacity, 2), dtype=np.float64),
+        np.empty((capacity, state_dimension), dtype=np.float64),
         np.empty(capacity, dtype=np.int64),
-        np.empty((capacity, 2), dtype=np.float64),
+        np.empty((capacity, state_dimension), dtype=np.float64),
         np.empty(capacity, dtype=np.bool_),
     )
 
@@ -511,8 +541,10 @@ def resolve_boundary_responses_into(
         or result_buffer.law.size < row_count
         or result_buffer.outcome.size < row_count
         or result_buffer.velocity_post_m_s.shape[0] < row_count
+        or result_buffer.velocity_post_m_s.shape[1] != velocity_pre_m_s.shape[1]
         or result_buffer.primary_facet_id.size < row_count
         or result_buffer.effective_normal.shape[0] < row_count
+        or result_buffer.effective_normal.shape[1] != velocity_pre_m_s.shape[1]
         or result_buffer.remains_active.size < row_count
     ):
         raise ValueError("boundary response rows exceed their buffer capacity")
@@ -584,14 +616,17 @@ def _validate_boundary_batch_inputs(
         thermal_normal_draws,
         thermal_tangent_draws,
     )
-    if velocity.shape != (row_count, 2) or any(
-        value.shape != (row_count,) for value in row_vectors
+    if (
+        velocity.ndim != 2
+        or velocity.shape[0] != row_count
+        or velocity.shape[1] not in (2, 3)
+        or any(value.shape != (row_count,) for value in row_vectors)
     ):
         raise ValueError("velocity, mass, and boundary draws must align with candidate rows")
     facet_count = int(boundary_id.size)
     aligned = (
         group_id.shape == (facet_count,)
-        and candidate_contact_normal.shape == (candidates.size, 2)
+        and candidate_contact_normal.shape == (candidates.size, velocity.shape[1])
         and candidates.ndim == 1
     )
     if not aligned:
@@ -850,8 +885,8 @@ def _same_reflection_signature(
     first_group: int,
     second_group: int,
 ) -> bool:
-    if first_reflection == BOUNDARY_LAW_ISOTROPIC:
-        return second_reflection == BOUNDARY_LAW_ISOTROPIC
+    if first_reflection in (BOUNDARY_LAW_ISOTROPIC, BOUNDARY_LAW_ISOTROPIC_HEMISPHERE):
+        return second_reflection == first_reflection
     deterministic_reflection = (
         BOUNDARY_LAW_SPECULAR,
         BOUNDARY_LAW_RESTITUTION,
@@ -917,6 +952,7 @@ def _same_rule_signature(
         BOUNDARY_LAW_RESTITUTION,
         BOUNDARY_LAW_MAXWELL_THERMAL,
         BOUNDARY_LAW_ISOTROPIC,
+        BOUNDARY_LAW_ISOTROPIC_HEMISPHERE,
     )
     if first_law in deterministic_reflection:
         return second_law in deterministic_reflection and reflection_equal
@@ -1517,6 +1553,36 @@ def _resolve_boundary_responses_kernel(
     effective_normal: FloatArray,
     remains_active: NDArray[np.bool_],
 ) -> None:
+    if velocity_pre_m_s.shape[1] == 3:
+        _resolve_xyz_boundary_responses_into(
+            priority,
+            rule_law,
+            otherwise_law,
+            normal_restitution,
+            tangential_restitution,
+            stick_probability,
+            wall_temperature_K,
+            diffuse_reflection_fraction,
+            wall_velocity_m_s,
+            candidate_offsets,
+            candidate_facet_ids,
+            boundary_id,
+            group_id,
+            candidate_contact_normal,
+            velocity_pre_m_s,
+            law_uniform_draw,
+            diffuse_uniform_draw,
+            thermal_normal_uniform_open,
+            roundoff_ulps,
+            status,
+            law,
+            outcome,
+            velocity_post_m_s,
+            primary_facet_id,
+            effective_normal,
+            remains_active,
+        )
+        return
     for row in range(status.size):
         response = _resolve_boundary_response_row(
             priority,
@@ -1548,6 +1614,240 @@ def _resolve_boundary_responses_kernel(
         primary_facet_id[row] = response[5]
         effective_normal[row, 0], effective_normal[row, 1] = response[6], response[7]
         remains_active[row] = response[8]
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _xyz_combined_normal_into(
+    priority,
+    candidates,
+    boundary_id,
+    groups,
+    normals,
+    begin,
+    end,
+    selected_priority,
+    selected_count,
+    velocity,
+    normal_out,
+    roundoff_ulps,
+) -> np.uint8:
+    speed = math.hypot(math.hypot(velocity[0], velocity[1]), velocity[2])
+    margin = roundoff_ulps * _FLOAT64_EPS * speed
+    for axis in range(3):
+        normal_out[axis] = 0.0
+    previous_boundary = previous_facet = -1
+    for _selection in range(selected_count):
+        next_facet = next_offset = -1
+        next_boundary = np.iinfo(np.int32).max
+        for offset in range(begin, end):
+            facet = candidates[offset]
+            if priority[groups[facet]] == selected_priority and _candidate_follows_and_precedes(
+                boundary_id[facet],
+                facet,
+                previous_boundary,
+                previous_facet,
+                next_boundary,
+                next_facet,
+            ):
+                next_facet, next_offset, next_boundary = facet, offset, boundary_id[facet]
+        if next_offset < 0:
+            return BOUNDARY_STATUS_INVALID_REFERENCE
+        dot = 0.0
+        for axis in range(3):
+            dot += velocity[axis] * normals[next_offset, axis]
+        if dot > margin:
+            for axis in range(3):
+                normal_out[axis] += normals[next_offset, axis]
+        previous_boundary, previous_facet = next_boundary, next_facet
+    magnitude = math.hypot(math.hypot(normal_out[0], normal_out[1]), normal_out[2])
+    if not math.isfinite(magnitude) or magnitude <= roundoff_ulps * _FLOAT64_EPS * max(
+        selected_count, 1
+    ):
+        return BOUNDARY_STATUS_INDETERMINATE_POLICY
+    for axis in range(3):
+        normal_out[axis] /= magnitude
+    return BOUNDARY_STATUS_OK
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _hemisphere_velocity_into(velocity, normal, mu, phi_uniform, post) -> None:
+    speed = math.hypot(math.hypot(velocity[0], velocity[1]), velocity[2])
+    reference = 0
+    if abs(normal[1]) < abs(normal[reference]):
+        reference = 1
+    if abs(normal[2]) < abs(normal[reference]):
+        reference = 2
+    # Cross with the least-aligned Cartesian axis avoids a singular tangent.
+    if reference == 0:
+        tx, ty, tz = 0.0, -normal[2], normal[1]
+    elif reference == 1:
+        tx, ty, tz = normal[2], 0.0, -normal[0]
+    else:
+        tx, ty, tz = -normal[1], normal[0], 0.0
+    norm = math.hypot(math.hypot(tx, ty), tz)
+    tx, ty, tz = tx / norm, ty / norm, tz / norm
+    sx = normal[1] * tz - normal[2] * ty
+    sy = normal[2] * tx - normal[0] * tz
+    sz = normal[0] * ty - normal[1] * tx
+    phi = 2.0 * math.pi * phi_uniform
+    tangential = math.sqrt((1.0 - mu) * (1.0 + mu))
+    ct, st = tangential * math.cos(phi), tangential * math.sin(phi)
+    post[0] = speed * (-mu * normal[0] + ct * tx + st * sx)
+    post[1] = speed * (-mu * normal[1] + ct * ty + st * sy)
+    post[2] = speed * (-mu * normal[2] + ct * tz + st * sz)
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _xyz_reflect_into(
+    reflection,
+    normal_restitution,
+    tangential_restitution,
+    velocity,
+    normal,
+    mu,
+    phi_uniform,
+    post,
+    normals,
+    begin,
+    end,
+    roundoff_ulps,
+) -> np.uint8:
+    if reflection == BOUNDARY_LAW_ISOTROPIC_HEMISPHERE:
+        _hemisphere_velocity_into(velocity, normal, mu, phi_uniform, post)
+    elif reflection in (BOUNDARY_LAW_SPECULAR, BOUNDARY_LAW_RESTITUTION):
+        dot = velocity[0] * normal[0] + velocity[1] * normal[1] + velocity[2] * normal[2]
+        for axis in range(3):
+            normal_component = dot * normal[axis]
+            post[axis] = -normal_restitution * normal_component + tangential_restitution * (
+                velocity[axis] - normal_component
+            )
+    else:
+        return BOUNDARY_STATUS_INVALID_REFERENCE
+    speed = math.hypot(math.hypot(post[0], post[1]), post[2])
+    if not math.isfinite(speed):
+        return BOUNDARY_STATUS_INDETERMINATE_POLICY
+    for offset in range(begin, end):
+        dot = (
+            post[0] * normals[offset, 0]
+            + post[1] * normals[offset, 1]
+            + post[2] * normals[offset, 2]
+        )
+        if dot > roundoff_ulps * _FLOAT64_EPS * speed:
+            return BOUNDARY_STATUS_INDETERMINATE_POLICY
+    return BOUNDARY_STATUS_OK
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _xyz_terminal_outcome(law: np.uint8, probability: float, draw: float) -> np.uint8:
+    if law == BOUNDARY_LAW_STICK or (
+        law == BOUNDARY_LAW_PROBABILISTIC_STICK and draw < probability
+    ):
+        return BOUNDARY_OUTCOME_STUCK
+    if law == BOUNDARY_LAW_ESCAPE:
+        return BOUNDARY_OUTCOME_ESCAPED
+    if law == BOUNDARY_LAW_HOLD:
+        return BOUNDARY_OUTCOME_HELD
+    return BOUNDARY_OUTCOME_NONE
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True)
+def _resolve_xyz_boundary_responses_into(
+    priority,
+    rule_law,
+    otherwise_law,
+    normal_restitution,
+    tangential_restitution,
+    stick_probability,
+    wall_temperature_K,
+    diffuse_reflection_fraction,
+    wall_velocity_m_s,
+    offsets,
+    candidates,
+    boundary_id,
+    group_id,
+    normals,
+    velocity,
+    law_draw,
+    azimuth_draw,
+    mu_draw,
+    roundoff_ulps,
+    status,
+    law,
+    outcome,
+    post,
+    primary,
+    effective_normal,
+    active,
+) -> None:
+    for row in range(status.size):
+        begin, end = offsets[row], offsets[row + 1]
+        selected = _select_boundary_rule(
+            priority,
+            rule_law,
+            otherwise_law,
+            normal_restitution,
+            tangential_restitution,
+            stick_probability,
+            wall_temperature_K,
+            diffuse_reflection_fraction,
+            wall_velocity_m_s,
+            candidates,
+            boundary_id,
+            group_id,
+            begin,
+            end,
+        )
+        status[row], selected_priority, primary[row], group, count = selected
+        law[row], outcome[row], active[row] = np.uint8(0), BOUNDARY_OUTCOME_NONE, False
+        for axis in range(3):
+            post[row, axis], effective_normal[row, axis] = velocity[row, axis], 0.0
+        if status[row] != BOUNDARY_STATUS_OK:
+            continue
+        law[row] = rule_law[group]
+        for offset in range(begin, end):
+            if candidates[offset] == primary[row]:
+                for axis in range(3):
+                    effective_normal[row, axis] = normals[offset, axis]
+        outcome[row] = _xyz_terminal_outcome(law[row], stick_probability[group], law_draw[row])
+        if outcome[row] == BOUNDARY_OUTCOME_STUCK:
+            for axis in range(3):
+                post[row, axis] = 0.0
+        elif outcome[row] == BOUNDARY_OUTCOME_NONE:
+            status[row] = _xyz_combined_normal_into(
+                priority,
+                candidates,
+                boundary_id,
+                group_id,
+                normals,
+                begin,
+                end,
+                selected_priority,
+                count,
+                velocity[row],
+                effective_normal[row],
+                roundoff_ulps,
+            )
+            if status[row] != BOUNDARY_STATUS_OK:
+                continue
+            reflection = (
+                otherwise_law[group] if law[row] == BOUNDARY_LAW_PROBABILISTIC_STICK else law[row]
+            )
+            status[row] = _xyz_reflect_into(
+                reflection,
+                normal_restitution[group],
+                tangential_restitution[group],
+                velocity[row],
+                effective_normal[row],
+                mu_draw[row],
+                azimuth_draw[row],
+                post[row],
+                normals,
+                begin,
+                end,
+                roundoff_ulps,
+            )
+            if status[row] == BOUNDARY_STATUS_OK:
+                outcome[row], active[row] = BOUNDARY_OUTCOME_REFLECTED, True
 
 
 def _restitution_parameters(

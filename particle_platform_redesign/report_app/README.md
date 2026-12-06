@@ -21,11 +21,11 @@
 編集開始時は`buildStatus: updating`とし、authority文書・本文・producerを確定してからsnapshotを生成します。
 本文だけの修正でも、current authority hashの更新が必要です。
 
-次は`particle_platform_redesign/solver/`から、既存の科学・性能projectionと、
-削除完了だけを反映した品質projectionを取り込む手順です。品質の元の計測値は保持しています。
+次は`particle_platform_redesign/solver/`から、今回のlocal品質・性能smokeと、過去sourceに束縛された保存COMSOL評価を取り込む手順です。
+今回の現行経路・重複処理の整理確認と過去のnative/大規模計算を区別し、各実行の元の測定値とidentityを保持します。
 
 ```console
-uv run --locked python ../analysis/build_report_snapshot.py --existing ../report_app/src/data.json --output ../report_app/src/data.json --assessment evidence/foundation_2026_11_23/assessment_projection.json --quality evidence/documentation_2026_11_24/quality_projection.json --performance evidence/foundation_2026_11_23/performance_projection.json --build-status complete
+uv run --locked python ../analysis/build_report_snapshot.py --existing ../report_app/src/data.json --output ../report_app/src/data.json --assessment evidence/restructure_existing_2026_11_25/historical_assessment_projection.json --quality evidence/retire_obsolete_2026_11_25/quality_projection.json --performance evidence/retire_obsolete_2026_11_25/performance_projection.json --build-status complete
 uv run --locked python -m pytest tests/verification/test_documentation.py ../report_app/tests/test_reviewed_snapshot.py -q
 uv run --locked python scripts/check_documentation.py
 ```
@@ -113,6 +113,12 @@ wsl --exec $reportLinuxNode "$reportLinuxPlugin/output_formats/html/scripts/data
 
 dist/offline HTMLはGitへ同梱せず、sourceとreviewed inputsから再生成します。
 `buildStatus: complete`はauthoring状態であり、未実行のbuild・表示確認・公開を成功に変える値ではありません。
-文書更新の実行範囲は[今回の作業記録](../solver/evidence/documentation_2026_11_24/README.md)、
-以前の実装・科学計算は[foundation記録](../solver/evidence/foundation_2026_11_23/README.md)で確認し、
-以前のbuildや測定receiptは当時の証拠として保持します。公開・共有設定の変更は別の操作です。
+静的RZ＋XYZ拡張の実行・配布・比較と、このreportの更新範囲は
+[XYZ実装・引渡し記録](../solver/evidence/rz_xyz_2026_11_26/README.md)で確認します。
+品質・性能表へ取り込んだ2026-11-25の測定と外部操作待ちは
+[現行経路への統一記録](../solver/evidence/retire_obsolete_2026_11_25/README.md)、
+当時のreport確認は[保存確認記録](../solver/evidence/retire_obsolete_2026_11_25/report_verification.json)が所有します。
+C0/C1実装は[既存計算の再構成記録](../solver/evidence/restructure_existing_2026_11_25/README.md)を参照します。
+以前の[文書整理記録](../solver/evidence/documentation_2026_11_24/README.md)と
+[foundation記録](../solver/evidence/foundation_2026_11_23/README.md)は当時の証拠として保持します。
+公開・共有設定の変更は別の操作です。

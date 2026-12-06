@@ -1,0 +1,84 @@
+{
+  "queries": {
+    "quality_findings": {
+      "label": "Executed C0/C1 verification observations",
+      "rows": [
+        {
+          "severity": "passed",
+          "finding": "C0/C1 core/scenarios: 1,355 passed / 1 skipped",
+          "disposition": "753.47 s、fresh NumPy/Numba cacheでv3を確認。skipはhostによるopen handle置換拒否。既存の不正budget stress warningを隠していない。"
+        },
+        {
+          "severity": "passed",
+          "finding": "External COMSOL/collision tools: 168 passed",
+          "disposition": "51.85 s。追跡済み小型native XY参照とsynthetic/独立式・producer・比較meaning検査。model_dataset・COMSOL license・新規native solveは不要。native parityではない。"
+        },
+        {
+          "severity": "passed",
+          "finding": "Lock、Ruff、Pyrefly、役割契約6件、CC gateが成功",
+          "disposition": "型error 0、全関数CC < 16。文書scopeとreport freshnessは別に検査し、scope限定passを全体成功にしない。"
+        },
+        {
+          "severity": "passed",
+          "finding": "最終wheelの70 Python filesがsource/installed bytesと一致",
+          "disposition": "API四操作、console/module、2 workers、finite/point contact、時間場を確認。runtime-only別環境の13 commands/5例題と自前static/time CSV、元caseなしconsumerも成功。"
+        },
+        {
+          "severity": "passed",
+          "finding": "5公開例のbefore/after全科学payload・owned planが一致",
+          "disposition": "全final/release/boundary/failure/lifecycle/frame/probeを比較。構造移行のpreservationであり、精度は別の解析/OU/event oracleで確認。"
+        },
+        {
+          "severity": "resolved",
+          "finding": "有限snapshot端点の差がoverflowすると誤補間を成功にする旧欠陥を修正",
+          "disposition": "同じaffine比のscale評価、FIELD_TIME_REVISION v3、5解析点と範囲外拒否を実装しfresh cacheで実行。通常の有限幅の演算順は不変。"
+        },
+        {
+          "severity": "resolved",
+          "finding": "利用者・開発者・科学の独立reviewを反映",
+          "disposition": "snapshot失敗へfield/path/time、currentと設計開始時点の区別、数値overflowを修正。再レビューで必須指摘の残りなし。新3D資格や全OS/remote CIは未実行。"
+        }
+      ],
+      "source": {
+        "label": "C0/C1 local execution and independent review",
+        "scope": "C0/C1 existing XY/RZ/static/linear-time calculation foundation; no XYZ/native3D implementation or native solve; source/client roster and actual commands are in verification.json. No full-scale/native/3D qualification.",
+        "files": [
+          {
+            "location": "solver/evidence/restructure_existing_2026_11_25/verification.json",
+            "availability": "bound_local",
+            "sha256": "sha256:b28139e542ea6fb926eb919eb6bb544c5da043324f475545e6e37d98bbb2ecbe",
+            "execution_source": "d8d8bbf base + source map 9382d560205d195c965d099e9c554a8afc9698d0ad2058b9d60a01ba2bfbdb64",
+            "scope": "Local code, gates, scope, environment and source map"
+          },
+          {
+            "location": "solver/evidence/restructure_existing_2026_11_25/installed_wheel.json",
+            "availability": "bound_local",
+            "sha256": "sha256:49644b4e0fbc2e69f3ff78ff1996a68bbc2210a515ef5313afad01399c586dce",
+            "execution_source": "d8d8bbf base + source map 9382d560205d195c965d099e9c554a8afc9698d0ad2058b9d60a01ba2bfbdb64",
+            "scope": "Final installed wheel byte binding and process/API smoke"
+          },
+          {
+            "location": "solver/evidence/restructure_existing_2026_11_25/installed_workflow.json",
+            "availability": "bound_local",
+            "sha256": "sha256:a962adc96abbcbd4ad618237b0aad0604b109e2276864d29d19944751eb8e932",
+            "execution_source": "d8d8bbf base + source map 9382d560205d195c965d099e9c554a8afc9698d0ad2058b9d60a01ba2bfbdb64",
+            "scope": "Empty cwd runtime-only public workflow"
+          },
+          {
+            "location": "solver/evidence/restructure_existing_2026_11_25/public_payload_comparison.json",
+            "availability": "bound_local",
+            "sha256": "sha256:f5bd310f0e9fd1b6f1ccd3c0f566378361b6bd79f2da347c52d6b8924b8a32a9",
+            "execution_source": "d8d8bbf base + source map 9382d560205d195c965d099e9c554a8afc9698d0ad2058b9d60a01ba2bfbdb64",
+            "scope": "Five-example preservation, not sole scientific oracle"
+          }
+        ],
+        "evidenceFlow": [
+          {
+            "title": "Executed source and limits",
+            "detail": "Local Windows 3.12.13. Core/scenarios, external tools, installed public input-to-result routes; independent formula/OU/event tests, numerical time correction and before/after preservation are separate evidence."
+          }
+        ]
+      }
+    }
+  }
+}

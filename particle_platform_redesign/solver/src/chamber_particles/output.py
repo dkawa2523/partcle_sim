@@ -22,6 +22,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from .case_format import (
+    SOURCE_WEIGHT_MEANINGS,
     CoordinateSystem,
     DataBundle,
     GeometryData,
@@ -32,7 +33,8 @@ from .case_format import (
 from .case_format import (
     write as write_canonical,
 )
-from .cpu import PersistentParticleState
+from .coordinates import resolve_motion_map
+from .cpu import ActiveIndex, PersistentParticleState
 from .errors import IncompleteResultError, SimulationError
 from .lifecycle import FAILED, NAMES
 
@@ -46,9 +48,9 @@ type UInt8Array = NDArray[np.uint8]
 type StringArray = NDArray[np.str_]
 type _PathInput = str | PathLike[str]
 
-RESULT_SCHEMA_VERSION: Final = 5
-RESULT_ALGORITHM_REVISION: Final = "committed_content_segmented_result_v8"
-CHECKPOINT_SCHEMA_VERSION: Final = 2
+RESULT_SCHEMA_VERSION: Final = 6
+RESULT_ALGORITHM_REVISION: Final = "committed_content_segmented_result_v9"
+CHECKPOINT_SCHEMA_VERSION: Final = 3
 RESULT_WRITER_RESERVE_BYTES: Final = 3 * 1024 * 1024
 
 _RAW_CHUNK_CACHE_BYTES: Final = 64 * 1024
@@ -112,6 +114,7 @@ class ResultSource:
     table: str
     kind: str
     particle_count: int
+    weight_meaning: str = "model"
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,6 +131,18 @@ class ResultContext:
     topology: ResultTopology | None = None
     axis_policy: str = "none"
     unit_system: str = "SI"
+
+    @property
+    def state_basis(self) -> str:
+        return resolve_motion_map(self.coordinate_system, self.motion_mode).state_basis
+
+    @property
+    def state_components(self) -> tuple[str, ...]:
+        return resolve_motion_map(self.coordinate_system, self.motion_mode).state_components
+
+    @property
+    def state_dimension(self) -> int:
+        return len(self.state_components)
 
     @property
     def source_names(self) -> tuple[str, ...]:
@@ -157,7 +172,7 @@ def make_result_context(
         tuple(sources),
         tuple(boundaries),
         topology,
-        "rz_chart_fold" if data.coordinate_system == "axisymmetric_rz" else "none",
+        "rz_chart_fold" if motion_mode == "axisymmetric_rz_meridional" else "none",
     )
     _context_bundle(context)
     return context
@@ -197,10 +212,12 @@ def _context_metadata(context: ResultContext) -> dict[str, object]:
             ],
         }
     return {
-        "context_revision": "result_context_v2",
+        "context_revision": "result_context_v3",
         "case_file_hash": context.case_file_hash,
         "data_content_hash": context.data_content_hash,
         "motion_mode": context.motion_mode,
+        "state_basis": context.state_basis,
+        "state_components": list(context.state_components),
         "sources": [
             {
                 "source_id": source.source_id,
@@ -208,6 +225,7 @@ def _context_metadata(context: ResultContext) -> dict[str, object]:
                 "table": source.table,
                 "kind": source.kind,
                 "particle_count": source.particle_count,
+                "weight_meaning": source.weight_meaning,
             }
             for source in context.sources
         ],
@@ -223,7 +241,7 @@ def _context_bundle(context: ResultContext) -> DataBundle:
     _validate_context_metadata(metadata, context.geometry, context.coordinate_system)
     provenance = {
         "producer": "chamber_particles.output",
-        "producer_version": "result_context_v2",
+        "producer_version": "result_context_v3",
         "source_sha256": context.case_file_hash,
         "field_semantics_revision": "geometry_only_result_context_v1",
         "producer_metadata": metadata,
@@ -244,17 +262,22 @@ def _validate_context_metadata(
 
 
 def _validate_context_identity(value: dict[str, Any], coordinate_system: str) -> None:
-    if value.get("context_revision") != "result_context_v2" or value.get("unit_system") != "SI":
+    if value.get("context_revision") != "result_context_v3" or value.get("unit_system") != "SI":
         raise ValueError("unsupported result context revision or units")
     for name in ("case_file_hash", "data_content_hash"):
         digest = value.get(name)
         if not isinstance(digest, str) or not _is_sha256(digest):
             raise ValueError(f"result context {name} is invalid")
-    axis = "rz_chart_fold" if coordinate_system == "axisymmetric_rz" else "none"
-    expected_mode = (
-        "axisymmetric_rz_meridional" if coordinate_system == "axisymmetric_rz" else "cartesian_xy"
-    )
-    if value.get("axis_policy") != axis or value.get("motion_mode") != expected_mode:
+    mode = value.get("motion_mode")
+    if not isinstance(mode, str):
+        raise ValueError("result context motion mode is missing")
+    motion = resolve_motion_map(coordinate_system, mode)
+    axis = "rz_chart_fold" if motion.meridional_axis else "none"
+    if (
+        value.get("axis_policy") != axis
+        or value.get("state_basis") != motion.state_basis
+        or value.get("state_components") != list(motion.state_components)
+    ):
         raise ValueError("result context motion or axis meaning is invalid")
 
 
@@ -283,6 +306,11 @@ def _validate_context_sources(sources: Any) -> None:
             raise ValueError("result context source label/table/type is invalid")
         if source["kind"] not in ("table", "surface"):
             raise ValueError("result context source kind is unsupported")
+        if (
+            not isinstance(source.get("weight_meaning"), str)
+            or source["weight_meaning"] not in SOURCE_WEIGHT_MEANINGS
+        ):
+            raise ValueError("result context source weight meaning is unsupported")
         count = source.get("particle_count")
         if type(count) is not int or count < 0:
             raise ValueError("result context source particle_count must be a nonnegative integer")
@@ -370,6 +398,7 @@ def _context_from_bundle(bundle: DataBundle) -> ResultContext:
                 source["table"],
                 source["kind"],
                 source["particle_count"],
+                source["weight_meaning"],
             )
             for source in value["sources"]
         ),
@@ -390,12 +419,31 @@ def _read_context(path: Path, manifest: Mapping[str, object]) -> ResultContext:
         if _content_hash_validated(bundle) != binding.get("content_hash"):
             raise ResultOpenError("result context logical hash does not match manifest")
         context = _context_from_bundle(bundle)
+        if _context_state_dimension(binding) != context.state_dimension:
+            raise ResultOpenError("result context state dimension does not match its binding")
         for key in ("case_file_hash", "data_content_hash"):
             if identity[key] != getattr(context, key):
                 raise ResultOpenError("result context parent identity does not match run")
         return context
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise ResultOpenError("result context cannot be read") from error
+
+
+def _context_state_dimension(binding: Mapping[str, object] | None) -> int:
+    value = None if binding is None else binding.get("state_dimension")
+    if type(value) is not int or value not in (2, 3):
+        raise ResultOpenError("result context state dimension is missing or unsupported")
+    return value
+
+
+def _file_state_dimension(handle: h5py.File, expected: int | None = None) -> int:
+    value = handle.attrs.get("state_dimension")
+    if not isinstance(value, (int, np.integer)) or int(value) not in (2, 3):
+        raise ResultOpenError("result payload state dimension is missing or unsupported")
+    dimension = int(value)
+    if expected is not None and dimension != expected:
+        raise ResultOpenError("result payload state dimension does not match its context")
+    return dimension
 
 
 def _validated_manifest_identity(manifest: Mapping[str, object]) -> dict[str, object]:
@@ -611,7 +659,10 @@ class ProbeFrame:
 class _SegmentSink:
     """One uncommitted epoch segment, owned only by the synchronous writer."""
 
-    def __init__(self, partial_path: Path, particle_capacity: int, segment_index: int) -> None:
+    def __init__(
+        self, partial_path: Path, particle_capacity: int, segment_index: int, state_dimension: int
+    ) -> None:
+        self._state_dimension = state_dimension
         self._segment_index = segment_index
         name = f"epoch-{segment_index:06d}"
         self._temp_path = partial_path / _SEGMENT_DIRECTORY / f"{name}.tmp.h5"
@@ -625,6 +676,7 @@ class _SegmentSink:
             rdcc_w0=1.0,
         )
         self._segment.attrs["result_schema_version"] = RESULT_SCHEMA_VERSION
+        self._segment.attrs["state_dimension"] = state_dimension
         self._segment.attrs["segment_index"] = segment_index
         self._segment.create_group("events/release")
         self._event_time = self._resizable("events/release/time_s", "<f8", chunk_rows)
@@ -650,19 +702,19 @@ class _SegmentSink:
             "events/boundary/contact_radius_m", "<f8", chunk_rows
         )
         self._boundary_position = self._resizable_2d(
-            "events/boundary/position_m", "<f8", chunk_rows, width=2
+            "events/boundary/position_m", "<f8", chunk_rows, width=state_dimension
         )
         self._boundary_position_post = self._resizable_2d(
-            "events/boundary/position_post_m", "<f8", chunk_rows, width=2
+            "events/boundary/position_post_m", "<f8", chunk_rows, width=state_dimension
         )
         self._boundary_normal = self._resizable_2d(
-            "events/boundary/normal", "<f8", chunk_rows, width=2
+            "events/boundary/normal", "<f8", chunk_rows, width=state_dimension
         )
         self._boundary_velocity_pre = self._resizable_2d(
-            "events/boundary/velocity_pre_m_s", "<f8", chunk_rows, width=2
+            "events/boundary/velocity_pre_m_s", "<f8", chunk_rows, width=state_dimension
         )
         self._boundary_velocity_post = self._resizable_2d(
-            "events/boundary/velocity_post_m_s", "<f8", chunk_rows, width=2
+            "events/boundary/velocity_post_m_s", "<f8", chunk_rows, width=state_dimension
         )
         self._boundary_charge_pre = self._resizable(
             "events/boundary/charge_number_pre", "<f8", chunk_rows
@@ -713,8 +765,12 @@ class _SegmentSink:
         )
         self._frame_offset[0] = 0
         self._frame_particle = self._resizable("frames/particle_id", "<i8", chunk_rows)
-        self._frame_position = self._resizable_2d("frames/position_m", "<f8", chunk_rows, width=2)
-        self._frame_velocity = self._resizable_2d("frames/velocity_m_s", "<f8", chunk_rows, width=2)
+        self._frame_position = self._resizable_2d(
+            "frames/position_m", "<f8", chunk_rows, width=state_dimension
+        )
+        self._frame_velocity = self._resizable_2d(
+            "frames/velocity_m_s", "<f8", chunk_rows, width=state_dimension
+        )
         self._frame_charge = self._resizable("frames/charge_number", "<f8", chunk_rows)
         self._frame_lifecycle = self._resizable("frames/lifecycle", "<u1", chunk_rows)
         self._segment.create_group("probes")
@@ -724,8 +780,12 @@ class _SegmentSink:
         )
         self._probe_offset[0] = 0
         self._probe_particle = self._resizable("probes/particle_id", "<i8", chunk_rows)
-        self._probe_position = self._resizable_2d("probes/position_m", "<f8", chunk_rows, width=2)
-        self._probe_velocity = self._resizable_2d("probes/velocity_m_s", "<f8", chunk_rows, width=2)
+        self._probe_position = self._resizable_2d(
+            "probes/position_m", "<f8", chunk_rows, width=state_dimension
+        )
+        self._probe_velocity = self._resizable_2d(
+            "probes/velocity_m_s", "<f8", chunk_rows, width=state_dimension
+        )
         self._probe_charge = self._resizable("probes/charge_number", "<f8", chunk_rows)
         self._probe_lifecycle = self._resizable("probes/lifecycle", "<u1", chunk_rows)
         self._closed = False
@@ -783,7 +843,7 @@ class _SegmentSink:
         """Append one batch, translating its local ragged offsets to segment offsets."""
 
         count = int(events.particle_id.size)
-        _validate_boundary_event_shapes(events, count)
+        _validate_boundary_event_shapes(events, count, self._state_dimension)
         candidate_start = int(self._boundary_candidate_facet.shape[0])
         scalar_columns = (
             (self._boundary_time, events.time_s),
@@ -870,7 +930,7 @@ class _SegmentSink:
 
     def write_frame(self, frame: TrajectoryFrame) -> None:
         count = int(frame.particle_id.size)
-        _validate_state_frame(frame, count, "trajectory frame")
+        _validate_state_frame(frame, count, "trajectory frame", self._state_dimension)
         self._append(self._frame_time, np.asarray([frame.time_s], dtype="<f8"))
         self._append(self._frame_particle, frame.particle_id)
         self._append(self._frame_position, frame.position_m)
@@ -882,7 +942,7 @@ class _SegmentSink:
 
     def write_probe(self, frame: ProbeFrame) -> None:
         count = int(frame.particle_id.size)
-        _validate_state_frame(frame, count, "probe")
+        _validate_state_frame(frame, count, "probe", self._state_dimension)
         if self.probe_count and frame.time_s <= float(self._probe_time[-1]):
             raise ResultWriteError("probe times must be strictly increasing")
         self._append(self._probe_time, np.asarray([frame.time_s], dtype="<f8"))
@@ -1026,6 +1086,7 @@ class ResultWriter:
                     "path": "context.h5",
                     "content_hash": info.content_hash,
                     "file_sha256": _sha256_file(self.partial_path / "context.h5"),
+                    "state_dimension": context.state_dimension,
                 }
             )
             self._create_manifest()
@@ -1056,6 +1117,7 @@ class ResultWriter:
             self.partial_path,
             self._particle_capacity,
             self._next_segment_index,
+            _context_state_dimension(self._context_binding),
         )
 
     def write_release_events(self, events: ReleaseEvents) -> None:
@@ -1080,7 +1142,9 @@ class ResultWriter:
         """Commit one segment/checkpoint pair and advance LATEST last."""
 
         self._require_running()
-        _validate_checkpoint_state(checkpoint, self._particle_capacity)
+        _validate_checkpoint_state(
+            checkpoint, self._particle_capacity, _context_state_dimension(self._context_binding)
+        )
         sink = self._require_open_segment()
         try:
             local_counts = sink.commit()
@@ -1137,7 +1201,9 @@ class ResultWriter:
         particle_count = self._particle_capacity
         if final.particle_id.size != particle_count:
             raise ResultWriteError("final particle count does not match the prepared capacity")
-        _validate_final_shapes(final, particle_count)
+        _validate_final_shapes(
+            final, particle_count, _context_state_dimension(self._context_binding)
+        )
         for key in ("case_file_hash", "data_content_hash"):
             if key in manifest and manifest[key] != self._identity_value[key]:
                 raise ResultWriteError("final manifest parent identity does not match the run")
@@ -1160,7 +1226,12 @@ class ResultWriter:
         _write_final(final_temp, final)
         try:
             with h5py.File(final_temp, "r", rdcc_nbytes=_RAW_CHUNK_CACHE_BYTES) as handle:
-                _validate_final_file(handle, particle_count, self._context_source_count)
+                _validate_final_file(
+                    handle,
+                    particle_count,
+                    self._context_source_count,
+                    _context_state_dimension(self._context_binding),
+                )
         except (ResultOpenError, OSError, KeyError) as error:
             raise ResultWriteError(f"final result artifact is inconsistent: {error}") from error
         _sync_file(final_temp)
@@ -1269,7 +1340,11 @@ class ResultWriter:
         )
         if metadata_counts != latest.counts:
             raise ResultWriteError("checkpoint counts do not match LATEST")
-        actual_counts = _validate_segments(segment_paths, _segment_roster(segment_hashes))
+        actual_counts = _validate_segments(
+            segment_paths,
+            _segment_roster(segment_hashes),
+            state_dimension=_context_state_dimension(binding),
+        )
         if actual_counts != latest.counts:
             raise ResultWriteError("committed segment counts do not match LATEST")
         self._counts = latest.counts
@@ -1341,6 +1416,11 @@ class ResultView:
         _content_roster(self.manifest, complete=self.complete)
         self._verified_files.add("context.h5")
 
+    @property
+    def state_dimension(self) -> int:
+        binding = self.manifest.get("context")
+        return _context_state_dimension(binding if isinstance(binding, Mapping) else None)
+
     def manifest_document(self) -> dict[str, Any]:
         """Return an independent JSON document for serialization or editing.
 
@@ -1386,7 +1466,9 @@ class ResultView:
     def verify_contents(self) -> dict[str, object]:
         """Recheck every committed payload file, including currently unread segments."""
         roster = _content_roster(self.manifest, complete=self.complete)
-        counts = _validate_segments(self.segment_paths, roster, self._verified_files)
+        counts = _validate_segments(
+            self.segment_paths, roster, self._verified_files, self.state_dimension
+        )
         expected = self.manifest.get("counts")
         if not isinstance(expected, Mapping) or any(
             expected.get(name) != value for name, value in counts.as_dict().items()
@@ -1399,6 +1481,7 @@ class ResultView:
                     handle,
                     _summary_from_manifest(self.path, self.manifest).particle_count,
                     self.context_source_count,
+                    self.state_dimension,
                 )
         return self.verification_document()
 
@@ -1423,7 +1506,9 @@ class ResultView:
             )
         particle_count = _summary_from_manifest(self.path, self.manifest).particle_count
         with self._open_final() as handle:
-            _validate_final_file(handle, particle_count, self.context_source_count)
+            _validate_final_file(
+                handle, particle_count, self.context_source_count, self.state_dimension
+            )
             group = handle["particles"]
             return FinalParticles(
                 particle_id=_read_only(group["particle_id"][...]),
@@ -1449,10 +1534,11 @@ class ResultView:
             self.segment_paths,
             _content_roster(self.manifest, complete=self.complete),
             self._verified_files,
+            self.state_dimension,
         )
 
     def read_boundary_events(self) -> BoundaryEvents:
-        return _read_boundary_batches(self.iter_boundary_event_batches())
+        return _read_boundary_batches(self.iter_boundary_event_batches(), self.state_dimension)
 
     def iter_boundary_event_batches(
         self,
@@ -1475,6 +1561,7 @@ class ResultView:
                 batch_rows,
                 _content_roster(self.manifest, complete=self.complete),
                 self._verified_files,
+                self.state_dimension,
             )
 
     def read_failure_events(self) -> FailureEvents:
@@ -1482,6 +1569,7 @@ class ResultView:
             self.segment_paths,
             _content_roster(self.manifest, complete=self.complete),
             self._verified_files,
+            self.state_dimension,
         )
 
     def read_lifecycle_series(self) -> LifecycleSeries:
@@ -1489,18 +1577,25 @@ class ResultView:
             self.segment_paths,
             _content_roster(self.manifest, complete=self.complete),
             self._verified_files,
+            self.state_dimension,
         )
 
     def iter_frames(self) -> Iterator[TrajectoryFrame]:
         for path in self.segment_paths:
             yield from _iter_trajectory_frames(
-                path, _content_roster(self.manifest, complete=self.complete), self._verified_files
+                path,
+                _content_roster(self.manifest, complete=self.complete),
+                self._verified_files,
+                self.state_dimension,
             )
 
     def iter_probes(self) -> Iterator[ProbeFrame]:
         for path in self.segment_paths:
             yield from _iter_probe_frames(
-                path, _content_roster(self.manifest, complete=self.complete), self._verified_files
+                path,
+                _content_roster(self.manifest, complete=self.complete),
+                self._verified_files,
+                self.state_dimension,
             )
 
 
@@ -1541,7 +1636,9 @@ def open_result_store(path: _PathInput, *, recovery: bool = False) -> ResultView
         raise ResultOpenError("checkpoint counts do not match LATEST")
     paths = _committed_segment_paths(partial_path, latest)
     roster = {"context.h5": context_binding["file_sha256"], **_segment_roster(segment_hashes)}
-    actual_counts = _validate_segments(paths, roster)
+    actual_counts = _validate_segments(
+        paths, roster, state_dimension=_context_state_dimension(context_binding)
+    )
     if actual_counts != latest.counts:
         raise ResultOpenError("committed segment counts do not match LATEST")
     recovery_manifest = dict(manifest)
@@ -1737,11 +1834,17 @@ def _verify_segment_prefix(path: Path, hashes: tuple[str, ...]) -> None:
             pass
 
 
+@contextmanager
 def _open_segment(
-    path: Path, roster: Mapping[str, str], verified: set[str] | None = None
-) -> AbstractContextManager[h5py.File]:
+    path: Path,
+    roster: Mapping[str, str],
+    verified: set[str] | None = None,
+    state_dimension: int | None = None,
+) -> Iterator[h5py.File]:
     name = f"segments/{path.name}"
-    return _verified_h5(path, roster[name], verified, name)
+    with _verified_h5(path, roster[name], verified, name) as handle:
+        _file_state_dimension(handle, state_dimension)
+        yield handle
 
 
 def _content_roster(manifest: Mapping[str, object], *, complete: bool) -> dict[str, str]:
@@ -1895,6 +1998,7 @@ def _write_checkpoint(
         raise ResultWriteError("checkpoint requires an immutable result context")
     with h5py.File(path, "w") as handle:
         handle.attrs["checkpoint_schema_version"] = CHECKPOINT_SCHEMA_VERSION
+        handle.attrs["state_dimension"] = _context_state_dimension(context_binding)
         handle.attrs["result_schema_version"] = RESULT_SCHEMA_VERSION
         handle.attrs["result_algorithm_revision"] = RESULT_ALGORITHM_REVISION
         handle.attrs["commit_id"] = commit_id
@@ -1985,7 +2089,9 @@ def _read_checkpoint(
             )
     except (OSError, KeyError, TypeError, ValueError) as error:
         raise ResultOpenError("checkpoint cannot be read") from error
-    _validate_checkpoint_state(state, int(state.particles.position_m.shape[0]))
+    _validate_checkpoint_state(
+        state, int(state.particles.position_m.shape[0]), _context_state_dimension(context_binding)
+    )
     return state, counts, segment_hashes
 
 
@@ -2005,6 +2111,7 @@ def _validate_checkpoint_metadata(
         "resume_identity_hash": expected_identity_hash,
         "context_content_hash": context_binding["content_hash"],
         "context_file_sha256": context_binding["file_sha256"],
+        "state_dimension": _context_state_dimension(context_binding),
     }
     if any(handle.attrs.get(name) != value for name, value in expected.items()):
         raise ResultOpenError("checkpoint identity or revision is incompatible")
@@ -2046,12 +2153,17 @@ def _checkpoint_segment_hashes(handle: h5py.File, segment_index: int) -> tuple[s
     return hashes
 
 
-def _validate_checkpoint_state(state: CheckpointState, particle_count: int) -> None:
+def _validate_checkpoint_state(
+    state: CheckpointState, particle_count: int, state_dimension: int
+) -> None:
     if not math.isfinite(state.macro_time_s):
         raise ResultWriteError("checkpoint macro time must be finite")
     _validate_checkpoint_counters(state)
-    _validate_checkpoint_arrays(state, particle_count)
-    _validate_checkpoint_active_index(state.active_particle_index, particle_count)
+    _validate_checkpoint_arrays(state, particle_count, state_dimension)
+    try:
+        ActiveIndex.validate_rows(state.active_particle_index, particle_count)
+    except ValueError as error:
+        raise ResultWriteError(str(error)) from error
 
 
 def _validate_checkpoint_counters(state: CheckpointState) -> None:
@@ -2072,9 +2184,11 @@ def _validate_checkpoint_counters(state: CheckpointState) -> None:
         raise ResultWriteError("checkpoint counters must be nonnegative integers")
 
 
-def _validate_checkpoint_arrays(state: CheckpointState, particle_count: int) -> None:
+def _validate_checkpoint_arrays(
+    state: CheckpointState, particle_count: int, state_dimension: int
+) -> None:
     try:
-        state.particles.validate(particle_count)
+        state.particles.validate(particle_count, state_dimension)
     except ValueError as error:
         raise ResultWriteError(str(error)) from error
     if state.last_field_cell is not None and (
@@ -2082,17 +2196,6 @@ def _validate_checkpoint_arrays(state: CheckpointState, particle_count: int) -> 
         or state.last_field_cell.dtype != np.dtype("<i8")
     ):
         raise ResultWriteError("checkpoint field-cell hint has an invalid layout")
-
-
-def _validate_checkpoint_active_index(active: Int64Array, particle_count: int) -> None:
-    if active.ndim != 1 or active.dtype != np.dtype("<i8"):
-        raise ResultWriteError("checkpoint active index has an invalid layout")
-    if active.size and (
-        int(active[0]) < 0
-        or int(active[-1]) >= particle_count
-        or bool((np.diff(active) <= 0).any())
-    ):
-        raise ResultWriteError("checkpoint active index must be sorted and unique")
 
 
 def _open_completed_path(path: Path) -> ResultView:
@@ -2105,7 +2208,8 @@ def _open_completed_path(path: Path) -> ResultView:
         raise ResultOpenError("unsupported result schema version")
     if manifest.get("result_algorithm_revision") != RESULT_ALGORITHM_REVISION:
         raise ResultOpenError("unsupported result algorithm revision")
-    context_source_count = len(_read_context(path, manifest).sources)
+    context = _read_context(path, manifest)
+    context_source_count = len(context.sources)
     summary = _summary_from_manifest(path, manifest)
     latest = _read_latest(path)
     if latest is None:
@@ -2127,7 +2231,12 @@ def _open_completed_path(path: Path) -> ResultView:
             raise ResultOpenError("completed manifest counts do not match segments")
     try:
         with _verified_h5(path / "final.h5", roster["final.h5"]) as final:
-            _validate_final_file(final, summary.particle_count, context_source_count)
+            _validate_final_file(
+                final,
+                summary.particle_count,
+                context_source_count,
+                context.state_dimension,
+            )
     except (OSError, KeyError) as error:
         raise ResultOpenError("final result artifact cannot be read") from error
     return ResultView(path, manifest, paths, True, context_source_count)
@@ -2191,14 +2300,14 @@ def _summary_from_manifest(path: Path, manifest: Mapping[str, object]) -> RunSum
 
 
 def _read_release_segments(
-    paths: tuple[Path, ...], roster: Mapping[str, str], verified: set[str]
+    paths: tuple[Path, ...], roster: Mapping[str, str], verified: set[str], state_dimension: int
 ) -> ReleaseEvents:
     times: list[np.ndarray] = []
     particles: list[np.ndarray] = []
     ordinals: list[np.ndarray] = []
     sources: list[np.ndarray] = []
     for path in paths:
-        with _open_segment(path, roster, verified) as handle:
+        with _open_segment(path, roster, verified, state_dimension) as handle:
             group = handle["events/release"]
             times.append(group["time_s"][...])
             particles.append(group["particle_id"][...])
@@ -2217,7 +2326,9 @@ def _read_release_segments(
     )
 
 
-def _read_boundary_batches(batches: Iterator[BoundaryEvents]) -> BoundaryEvents:
+def _read_boundary_batches(
+    batches: Iterator[BoundaryEvents], state_dimension: int = 2
+) -> BoundaryEvents:
     numeric: dict[str, list[np.ndarray]] = {
         name: []
         for name in (
@@ -2255,7 +2366,7 @@ def _read_boundary_batches(batches: Iterator[BoundaryEvents]) -> BoundaryEvents:
         outcomes.append(events.outcome)
         candidate_lengths.append(np.diff(events.candidate_offset))
         candidate_chunks.append(events.candidate_facet_id)
-    values = _join_boundary_numeric(numeric)
+    values = _join_boundary_numeric(numeric, state_dimension)
     interaction_kind_values = _join_strings(interaction_kinds)
     law_values = _join_strings(laws)
     outcome_values = _join_strings(outcomes)
@@ -2292,9 +2403,9 @@ def _read_boundary_batches(batches: Iterator[BoundaryEvents]) -> BoundaryEvents:
 
 
 def _iter_boundary_event_batches(
-    path: Path, batch_rows: int, roster: Mapping[str, str], verified: set[str]
+    path: Path, batch_rows: int, roster: Mapping[str, str], verified: set[str], state_dimension: int
 ) -> Iterator[BoundaryEvents]:
-    with _open_segment(path, roster, verified) as handle:
+    with _open_segment(path, roster, verified, state_dimension) as handle:
         group = handle["events/boundary"]
         row_count = int(group["time_s"].shape[0])
         for start in range(0, row_count, batch_rows):
@@ -2351,7 +2462,9 @@ def _reorder_boundary_candidates(
     return offsets, candidates[candidate_order].astype("<i8", copy=False)
 
 
-def _join_boundary_numeric(chunks: Mapping[str, list[np.ndarray]]) -> dict[str, np.ndarray]:
+def _join_boundary_numeric(
+    chunks: Mapping[str, list[np.ndarray]], state_dimension: int
+) -> dict[str, np.ndarray]:
     dtypes = {
         "time_s": "<f8",
         "particle_id": "<i8",
@@ -2381,20 +2494,20 @@ def _join_boundary_numeric(chunks: Mapping[str, list[np.ndarray]]) -> dict[str, 
         "velocity_post_m_s",
     }
     return {
-        name: _join_arrays(values, dtypes[name], (2,) if name in vectors else ())
+        name: _join_arrays(values, dtypes[name], (state_dimension,) if name in vectors else ())
         for name, values in chunks.items()
     }
 
 
 def _read_failure_segments(
-    paths: tuple[Path, ...], roster: Mapping[str, str], verified: set[str]
+    paths: tuple[Path, ...], roster: Mapping[str, str], verified: set[str], state_dimension: int
 ) -> FailureEvents:
     times: list[np.ndarray] = []
     particles: list[np.ndarray] = []
     ordinals: list[np.ndarray] = []
     reasons: list[np.ndarray] = []
     for path in paths:
-        with _open_segment(path, roster, verified) as handle:
+        with _open_segment(path, roster, verified, state_dimension) as handle:
             group = handle["events/failure"]
             times.append(group["time_s"][...])
             particles.append(group["particle_id"][...])
@@ -2414,13 +2527,13 @@ def _read_failure_segments(
 
 
 def _read_series_segments(
-    paths: tuple[Path, ...], roster: Mapping[str, str], verified: set[str]
+    paths: tuple[Path, ...], roster: Mapping[str, str], verified: set[str], state_dimension: int
 ) -> LifecycleSeries:
     chunks: dict[str, list[np.ndarray]] = {
         name: [] for name in ("time_s", "pending", "active", "stuck", "held", "escaped", "failed")
     }
     for path in paths:
-        with _open_segment(path, roster, verified) as handle:
+        with _open_segment(path, roster, verified, state_dimension) as handle:
             group = handle["series"]
             for name in chunks:
                 chunks[name].append(group[name][...])
@@ -2436,9 +2549,9 @@ def _read_series_segments(
 
 
 def _iter_trajectory_frames(
-    path: Path, roster: Mapping[str, str], verified: set[str]
+    path: Path, roster: Mapping[str, str], verified: set[str], state_dimension: int
 ) -> Iterator[TrajectoryFrame]:
-    with _open_segment(path, roster, verified) as handle:
+    with _open_segment(path, roster, verified, state_dimension) as handle:
         group = handle["frames"]
         times = group["time_s"][...]
         offsets = group["offset"][...]
@@ -2456,9 +2569,9 @@ def _iter_trajectory_frames(
 
 
 def _iter_probe_frames(
-    path: Path, roster: Mapping[str, str], verified: set[str]
+    path: Path, roster: Mapping[str, str], verified: set[str], state_dimension: int
 ) -> Iterator[ProbeFrame]:
-    with _open_segment(path, roster, verified) as handle:
+    with _open_segment(path, roster, verified, state_dimension) as handle:
         group = handle["probes"]
         times = group["time_s"][...]
         offsets = group["offset"][...]
@@ -2494,6 +2607,7 @@ def _join_strings(chunks: list[np.ndarray]) -> np.ndarray:
 def _write_final(path: Path, final: FinalParticles) -> None:
     with h5py.File(path, "w") as handle:
         handle.attrs["result_schema_version"] = RESULT_SCHEMA_VERSION
+        handle.attrs["state_dimension"] = final.position_m.shape[1]
         group = handle.create_group("particles")
         columns = (
             ("particle_id", "<i8"),
@@ -2517,7 +2631,7 @@ def _write_final(path: Path, final: FinalParticles) -> None:
             group.create_dataset(name, data=getattr(final, name), dtype=dtype)
 
 
-def _validate_final_shapes(final: FinalParticles, count: int) -> None:
+def _validate_final_shapes(final: FinalParticles, count: int, state_dimension: int) -> None:
     vectors = (final.position_m, final.velocity_m_s)
     scalars = (
         final.particle_id,
@@ -2535,8 +2649,8 @@ def _validate_final_shapes(final: FinalParticles, count: int) -> None:
         final.model_weight,
         final.material_id,
     )
-    if any(array.shape != (count, 2) for array in vectors):
-        raise ResultWriteError("final vector columns must have shape [N, 2]")
+    if any(array.shape != (count, state_dimension) for array in vectors):
+        raise ResultWriteError("final vector columns must match the resolved state dimension")
     if any(array.shape != (count,) for array in scalars):
         raise ResultWriteError("final scalar columns have inconsistent lengths")
     if bool(((final.kinematics_valid != 0) & (final.kinematics_valid != 1)).any()):
@@ -2572,11 +2686,15 @@ def _validate_state_frame(
     frame: TrajectoryFrame | ProbeFrame,
     count: int,
     label: str,
+    state_dimension: int,
 ) -> None:
     if not math.isfinite(frame.time_s):
         raise ResultWriteError(f"{label} time must be finite")
-    if frame.position_m.shape != (count, 2) or frame.velocity_m_s.shape != (count, 2):
-        raise ResultWriteError(f"{label} position and velocity must have shape [N, 2]")
+    if frame.position_m.shape != (count, state_dimension) or frame.velocity_m_s.shape != (
+        count,
+        state_dimension,
+    ):
+        raise ResultWriteError(f"{label} vector columns must match the resolved state dimension")
     if frame.charge_number.shape != (count,) or frame.lifecycle.shape != (count,):
         raise ResultWriteError(f"{label} scalar columns have inconsistent lengths")
     if not bool(
@@ -2587,7 +2705,9 @@ def _validate_state_frame(
         raise ResultWriteError(f"{label} floating-point columns must be finite")
 
 
-def _validate_boundary_event_shapes(events: BoundaryEvents, count: int) -> None:
+def _validate_boundary_event_shapes(
+    events: BoundaryEvents, count: int, state_dimension: int
+) -> None:
     vectors = (
         events.position_m,
         events.position_post_m,
@@ -2613,8 +2733,10 @@ def _validate_boundary_event_shapes(events: BoundaryEvents, count: int) -> None:
         events.position_budget_m,
         events.time_budget_s,
     )
-    if any(array.shape != (count, 2) for array in vectors):
-        raise ResultWriteError("boundary-event vector columns must have shape [N, 2]")
+    if any(array.shape != (count, state_dimension) for array in vectors):
+        raise ResultWriteError(
+            "boundary-event vector columns must match the resolved state dimension"
+        )
     if any(array.shape != (count,) for array in scalars):
         raise ResultWriteError("boundary-event scalar columns have inconsistent lengths")
     _validate_boundary_candidate_shapes(events, count)
@@ -2682,7 +2804,10 @@ def _validate_boundary_numeric_values(events: BoundaryEvents) -> None:
 
 
 def _validate_segments(
-    paths: tuple[Path, ...], roster: Mapping[str, str], verified: set[str] | None = None
+    paths: tuple[Path, ...],
+    roster: Mapping[str, str],
+    verified: set[str] | None = None,
+    state_dimension: int | None = None,
 ) -> _ResultCounts:
     counts = _ResultCounts()
     last_series_time = -math.inf
@@ -2690,8 +2815,8 @@ def _validate_segments(
     last_probe_time = -math.inf
     try:
         for expected_index, path in enumerate(paths):
-            with _open_segment(path, roster, verified) as segment:
-                _validate_segment_file(segment, expected_index)
+            with _open_segment(path, roster, verified, state_dimension) as segment:
+                _validate_segment_file(segment, expected_index, state_dimension)
                 local = _segment_counts(segment)
                 counts = counts.add(local)
                 last_series_time = _validate_cross_segment_times(
@@ -2734,7 +2859,10 @@ def _segment_counts(segment: h5py.File) -> _ResultCounts:
     )
 
 
-def _validate_segment_file(segment: h5py.File, expected_index: int) -> None:
+def _validate_segment_file(
+    segment: h5py.File, expected_index: int, state_dimension: int | None = None
+) -> None:
+    _file_state_dimension(segment, state_dimension)
     if segment.attrs.get("result_schema_version") != RESULT_SCHEMA_VERSION:
         raise ResultOpenError("segment schema version is invalid")
     if (
@@ -2781,6 +2909,7 @@ def _validate_release_group(release: h5py.Group) -> None:
 
 
 def _validate_boundary_group(boundary: h5py.Group) -> None:
+    dimension = _file_state_dimension(boundary.file)
     row_count = _one_dimensional_rows(boundary, "time_s", "<f8")
     expected_shapes = {
         "time_s": ((row_count,), "<f8"),
@@ -2791,11 +2920,11 @@ def _validate_boundary_group(boundary: h5py.Group) -> None:
         "boundary_id": ((row_count,), "<i4"),
         "material_id": ((row_count,), "<i4"),
         "contact_radius_m": ((row_count,), "<f8"),
-        "position_m": ((row_count, 2), "<f8"),
-        "position_post_m": ((row_count, 2), "<f8"),
-        "normal": ((row_count, 2), "<f8"),
-        "velocity_pre_m_s": ((row_count, 2), "<f8"),
-        "velocity_post_m_s": ((row_count, 2), "<f8"),
+        "position_m": ((row_count, dimension), "<f8"),
+        "position_post_m": ((row_count, dimension), "<f8"),
+        "normal": ((row_count, dimension), "<f8"),
+        "velocity_pre_m_s": ((row_count, dimension), "<f8"),
+        "velocity_post_m_s": ((row_count, dimension), "<f8"),
         "charge_number_pre": ((row_count,), "<f8"),
         "charge_number_post": ((row_count,), "<f8"),
         "model_weight": ((row_count,), "<f8"),
@@ -2923,6 +3052,7 @@ def _validate_probe_group(probes: h5py.Group) -> None:
 
 
 def _validate_ragged_state_group(group: h5py.Group, label: str) -> None:
+    dimension = _file_state_dimension(group.file)
     frame_count = _one_dimensional_rows(group, "time_s", "<f8")
     offsets = group["offset"]
     rows = group["particle_id"]
@@ -2942,8 +3072,8 @@ def _validate_ragged_state_group(group: h5py.Group, label: str) -> None:
     frame_rows = int(rows.shape[0])
     expected_shapes = {
         "particle_id": ((frame_rows,), "<i8"),
-        "position_m": ((frame_rows, 2), "<f8"),
-        "velocity_m_s": ((frame_rows, 2), "<f8"),
+        "position_m": ((frame_rows, dimension), "<f8"),
+        "velocity_m_s": ((frame_rows, dimension), "<f8"),
         "charge_number": ((frame_rows,), "<f8"),
         "lifecycle": ((frame_rows,), "<u1"),
     }
@@ -2954,7 +3084,13 @@ def _validate_ragged_state_group(group: h5py.Group, label: str) -> None:
         raise ResultOpenError(f"{label} columns have inconsistent shapes")
 
 
-def _validate_final_file(final: h5py.File, expected_particle_count: int, source_count: int) -> None:
+def _validate_final_file(
+    final: h5py.File,
+    expected_particle_count: int,
+    source_count: int,
+    state_dimension: int | None = None,
+) -> None:
+    dimension = _file_state_dimension(final, state_dimension)
     if final.attrs.get("result_schema_version") != RESULT_SCHEMA_VERSION:
         raise ResultOpenError("final schema version is invalid")
     particles = final["particles"]
@@ -2967,8 +3103,8 @@ def _validate_final_file(final: h5py.File, expected_particle_count: int, source_
         "particle_id": ((particle_count,), "<i8"),
         "source_id": ((particle_count,), "<i4"),
         "time_s": ((particle_count,), "<f8"),
-        "position_m": ((particle_count, 2), "<f8"),
-        "velocity_m_s": ((particle_count, 2), "<f8"),
+        "position_m": ((particle_count, dimension), "<f8"),
+        "velocity_m_s": ((particle_count, dimension), "<f8"),
         "charge_number": ((particle_count,), "<f8"),
         "lifecycle": ((particle_count,), "<u1"),
         "kinematics_valid": ((particle_count,), "<u1"),

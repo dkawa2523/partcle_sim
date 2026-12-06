@@ -11,8 +11,8 @@ from types import MappingProxyType
 import numpy as np
 from numba import njit
 
-CPU_RUNTIME_LAYOUT_REVISION = "resident_soa_process_slab_v14"
-MEMORY_PLAN_REVISION = "solver_owned_memory_plan_v26"
+CPU_RUNTIME_LAYOUT_REVISION = "resident_soa_process_slab_v15"
+MEMORY_PLAN_REVISION = "solver_owned_memory_plan_v28"
 
 _MAX_SLAB_PARTICLES = 65_536
 _MINIMUM_SAFETY_MARGIN_BYTES = 64 * 1024
@@ -50,6 +50,16 @@ class ActiveIndex:
 
     particle_index: np.ndarray
     count: int = 0
+
+    @staticmethod
+    def validate_rows(rows: np.ndarray, particle_count: int) -> None:
+        """Validate a serialized row set; lifecycle/cursors belong to the coordinator."""
+        if rows.ndim != 1 or rows.dtype != np.dtype("<i8"):
+            raise ValueError("checkpoint active particle index has an invalid layout")
+        if rows.size and (
+            int(rows[0]) < 0 or int(rows[-1]) >= particle_count or bool((np.diff(rows) <= 0).any())
+        ):
+            raise ValueError("checkpoint active particle index must be sorted and unique")
 
     @classmethod
     def allocate(cls, particle_count: int) -> ActiveIndex:
@@ -199,6 +209,7 @@ def early_memory_requirement_bytes(
     requires_stage_evaluation: bool,
     writer_reserve_bytes: int,
     result_context_bytes: int = 0,
+    state_dimension: int = 2,
 ) -> int:
     """Return a phase-separated lower bound before source realization."""
 
@@ -206,7 +217,7 @@ def early_memory_requirement_bytes(
         canonical_data_bytes, particle_count, writer_reserve_bytes, result_context_bytes
     )
     schedule_bytes = particle_count * 128
-    resident_state_bytes = ParticleState.bytes_for(particle_count)
+    resident_state_bytes = ParticleState.bytes_for(particle_count, state_dimension)
     active_index_bytes = particle_count * 8
     # The early gate runs before model-specific runtime arrays exist, so it
     # must remain a guaranteed lower bound.  The final plan below uses the
@@ -264,6 +275,7 @@ def plan_cpu_memory(
     field_preparation_transient_bytes: int = 0,
     worker_count: int = 1,
     result_context_bytes: int = 0,
+    state_dimension: int = 2,
 ) -> CpuMemoryPlan:
     """Choose one bounded slab under the configured memory ceiling."""
 
@@ -298,7 +310,7 @@ def plan_cpu_memory(
     )
     if isinstance(worker_count, bool) or not isinstance(worker_count, int) or worker_count < 1:
         raise ValueError("worker_count must be a positive integer")
-    resident_state_bytes = ParticleState.bytes_for(particle_count)
+    resident_state_bytes = ParticleState.bytes_for(particle_count, state_dimension)
     active_index_bytes = particle_count * 8
     final_state_buffer_bytes = particle_count * 9
     fixed_components = {
@@ -519,9 +531,11 @@ class PersistentParticleState:
     The active mask is reconstructed from the checkpoint's sorted active index.
     """
 
-    position_m: np.ndarray = dataclass_field(metadata={"dtype": "<f8", "width": 2, "finite": True})
+    position_m: np.ndarray = dataclass_field(
+        metadata={"dtype": "<f8", "width": "state", "finite": True}
+    )
     velocity_m_s: np.ndarray = dataclass_field(
-        metadata={"dtype": "<f8", "width": 2, "finite": True}
+        metadata={"dtype": "<f8", "width": "state", "finite": True}
     )
     charge_number: np.ndarray = dataclass_field(
         metadata={"dtype": "<f8", "width": 1, "finite": True}
@@ -536,10 +550,10 @@ class PersistentParticleState:
         metadata={"dtype": "<f8", "width": 1, "finite": True}
     )
     exact_origin_position_m: np.ndarray = dataclass_field(
-        metadata={"dtype": "<f8", "width": 2, "finite": True}
+        metadata={"dtype": "<f8", "width": "state", "finite": True}
     )
     exact_origin_velocity_m_s: np.ndarray = dataclass_field(
-        metadata={"dtype": "<f8", "width": 2, "finite": True}
+        metadata={"dtype": "<f8", "width": "state", "finite": True}
     )
     start_contact_state: np.ndarray = dataclass_field(metadata={"dtype": "<u1", "width": 1})
     failure_reason_code: np.ndarray = dataclass_field(metadata={"dtype": "<u2", "width": 1})
@@ -551,11 +565,26 @@ class PersistentParticleState:
             for item in dataclass_fields(PersistentParticleState)
         }
 
-    def validate(self, count: int) -> None:
+    @classmethod
+    def column_widths(cls, state_dimension: int = 2) -> dict[str, int]:
+        """Resolve motion-vector widths from the sole persistent declaration."""
+        if isinstance(state_dimension, bool) or state_dimension not in (2, 3):
+            raise ValueError("particle state_dimension must be 2 or 3")
+        return {
+            item.name: state_dimension
+            if item.metadata["width"] == "state"
+            else item.metadata["width"]
+            for item in dataclass_fields(cls)
+        }
+
+    def validate(self, count: int, state_dimension: int | None = None) -> None:
         """Require the declared checkpoint layouts and finite numerical state."""
+        if state_dimension is None:
+            state_dimension = self.position_m.shape[1] if self.position_m.ndim == 2 else 0
+        widths = self.column_widths(state_dimension)
         for item in dataclass_fields(PersistentParticleState):
             array = getattr(self, item.name)
-            width = item.metadata["width"]
+            width = widths[item.name]
             shape = (count,) if width == 1 else (count, width)
             if array.shape != shape or array.dtype != np.dtype(item.metadata["dtype"]):
                 raise ValueError(f"checkpoint particle column {item.name} has an invalid layout")
@@ -574,22 +603,24 @@ class ParticleState(PersistentParticleState):
         return PersistentParticleState(**PersistentParticleState.columns(self))
 
     @staticmethod
-    def allocate(count: int) -> ParticleState:
+    def allocate(count: int, state_dimension: int = 2) -> ParticleState:
         """Allocate exactly the finite resident columns declared above."""
         _require_nonnegative(count)
+        widths = ParticleState.column_widths(state_dimension)
         columns = {}
         for item in dataclass_fields(ParticleState):
-            width = item.metadata["width"]
+            width = widths[item.name]
             shape = (count,) if width == 1 else (count, width)
             columns[item.name] = np.empty(shape, dtype=item.metadata["dtype"])
         return ParticleState(**columns)
 
     @staticmethod
-    def bytes_for(count: int) -> int:
+    def bytes_for(count: int, state_dimension: int = 2) -> int:
         """Use the allocation declaration without allocating any particle rows."""
         _require_nonnegative(count)
+        widths = ParticleState.column_widths(state_dimension)
         return count * sum(
-            np.dtype(item.metadata["dtype"]).itemsize * item.metadata["width"]
+            np.dtype(item.metadata["dtype"]).itemsize * widths[item.name]
             for item in dataclass_fields(ParticleState)
         )
 
@@ -610,7 +641,9 @@ class ParticleState(PersistentParticleState):
         resolved_surface: int,
     ) -> ParticleState:
         """Copy realized inputs once; every later update uses these columns."""
-        state = ParticleState.allocate(charge_number.size)
+        if position_m.ndim != 2 or velocity_m_s.shape != position_m.shape:
+            raise ValueError("particle initial position and velocity must be aligned matrices")
+        state = ParticleState.allocate(charge_number.size, position_m.shape[1])
         state.position_m[:] = position_m
         state.velocity_m_s[:] = velocity_m_s
         state.charge_number[:] = charge_number

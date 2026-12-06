@@ -1,0 +1,140 @@
+{
+  "scope": "C0/C1 authored report source, official build and exact HTTP payload checks; rendered UI checks were unavailable",
+  "captured_at_utc": "2026-11-24T23:34:29.914128+00:00",
+  "status": "complete_with_rendered_checks_unavailable",
+  "snapshot_sha256": "6c8af19900cc4297674d9bec1ad9b3f5f75834f0e1f1fefb0657ea41daeff78c",
+  "build_status": "complete",
+  "official_build": {
+    "exit_code": 0,
+    "prebuilt": true,
+    "api_version": 1,
+    "environment": "Existing Linux Node v24.22.3 via WSL; official installed data-app.mjs; no runtime edits or dependency install",
+    "manifest": {
+      "version": 1,
+      "kind": "separate-data-v1",
+      "html": {
+        "path": "index.html",
+        "sha256": "bfe158c0cdd287b8a0f90a9ae270bbcc2834c2240ed21322a6ee13e10b4dc69b",
+        "bytes": 2397735
+      },
+      "snapshot": {
+        "path": "snapshot.6c8af19900cc4297674d9bec1ad9b3f5f75834f0e1f1fefb0657ea41daeff78c.json",
+        "sha256": "6c8af19900cc4297674d9bec1ad9b3f5f75834f0e1f1fefb0657ea41daeff78c",
+        "bytes": 270959
+      },
+      "runtimeSha256": "916b94ce943116be361cec379e4d341661a4f1f18fee2be142cab27bacd2fa02",
+      "sourceSnapshotSha256": "6c8af19900cc4297674d9bec1ad9b3f5f75834f0e1f1fefb0657ea41daeff78c"
+    },
+    "log": ".artifacts/restructure_existing_20261125_01/report_build_final.log",
+    "warning": "DATA_NARRATIVE_DYNAMIC at existing RichNarrative wrapper; rendered values were not inspected"
+  },
+  "http_checks": [
+    {
+      "url": "http://127.0.0.1:4175/index.html",
+      "http_status": 200,
+      "bytes": 2397735,
+      "sha256": "bfe158c0cdd287b8a0f90a9ae270bbcc2834c2240ed21322a6ee13e10b4dc69b"
+    },
+    {
+      "url": "http://127.0.0.1:4175/snapshot.6c8af19900cc4297674d9bec1ad9b3f5f75834f0e1f1fefb0657ea41daeff78c.json",
+      "http_status": 200,
+      "bytes": 270959,
+      "sha256": "6c8af19900cc4297674d9bec1ad9b3f5f75834f0e1f1fefb0657ea41daeff78c"
+    }
+  ],
+  "preservation": {
+    "goal_baseline_head": "d8d8bbf9c02939d6e283fe016244bf4b2c16e342",
+    "report_changed_paths": [
+      "particle_platform_redesign/report_app/README.md",
+      "particle_platform_redesign/report_app/src/content/report/ReportContent.jsx",
+      "particle_platform_redesign/report_app/src/data.json"
+    ],
+    "protected_report_files_unchanged": true,
+    "old_code_and_model_dataset_unchanged": true,
+    "report_identity": {
+      "id": true,
+      "title": true,
+      "surface": true,
+      "filters": true,
+      "query_ids": [
+        "case_audit",
+        "trajectory_divergence",
+        "design_decisions",
+        "physics_scope",
+        "module_responsibilities",
+        "numerical_contracts",
+        "result_layers",
+        "implementation_work_packages",
+        "quality_findings",
+        "roadmap"
+      ],
+      "component_ids": [
+        "report:introduction",
+        "executive-decision",
+        "metric-api",
+        "metric-extension",
+        "metric-tests",
+        "metric-stages",
+        "single-loop",
+        "implementation-sequence",
+        "work-package-table",
+        "result-store",
+        "result-table",
+        "decision-table",
+        "module-table",
+        "complexity",
+        "governing-equations",
+        "physics-table",
+        "coordinates",
+        "boundary-numerics",
+        "numerics-table",
+        "start-gate",
+        "dataset-role",
+        "quality-table",
+        "implementation",
+        "roadmap-table",
+        "report:disclosure"
+      ]
+    },
+    "scientific_source_files_rechecked": 199,
+    "production_python_bytes_rechecked": 70
+  },
+  "documentation_and_snapshot_checks": {
+    "command": "uv run --locked python -m pytest tests/verification/test_documentation.py ../report_app/tests/test_reviewed_snapshot.py -q",
+    "exit_code": 0,
+    "passed": 24,
+    "elapsed_s": 1.46,
+    "documentation_command": "uv run --locked python scripts/check_documentation.py --scope all",
+    "documentation_exit_code": 0,
+    "scope": "all",
+    "documents": 48,
+    "skills": 4,
+    "errors": [],
+    "git_diff_check_exit_code": 0,
+    "producer_newline_preservation": "Restored exact original CRLF convention; two LF-owned markdown authorities normalized to LF; no AST/text change. Snapshot and official build regenerated after normalization."
+  },
+  "rendered_checks": {
+    "status": "not_executed",
+    "attempted_entry": "cua.createBrowserTab(iab, http://127.0.0.1:4175/, visible=true)",
+    "observed_error": "Local browser access is unavailable for this chat",
+    "not_checked": [
+      "desktop/mobile layout and reading order",
+      "representative tables/charts",
+      "Source/Evidence flow/Copy interactions"
+    ],
+    "resume_condition": "Browser access enabled for this chat or an independently inspected preview of these exact build identities",
+    "alternative_browser_bypass_used": false
+  },
+  "not_claimed": [
+    "new COMSOL calculation or present-source native parity",
+    "3D implementation or qualification",
+    "published or shared app",
+    "rendered browser acceptance"
+  ],
+  "final_independent_review": {
+    "developer": "199 source hashes, 70 installed-wheel production bytes, numerical-owner preservation, no old aliases/imports, architecture/AGENTS consistency confirmed; no mandatory findings.",
+    "user": "Two wording findings resolved: tracked native XY references are explicitly identified for external 168 tests, and report README routes current C0/C1/report receipts separately from historical documentation. Projection rows and evidence hashes rechecked.",
+    "science": "Preexisting wide finite snapshot-interval overflow corrected with stable ratio and FIELD_TIME_REVISION v3; independent analytic regression and fresh-cache full suite executed; no mandatory findings remain.",
+    "root_completion": "Existing supported XY/RZ and static/linear-time field routes, input preparation, one production engine, continuation/output, installed clients, evidence, performance smoke and docs are checked. C2+ new 3D paths remain planned, and rendered report acceptance is explicitly unavailable."
+  }
+}

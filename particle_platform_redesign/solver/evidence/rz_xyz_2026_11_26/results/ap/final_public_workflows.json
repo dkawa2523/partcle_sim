@@ -1,0 +1,192 @@
+{
+  "A": {
+    "initial_development": {
+      "identity": {
+        "manifest_sha256": "sha256:e7bf2ff85d091f282a6c6146b9876b69b4535af480bb116514059a138914ced6",
+        "case_name": "caseA_10nm_refined_xyz_common_model",
+        "case_file_hash": "sha256:97f7ac9accc4a57b9ff7d8e27f4822a49c957d19331a502abbbe8010f7a92295",
+        "data_content_hash": "sha256:3e2f49a9e9f0d92b6e3da852027da7bb7f29cf6786d592906a405e6b8b976d8d",
+        "result_schema_version": 6,
+        "result_algorithm_revision": "committed_content_segmented_result_v9",
+        "context": {
+          "content_hash": "sha256:7d9e2ccc6fe8684f1289e153392035ccccbe6469d450d2027bcfdbe98381c325",
+          "file_sha256": "sha256:785fbf460b8a36ef5725f25c267f74fb3c629dc4aaf68dfbc4551bf615bf7928",
+          "path": "context.h5",
+          "state_dimension": 3
+        },
+        "content_files": {
+          "context.h5": "sha256:785fbf460b8a36ef5725f25c267f74fb3c629dc4aaf68dfbc4551bf615bf7928",
+          "final.h5": "sha256:43447d3837b1d22d1c44713d4ec3841fc7de7f27ed48dee280c93334d6cfa652",
+          "segments/epoch-000000.h5": "sha256:abb6cabec4acd67465064603b01208f9f8d4f8094ea6d5ac28065b164bae71c5"
+        }
+      },
+      "science_digest": "sha256:64eb665cd967d387bbc2a26be83d46d575326a1b9fde9b8e68222d4f03fafca7",
+      "digest_revision": "public_result_record_stream_v1",
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 36,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 251
+      },
+      "counts": {
+        "boundary_events": 522,
+        "failure_events": 0,
+        "frame_rows": 31255,
+        "frames": 121,
+        "macro_steps": 30000,
+        "particles": 287,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 287,
+        "series": 30000
+      }
+    },
+    "final_frozen": {
+      "identity": {
+        "manifest_sha256": "sha256:dde89d52f729e3ab96621e75134b4ca420cce7faaef6aa5f84f9fb36441cd201",
+        "case_name": "caseA_10nm_refined_xyz_common_model",
+        "case_file_hash": "sha256:97f7ac9accc4a57b9ff7d8e27f4822a49c957d19331a502abbbe8010f7a92295",
+        "data_content_hash": "sha256:3e2f49a9e9f0d92b6e3da852027da7bb7f29cf6786d592906a405e6b8b976d8d",
+        "result_schema_version": 6,
+        "result_algorithm_revision": "committed_content_segmented_result_v9",
+        "context": {
+          "content_hash": "sha256:7d9e2ccc6fe8684f1289e153392035ccccbe6469d450d2027bcfdbe98381c325",
+          "file_sha256": "sha256:785fbf460b8a36ef5725f25c267f74fb3c629dc4aaf68dfbc4551bf615bf7928",
+          "path": "context.h5",
+          "state_dimension": 3
+        },
+        "content_files": {
+          "context.h5": "sha256:785fbf460b8a36ef5725f25c267f74fb3c629dc4aaf68dfbc4551bf615bf7928",
+          "final.h5": "sha256:43447d3837b1d22d1c44713d4ec3841fc7de7f27ed48dee280c93334d6cfa652",
+          "segments/epoch-000000.h5": "sha256:abb6cabec4acd67465064603b01208f9f8d4f8094ea6d5ac28065b164bae71c5"
+        }
+      },
+      "science_digest": "sha256:64eb665cd967d387bbc2a26be83d46d575326a1b9fde9b8e68222d4f03fafca7",
+      "digest_revision": "public_result_record_stream_v1",
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 36,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 251
+      },
+      "counts": {
+        "boundary_events": 522,
+        "failure_events": 0,
+        "frame_rows": 31255,
+        "frames": 121,
+        "macro_steps": 30000,
+        "particles": 287,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 287,
+        "series": 30000
+      }
+    },
+    "public_science_equal_across_final_fixes": true,
+    "final_consumers": {
+      "inspect": ".artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseA\\xyz_inspect_final.log",
+      "analyze": ".artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseA\\xyz_analyze_final.log",
+      "export": ".artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseA\\xyz_export_final.log",
+      "view": ".artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseA\\xyz_view_final.log"
+    }
+  },
+  "P": {
+    "initial_development": {
+      "identity": {
+        "manifest_sha256": "sha256:8fc449702a55a7e3f9b11116c899d906ba628088fc046017839849eeab65f3a7",
+        "case_name": "caseP_10nm_refined_xyz_common_model",
+        "case_file_hash": "sha256:6e4185a61205054683d39c452f9af003a589e4fd9ff9dac00cee5b2548c57f01",
+        "data_content_hash": "sha256:75860510421a76968204bffe8d0bcefe2117268718148bfc2f0399861a08d8f4",
+        "result_schema_version": 6,
+        "result_algorithm_revision": "committed_content_segmented_result_v9",
+        "context": {
+          "content_hash": "sha256:c76ede1d5cb0e0270ad70cf742f52d52dbc0c4070281f8c112dc03adbf7c9cdf",
+          "file_sha256": "sha256:e33165645477e9d088b621c7b5c66b58e636e8db0be6ef591779cb99eb9bee15",
+          "path": "context.h5",
+          "state_dimension": 3
+        },
+        "content_files": {
+          "context.h5": "sha256:e33165645477e9d088b621c7b5c66b58e636e8db0be6ef591779cb99eb9bee15",
+          "final.h5": "sha256:2695c4f07c839d3f23c561277ff16f00c94c9285fe91bc1057500f967576663e",
+          "segments/epoch-000000.h5": "sha256:39ad7deb603f4a206ece2cfa55b27f5d096132241915219962f4206d8e242348"
+        }
+      },
+      "science_digest": "sha256:18844bba715e89fd4022741230d3b1c58c89c65c5d69329b2a17a1bebca8d361",
+      "digest_revision": "public_result_record_stream_v1",
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 36,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 251
+      },
+      "counts": {
+        "boundary_events": 514,
+        "failure_events": 0,
+        "frame_rows": 31299,
+        "frames": 121,
+        "macro_steps": 30000,
+        "particles": 287,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 287,
+        "series": 30000
+      }
+    },
+    "final_frozen": {
+      "identity": {
+        "manifest_sha256": "sha256:8fc449702a55a7e3f9b11116c899d906ba628088fc046017839849eeab65f3a7",
+        "case_name": "caseP_10nm_refined_xyz_common_model",
+        "case_file_hash": "sha256:6e4185a61205054683d39c452f9af003a589e4fd9ff9dac00cee5b2548c57f01",
+        "data_content_hash": "sha256:75860510421a76968204bffe8d0bcefe2117268718148bfc2f0399861a08d8f4",
+        "result_schema_version": 6,
+        "result_algorithm_revision": "committed_content_segmented_result_v9",
+        "context": {
+          "content_hash": "sha256:c76ede1d5cb0e0270ad70cf742f52d52dbc0c4070281f8c112dc03adbf7c9cdf",
+          "file_sha256": "sha256:e33165645477e9d088b621c7b5c66b58e636e8db0be6ef591779cb99eb9bee15",
+          "path": "context.h5",
+          "state_dimension": 3
+        },
+        "content_files": {
+          "context.h5": "sha256:e33165645477e9d088b621c7b5c66b58e636e8db0be6ef591779cb99eb9bee15",
+          "final.h5": "sha256:2695c4f07c839d3f23c561277ff16f00c94c9285fe91bc1057500f967576663e",
+          "segments/epoch-000000.h5": "sha256:39ad7deb603f4a206ece2cfa55b27f5d096132241915219962f4206d8e242348"
+        }
+      },
+      "science_digest": "sha256:18844bba715e89fd4022741230d3b1c58c89c65c5d69329b2a17a1bebca8d361",
+      "digest_revision": "public_result_record_stream_v1",
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 36,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 251
+      },
+      "counts": {
+        "boundary_events": 514,
+        "failure_events": 0,
+        "frame_rows": 31299,
+        "frames": 121,
+        "macro_steps": 30000,
+        "particles": 287,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 287,
+        "series": 30000
+      }
+    },
+    "public_science_equal_across_final_fixes": true,
+    "final_consumers": {
+      "inspect": ".artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseP\\xyz_inspect_final.log",
+      "analyze": ".artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseP\\xyz_analyze_final.log",
+      "export": ".artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseP\\xyz_export_final.log",
+      "view": ".artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseP\\xyz_view_final.log"
+    }
+  }
+}

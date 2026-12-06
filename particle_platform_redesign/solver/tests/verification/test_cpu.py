@@ -1,11 +1,32 @@
 """Verification of the bounded resident CPU execution plan."""
 
+import numpy as np
 import pytest
 
 from chamber_particles.cpu import (
+    ParticleState,
     early_memory_requirement_bytes,
     plan_cpu_memory,
 )
+
+
+@pytest.mark.parametrize("dimension", [2, 3])
+def test_resident_and_checkpoint_layout_follow_the_motion_width(dimension: int) -> None:
+    state = ParticleState.allocate(7, dimension)
+    for array in state.columns().values():
+        array.fill(0)
+    assert state.position_m.shape == (7, dimension)
+    assert state.exact_origin_velocity_m_s.shape == (7, dimension)
+    assert sum(array.nbytes for array in state.columns().values()) == ParticleState.bytes_for(
+        7, dimension
+    )
+    snapshot = state.persistent()
+    snapshot.validate(7, dimension)
+    with pytest.raises(ValueError, match="invalid layout"):
+        snapshot.validate(7, 5 - dimension)
+    state.position_m[0, -1] = np.inf
+    with pytest.raises(ValueError, match="finite"):
+        snapshot.validate(7, dimension)
 
 
 def test_early_memory_gate_keeps_prepare_and_run_phase_peaks_separate() -> None:

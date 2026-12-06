@@ -1,0 +1,2972 @@
+{
+  "workspace": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4",
+  "captured_at_utc": "2026-11-25T00:10:26.6996573Z",
+  "scope": "User-authorized obsolete duplicate packages, intermediate builds, generated example comparison runs and empty/scalar scratch; environments, native inputs, independent references, baseline/reviewed wheels and historical evidence retained.",
+  "preserved": [
+    {
+      "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_wheel/chamber_particles-0.5.0-py3-none-any.whl",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\restructure_existing_20261125_01\\baseline_wheel\\chamber_particles-0.5.0-py3-none-any.whl",
+      "sha256": "d6450b983f85dddc8b3034e56c452c1286848e6d9b5657f2e2326c88efee9348",
+      "role": "Retained original/final source and distribution identity."
+    },
+    {
+      "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_wheel/chamber_particles-0.5.0-py3-none-any.whl",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\restructure_existing_20261125_01\\reviewed_wheel\\chamber_particles-0.5.0-py3-none-any.whl",
+      "sha256": "f4f57e952c39766b7ed2ffc33c20d405eecaa5228247e6bbff15dcee206a383a",
+      "role": "Retained original/final source and distribution identity."
+    }
+  ],
+  "deletions": [
+    {
+      "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\restructure_existing_20261125_01\\baseline_package",
+      "role": "Duplicate extracted baseline package; every wheel member matched retained baseline wheel bytes; no additional non-cache file.",
+      "file_count": 275,
+      "bytes": 10491882,
+      "files": [
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/__init__.py",
+          "bytes": 82,
+          "sha256": "69538a6ffa93118465aa5395157c3b5b65102d794429a3f288a811ab7238db8a"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/__pycache__/__init__.cpython-312.pyc",
+          "bytes": 359,
+          "sha256": "723bcdb1500c588417e267b50e44f45b5d7bf418d3019f7902de4ab88c13a24d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/__pycache__/bundle_publication.cpython-312.pyc",
+          "bytes": 1725,
+          "sha256": "5149d0d4a4c71de9dd2a17ddb7c9a5dbf788b24c4d902582af2af8e0194ff9ca"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/__pycache__/examples.cpython-312.pyc",
+          "bytes": 23873,
+          "sha256": "0505cc5531faa3323556d8764ca2b8596ed5203a0b7da4da25045d5c23773465"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/__pycache__/field_generation.cpython-312.pyc",
+          "bytes": 7401,
+          "sha256": "7523abc2d4f2c51bb9f02665277851ec85d08f6ad38b6470172930b95f29a714"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/__pycache__/inputs.cpython-312.pyc",
+          "bytes": 10785,
+          "sha256": "1732cd5bdbdf5b9e26688c6077ff3da51e13937bd33288f6797bd455102a8581"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/analysis/__init__.py",
+          "bytes": 26476,
+          "sha256": "475958fbc02961735cc0dedf18383b9cb9da04d38936da29ff563c5a727679c6"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/bundle_publication.py",
+          "bytes": 957,
+          "sha256": "62777574bbeca86325a86a9791a5b04ccc75027b4abfc0ab5e94f05ec135190f"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/cli.py",
+          "bytes": 15455,
+          "sha256": "d73e10402357634892ae86a4eefd93449fc1bd1dc5271184075702031781a5cc"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/csv_import/__init__.py",
+          "bytes": 200,
+          "sha256": "6d2e5444af02a66c31a875d9b7f8a68c8363be34b0d512cc5d40a3b9af489b64"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/csv_import/README.md",
+          "bytes": 7038,
+          "sha256": "a2aba9ba71897df3e81b4d6dcc170c78b1b94f0278bbb5fe8bb332f44c600935"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/csv_import/workflow.py",
+          "bytes": 60332,
+          "sha256": "4e3bb2b59ca047acbcf246eac9376b87e45d293e519ab1378f3360d42d69187a"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/electrostatic_builder/__init__.py",
+          "bytes": 562,
+          "sha256": "4c1c899232d1b686d7b93da1ce993ded0bfd019488073e5ee85ea51ac5e5eb97"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/electrostatic_builder/__pycache__/__init__.cpython-312.pyc",
+          "bytes": 688,
+          "sha256": "e3668802efb1cd2b827ad70db2878e59211698d7db8c2565024b3bb00923ddff"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/electrostatic_builder/__pycache__/numerics.cpython-312.pyc",
+          "bytes": 46491,
+          "sha256": "4c3ab7f4e63a7819c5ad1f979cc4747cc960a5a6786df9648b81fd6258928a92"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/electrostatic_builder/__pycache__/workflow.cpython-312.pyc",
+          "bytes": 43077,
+          "sha256": "a61db605d0f5a7b28f402abb14bd79e1ec0534e5ea2577d1f35ed548adbf1f4e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/electrostatic_builder/numerics.py",
+          "bytes": 33890,
+          "sha256": "3be3ecc87661557d3ab66b4c8604c52e65739eb63929ffec887a56e8e7ec1846"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/electrostatic_builder/README.md",
+          "bytes": 7096,
+          "sha256": "c13d5bf5e75dbe4b10aa86b04708cda71ce737bec5eb01b294f8550a0d6c6719"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/electrostatic_builder/workflow.py",
+          "bytes": 32904,
+          "sha256": "dc85011babd009fff7bae593b68033a61d8cd19d5affc5067e482c6688bc58e2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/examples.py",
+          "bytes": 20533,
+          "sha256": "27eb6cca9b2391bb0aa31d441a7fab1171ced0b3e378710de2387595e31010fa"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/field_generation.py",
+          "bytes": 5515,
+          "sha256": "398d7b4531e0417b12baa39dd77579acd1debae6e39e8d992440a7b859b6b515"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/field_preprocessor/__init__.py",
+          "bytes": 146,
+          "sha256": "523906002167d1e03a32290cef5b6a838167ee1d9866c64d7e06c05d93288590"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/field_preprocessor/numerics.py",
+          "bytes": 47508,
+          "sha256": "44d14f8b5f1d2640438e11b3cea80ebecddf9b3729ea75dfa426726c9c3e53d1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/field_preprocessor/README.md",
+          "bytes": 4751,
+          "sha256": "4b42d526743bdbbcbdf2c1035b3d74a0d7b60e907fc771b0c623229d07342604"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/field_preprocessor/workflow.py",
+          "bytes": 24122,
+          "sha256": "18be77749b5916f30f1330f5df2ef87c301d77b08e8178914798c113e3804419"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/inputs.py",
+          "bytes": 7987,
+          "sha256": "d15fe9424a4498128e849cf566c7bfe00aa01623b2f9a5ebedc3e1a52af8b3e8"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/selection.py",
+          "bytes": 8517,
+          "sha256": "38d3d876d0fe9ced23f6ce8955e887820975e71771938234ca6f2b9e489ff4d6"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/source_builder/__init__.py",
+          "bytes": 232,
+          "sha256": "201bf7486189a025fef63babe0cc4c9827728e70d4a8b9a7bb591b17cfb4c123"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/source_builder/producer.py",
+          "bytes": 23321,
+          "sha256": "95e8f57f576f18493ec10b2aaf683f4161efa20ea6fc626ef313e67bdb68bb8f"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/source_builder/README.md",
+          "bytes": 7551,
+          "sha256": "2c86d937b520cb3ab9a011655586fa3fe0bd56e46936fcbbfa714ecb8f2c366d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles_tools/visualization/__init__.py",
+          "bytes": 19725,
+          "sha256": "7fad5b3a8f3fbd2789455a4985121593b82f2c3943e1cb2d26e17dfd53f320e5"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles-0.5.0.dist-info/entry_points.txt",
+          "bytes": 72,
+          "sha256": "e9c32d1d9183a416fc9e9dfb3305ac86f8c778713798f70d27dd806b040bdcf9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles-0.5.0.dist-info/METADATA",
+          "bytes": 16919,
+          "sha256": "519191d28f98e49319d2467846a3c2bb3844130905f8fd17a897da81451c60d7"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles-0.5.0.dist-info/RECORD",
+          "bytes": 5548,
+          "sha256": "ab48ac3791b279bb6025616740d986e5226d42785128aae749df795bcacdcbad"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles-0.5.0.dist-info/WHEEL",
+          "bytes": 81,
+          "sha256": "7f97d64af5ac8392a7ab91966bab759c922e8344eaa3af46a80583ffd2db04ac"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__init__.py",
+          "bytes": 407,
+          "sha256": "fc02e67effff4c6f693806cb1ffa086d7c71c37d5856a3560ca414a247538160"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__main__.py",
+          "bytes": 165,
+          "sha256": "9d14b4f4a5be3166b254e2060cfedf6a49b0e7126f203c66148bb8d0ac8982e3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/__init__.cpython-312.pyc",
+          "bytes": 579,
+          "sha256": "2bf86700c1cc62e0551644427552bd76f9a0fc665ad17a977e63ac5f8a318b42"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/api.cpython-312.pyc",
+          "bytes": 8961,
+          "sha256": "dd409c777cfc8d5c5cdfc64310bc21177587c3aea9e0c1d96e57515ef13299eb"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/boundaries.cpython-312.pyc",
+          "bytes": 55406,
+          "sha256": "c57a5f7ccc6a775cd784eb14502ee46ca2f22ba6360da7dfce679050b1a38431"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/case_format.cpython-312.pyc",
+          "bytes": 90013,
+          "sha256": "b236c58075d29c6b7b25f32430f8f5755184c4ccafdcdbfdc68a82ad0c68c631"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/case.cpython-312.pyc",
+          "bytes": 35333,
+          "sha256": "6e46df4cfe7980be56573b355a195f0f715a30d005276e5fa828dae9550c2f51"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/coordinates.cpython-312.pyc",
+          "bytes": 10689,
+          "sha256": "06481ac8c526b948a409cb0d12c4499fe8465d8c1d769432e717b0598a577543"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/cpu.cpython-312.pyc",
+          "bytes": 27404,
+          "sha256": "316207b529e46391a5e1da190618a1a0325d9146e8ead2f77824f68c2d87de16"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/cpu.next_float64-21.py312.1.nbc",
+          "bytes": 37359,
+          "sha256": "13ed78c2e20446448a56ff7ad28ae44ad247ee41ebabb42a2b2aa1ee32272c78"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/cpu.next_float64-21.py312.nbi",
+          "bytes": 1546,
+          "sha256": "1f3e80ae794bb3a0d5781dd7e792a648c2d8858c8d528cc930ecd2bafbf1cef5"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/engine.cpython-312.pyc",
+          "bytes": 87179,
+          "sha256": "29b022b9dc40d717457327b26403e8de125d7c42bbd004604a65caf3096558dc"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/errors.cpython-312.pyc",
+          "bytes": 1066,
+          "sha256": "4cfca1a491daf251bc4eb39d9e5c214ea0b7becd9039cc22f83b1697ac3513d9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._arbitrate_exact_topology_events_kernel-7982.py312.1.nbc",
+          "bytes": 77343,
+          "sha256": "474d4406f328ded895c3d3181412836a57e440c11e04936427bb631fbc43d808"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._arbitrate_exact_topology_events_kernel-7982.py312.nbi",
+          "bytes": 2033,
+          "sha256": "706060389b4d122aea48bdd2ab6a0f6aad29b2586a6af5993805051b0004c4f0"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._certify_event_point_interiors_into-8436.py312.1.nbc",
+          "bytes": 86612,
+          "sha256": "66816ad9b30dbb26df9f99d6c1fc3a695fb6c27e34a032574653c536e4b4453b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._certify_event_point_interiors_into-8436.py312.nbi",
+          "bytes": 2808,
+          "sha256": "a169f9260f3198ec2cd542e5eddecb64ca54a67a2a7d27497e5e35c230187f83"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._classify_surface_release_kernel-4604.py312.1.nbc",
+          "bytes": 87727,
+          "sha256": "90695cb26b55a9e7b9776ade5f7c19f0ce41546adaecf74f1060ac3c998e5eac"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._classify_surface_release_kernel-4604.py312.nbi",
+          "bytes": 2105,
+          "sha256": "503a7ea310af47e04e402e71dbe7f0d909b9e323cb55ca405e42f1c2dadeb0f1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._commit_finite_exact_hit-7792.py312.1.nbc",
+          "bytes": 71602,
+          "sha256": "83c93a289ee5ef6643e06a7f07ec7fb75094fdf1d5809c1cee0dfbf0c47b68ac"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._commit_finite_exact_hit-7792.py312.nbi",
+          "bytes": 2105,
+          "sha256": "dc4ff55a6021c359486cac99212bb81f3f1f2ef101705d4b6cce496f7915ac41"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._departure_is_endpoint_contact-4890.py312.1.nbc",
+          "bytes": 13059,
+          "sha256": "ffe328d7aff008d54376eb3abefec440b03e1d94824def0a2b01cde67b517b26"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._departure_is_endpoint_contact-4890.py312.nbi",
+          "bytes": 1419,
+          "sha256": "5299a4b9a60d171c2c03b9c737ba45904e3be1d8d98992a1fdd26e8e9abcaf45"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._departure_line_projection_is_invalid-4878.py312.1.nbc",
+          "bytes": 13387,
+          "sha256": "3a9d6cf98d67b2577e10236b3dbbc23b1843895a7ad4dd67eb79191bad89aa53"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._departure_line_projection_is_invalid-4878.py312.nbi",
+          "bytes": 1426,
+          "sha256": "1af550e448404c41dbc0c1db28c86ef21c606e8b259343d68c6b70d8696cd88a"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._departure_projection_is_invalid-4869.py312.1.nbc",
+          "bytes": 12075,
+          "sha256": "2286c32a0cca9840ec8eec1fac3439dbaf6ff201330347dff266f061316faa1c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._departure_projection_is_invalid-4869.py312.nbi",
+          "bytes": 1460,
+          "sha256": "66b124ee63a7756ed4d8e28a267238975bd19e8a61be0783c83edb4c0f55ba6b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._event_arena_requirements-1340.py312.1.nbc",
+          "bytes": 84663,
+          "sha256": "c9b034901f265424a7de07c7536cc8fc1e55c8017dc324f803562beeab9503e4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._event_arena_requirements-1340.py312.nbi",
+          "bytes": 3665,
+          "sha256": "6bab4dc1b50b0d9476635ab3217984f175f9d8ea479cd86f3d34779e832c90e7"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._event_candidate_offsets_into-1450.py312.1.nbc",
+          "bytes": 21986,
+          "sha256": "399cd5c6cffc1faea92c3503c1c1bc2ec60664c6f34d69dd24e4559db2209bfb"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._event_candidate_offsets_into-1450.py312.nbi",
+          "bytes": 1544,
+          "sha256": "860b0a9a03d084f6dfc0c4cb58ac8fb0040501e9e9b084cf9cc5e4ee3c416621"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._event_columns_view-1324.py312.1.nbc",
+          "bytes": 70483,
+          "sha256": "d98205cf5d60fb9fceedb9eb24951a0c37be25e43ca73ffe6f363b5753122b03"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._event_columns_view-1324.py312.nbi",
+          "bytes": 2482,
+          "sha256": "9bf55edadaabfd996c76d3e495f7f0688393a1066b9e8396e5acb5c4eec6b7ea"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._event_interval_precedence-4155.py312.1.nbc",
+          "bytes": 12666,
+          "sha256": "a38856306caf632dc28774b7b72813a64cbe9eb9d67842e5186ee16bcf050886"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._event_interval_precedence-4155.py312.nbi",
+          "bytes": 1415,
+          "sha256": "0111030001d2ad7ac8b3440872e59085bca2751639fc6e55d062b4a56193ca69"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._event_point_batch_extrema-8415.py312.1.nbc",
+          "bytes": 36323,
+          "sha256": "adaa46297f78fd13a762b550f0e13639d00d12b96805568d90b548bcfd4c0288"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._event_point_batch_extrema-8415.py312.nbi",
+          "bytes": 1722,
+          "sha256": "b1f9ccb95e66f9b2b2e74f0a1a10268048484aa2d1935154e7d348f4587e82b7"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_axis_hit-5915.py312.1.nbc",
+          "bytes": 24429,
+          "sha256": "b7def88be193223cf796e3abfe707dc0d6fbe365f2c9f025befe7c599221dfcf"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_axis_hit-5915.py312.nbi",
+          "bytes": 1452,
+          "sha256": "f9b4d82becc9d1fb283a1fab5547c33b618bdfb0648b39d03189264f42dd8845"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_degenerate_quadratic_roots-5517.py312.1.nbc",
+          "bytes": 24865,
+          "sha256": "5316acf10f0475812c2513418f707ccd2434e248d5ace365d13fd2cdb0381327"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_degenerate_quadratic_roots-5517.py312.nbi",
+          "bytes": 1426,
+          "sha256": "ff714b59d0a25395529aca1489c7d0fd999b3ed6028a25731585df38746b8423"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_departure_is_certified-4779.py312.1.nbc",
+          "bytes": 77699,
+          "sha256": "de3c567f36aa9d6613c217bb668cdf87620910015a8860b469a69f33bb37611c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_departure_is_certified-4779.py312.nbi",
+          "bytes": 1819,
+          "sha256": "65292d8fa259282f6ad78ab52e0bfb75dceaac9dbd12099c802fa969d73f3431"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_event_arena_requirements-816.py312.1.nbc",
+          "bytes": 147633,
+          "sha256": "b002c2497a3821c1995a9186e4a037faa8985416b9c267ce0543330bc9d0c039"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_event_arena_requirements-816.py312.nbi",
+          "bytes": 5147,
+          "sha256": "e44c9e4ab6e4644d9ddf8d2dd25892d6ba1f3fc59ce0860cc2fa075d6a04a81d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_event_budget-4709.py312.1.nbc",
+          "bytes": 42797,
+          "sha256": "40f2373de305ee5e405b48863636a7a5fbf6a48fba5169d66f9df9cf61aab875"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_event_budget-4709.py312.nbi",
+          "bytes": 1475,
+          "sha256": "ec553a405f47fecd8b8b07f641a6e349c39c07112d1cf8a27b53468a9508e14b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_facet_hit-5852.py312.1.nbc",
+          "bytes": 89815,
+          "sha256": "313b032ce017afadf38f7a9c8039ce5c58f3f2872a635db059a025e6768bcf31"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_facet_hit-5852.py312.nbi",
+          "bytes": 1740,
+          "sha256": "b9b9e20e66f7420724e0d76a121521b4fa852f38158c5d40449a7fc19f30edef"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_four_finite-5330.py312.1.nbc",
+          "bytes": 12262,
+          "sha256": "7081f37c87715ca79bdaf1e45e9b9ecfc288875bf1bc8f914c04b594261e55ee"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_four_finite-5330.py312.nbi",
+          "bytes": 1407,
+          "sha256": "f3b1c98cf4585d538b9da9c8bf309719fc4299813a0c0cdd91aab6abce466191"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_line_facet_hit-5397.py312.1.nbc",
+          "bytes": 85606,
+          "sha256": "ec5100a36f533a57383ae007808c02a8eacd6fefab631281fb0093b667a7f857"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_line_facet_hit-5397.py312.nbi",
+          "bytes": 1695,
+          "sha256": "bf0653eec57aa323dda12efe306e2e910e96059f60c1e67f224d75b1a258c6f1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_line_parameters_are_outside-5375.py312.1.nbc",
+          "bytes": 23455,
+          "sha256": "c8954e4e15ca7543c2c2cd98fb41fb8bd6693e1185b377c097c9c8a5f6c1c358"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_line_parameters_are_outside-5375.py312.nbi",
+          "bytes": 1431,
+          "sha256": "70c8033f4250dd12258f92e3c95b7b1779032b144b15e2a4ad2d18fbd25013ce"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_line_parameters-5269.py312.1.nbc",
+          "bytes": 45779,
+          "sha256": "a48152a2158cd15b72bee112f6c11cf2d1bcd659e74b6088b4b2471e25ec70cb"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_line_parameters-5269.py312.nbi",
+          "bytes": 1480,
+          "sha256": "f33129c40e7d993ede1a5b8759f4ab891fc3ebd30b4b2f1f5971216621121fb9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_line_path_padding-5339.py312.1.nbc",
+          "bytes": 37534,
+          "sha256": "a732e72beff94784e8017a1885579613caf7c497c9b0c6cb4ac9e52c480df946"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_line_path_padding-5339.py312.nbi",
+          "bytes": 1484,
+          "sha256": "eeff6f867a90e5ca863ce00312ba5f52d8ec988dce2e352e1170f3a3846bb308"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_nondegenerate_quadratic_roots-5538.py312.1.nbc",
+          "bytes": 36025,
+          "sha256": "1204451aace47cb034be156fbc741c98726f97097ff84a120ac303a0f74456b1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_nondegenerate_quadratic_roots-5538.py312.nbi",
+          "bytes": 1482,
+          "sha256": "9bb13cef7f6b413859351cbd77387495724fb227e5fcab4b4b792b155671dbb9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_path_metrics-4986.py312.1.nbc",
+          "bytes": 50952,
+          "sha256": "16df36ec3e91a6e8a23e9dc4c63933295dd1acbce512e21a78006b7c5d6d725a"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_path_metrics-4986.py312.nbi",
+          "bytes": 1473,
+          "sha256": "cdc8f00f6936bbe75d6ef4050261e743c8b01b3c2e49c0d1fecde5d3a5f585a6"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_quadratic_component_bound-4759.py312.1.nbc",
+          "bytes": 27289,
+          "sha256": "34047d3658460c0c2d8ad99abcd55dd0f829bf9171f5ed99be6de34ed7feab56"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_quadratic_component_bound-4759.py312.nbi",
+          "bytes": 1418,
+          "sha256": "182124b63a57129632784dad1ecd9bc259450e32b5708d81cd01e4317b0ae9c8"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_quadratic_facet_hit-5753.py312.1.nbc",
+          "bytes": 91748,
+          "sha256": "dd5d1ddb4dd06ab8c306b593338486cb9a273717d96d992fc3a62516f6c2d300"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_quadratic_facet_hit-5753.py312.nbi",
+          "bytes": 1710,
+          "sha256": "899c1a3fea992a1a994fa77bb2a17dfbf1362770ce986d2ce7f37c033938d0c6"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_quadratic_facet_is_outside-5640.py312.1.nbc",
+          "bytes": 12391,
+          "sha256": "7662ef50b85202286bc7887a43e17640062670abed49e02837c723327748e326"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_quadratic_facet_is_outside-5640.py312.nbi",
+          "bytes": 1419,
+          "sha256": "1aae2e9cac9304d73cfe347a76501c04cc03434b3457cb9e80a8531a510761bf"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_quadratic_root_hit-5651.py312.1.nbc",
+          "bytes": 72280,
+          "sha256": "ff9d7e411be4152326c80762df0889ada7af9026b186931e10db172c28ae522d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_quadratic_root_hit-5651.py312.nbi",
+          "bytes": 1501,
+          "sha256": "51185eb1ba816480f80c19da03d0d583cfa3b606b23c47aa8644dfc077f8307d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_quadratic_root_is_outside_interval-5632.py312.1.nbc",
+          "bytes": 11059,
+          "sha256": "044d345c86d354a499828ffb3618b69d345da25542234b259f5987d13bf5b5fa"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_quadratic_root_is_outside_interval-5632.py312.nbi",
+          "bytes": 1425,
+          "sha256": "905e11c4bee5a8d8f906d4febeda5d4bd818bb10eda8dbc0d6655c03164d8968"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_quadratic_roots-5570.py312.1.nbc",
+          "bytes": 40497,
+          "sha256": "4043e6287cd8737b93f6391cd89834677a5f2dbc9d28501c3f3184c454e2a2b1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_quadratic_roots-5570.py312.nbi",
+          "bytes": 1482,
+          "sha256": "a6d771bc26a0c8e790a254dd819585282647945a9ed490d2b48996f27a66a28c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_query_padding-4940.py312.1.nbc",
+          "bytes": 46068,
+          "sha256": "d1b30a5cdd19e83419ace5f798a066792da94f0910da52a0d1ad62bdf17809ac"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_query_padding-4940.py312.nbi",
+          "bytes": 1526,
+          "sha256": "711d600a6174280c7a45152d6a50ea295c644856105ad5e744cd917761f51b68"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_sum2-4534.py312.1.nbc",
+          "bytes": 9625,
+          "sha256": "728e513100b04d533d866e7cec77e2e4a77bc668c040bd887814256207155255"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_sum2-4534.py312.nbi",
+          "bytes": 1395,
+          "sha256": "c1db9e1d87db2313b41bd1b6c6ae430c043d35c4b320e765d6eefd12b4df3ece"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_sum3-4542.py312.1.nbc",
+          "bytes": 14596,
+          "sha256": "ea2f3d58fe97e3a2cccf844ec260ca6065bb6247bea1b0efd0cbc9ed41355d5d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_sum3-4542.py312.nbi",
+          "bytes": 1397,
+          "sha256": "608dff90665a5001108e64958594393afa82dac2f9ea79d5a317c3a6d5b23e76"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_ulp-4704.py312.1.nbc",
+          "bytes": 11300,
+          "sha256": "d534f57a31018b3d578e62dfb39195258f88bfd458272f4216301d1dde74c5ae"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._exact_ulp-4704.py312.nbi",
+          "bytes": 1392,
+          "sha256": "df31185c38ccd6d75b7bf5c163a2066341298b0b48ebae6eae9a2b2663ccce66"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._fill_event_arena_broad_candidates_into-1372.py312.1.nbc",
+          "bytes": 158185,
+          "sha256": "2d4c50ca0b800a515b1fb638010b7698b40eac7a320dde72174ad0eef4bb4fae"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._fill_event_arena_broad_candidates_into-1372.py312.nbi",
+          "bytes": 4745,
+          "sha256": "e2310532209252096cac16205f0705a6e3e2519fabf0798e9fff942627ec4af7"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._fill_exact_event_candidates_kernel-8224.py312.1.nbc",
+          "bytes": 142696,
+          "sha256": "6840db2262cbeea64ce6b9051cae09153195126e3a4eec58bc8636501378545a"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._fill_exact_event_candidates_kernel-8224.py312.nbi",
+          "bytes": 2118,
+          "sha256": "56148506070998a921d77a617ae389006e34c5a1a3b38f1850e3dac249163b1f"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._fill_exact_point_candidates_into-837.py312.1.nbc",
+          "bytes": 249067,
+          "sha256": "2d6f76b467afc47f87cc46e1323225908aca8929695028ef899d8d48eeb18a7d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._fill_exact_point_candidates_into-837.py312.nbi",
+          "bytes": 6135,
+          "sha256": "b90df0ce8f0b03250cb6945ee47fa04efa4b6e8458e3dc2fa60a49d21d64bfa3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._find_finite_exact_hit-7722.py312.1.nbc",
+          "bytes": 137500,
+          "sha256": "15dccb8a83f39acedd6bf34f9c40bc356d9eb7ef9848b25a84870d073827c7c4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._find_finite_exact_hit-7722.py312.nbi",
+          "bytes": 2093,
+          "sha256": "865041b9df4aed91d12895c482f48302af9df16873f5f61ea10f037b69f4819e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._find_first_exact_wall-5978.py312.1.nbc",
+          "bytes": 120904,
+          "sha256": "1e23c0019a9de1ee97f2d8786c12fa17cba5790204512c008bcdc8e6bcb3a918"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._find_first_exact_wall-5978.py312.nbi",
+          "bytes": 1923,
+          "sha256": "4685a4883d72155b8714230c17cbfca5a7571cde1c298003a6076467f2b28581"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_bisect_quadratic_capsule_entry-6644.py312.1.nbc",
+          "bytes": 32656,
+          "sha256": "648a68315255714ed0b8f50832a6f2a34613fb375e84e520b1b2e846ac0ce2f0"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_bisect_quadratic_capsule_entry-6644.py312.nbi",
+          "bytes": 1449,
+          "sha256": "67de83189d9e6043e4a62408f65c86b0894c286ddef816972200cb67e5d5414b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_exact_contact_departure_is_certified-7571.py312.1.nbc",
+          "bytes": 55413,
+          "sha256": "d1be102e0d97f9c9f9d387ec734046a2a2fb4db4a288bbbb85910897f1adae6b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_exact_contact_departure_is_certified-7571.py312.nbi",
+          "bytes": 1772,
+          "sha256": "59239d2392eb382cb2ec32f7712c48d5b22181da692ba398aa99f3057de0e228"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_exact_facet_hit_parameter-7631.py312.1.nbc",
+          "bytes": 131124,
+          "sha256": "72f7e579e50eb92222b99e4459fbeb6627f05057c63e48862fc56b1072370e96"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_exact_facet_hit_parameter-7631.py312.nbi",
+          "bytes": 1989,
+          "sha256": "868427c84ca2cdf5a2c2d66510fd60567493c71c3dfc1f8a00310eea157831e2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_line_capsule_first_parameter-6539.py312.1.nbc",
+          "bytes": 41631,
+          "sha256": "2de46dc6b56d38e7145b03986506ffecbdf3f41fda7c0351c601ed4b8fdc39d7"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_line_capsule_first_parameter-6539.py312.nbi",
+          "bytes": 1487,
+          "sha256": "e5e59e35de5d1b24cc28d148217995be8061203b4706d2b5ad6ced37ba157a3a"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_line_circle_root-6504.py312.1.nbc",
+          "bytes": 32343,
+          "sha256": "ad7f87429fff34477c58ca46789e43161494d42d2ed13980644239d8683a106d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_line_circle_root-6504.py312.nbi",
+          "bytes": 1465,
+          "sha256": "e3db0c535f9f231cdb119be97750daf71b70aec6240ad329249c91ff65af020e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_point_aabb_distance-6352.py312.1.nbc",
+          "bytes": 17348,
+          "sha256": "ebb1da0b65ad8e6cfb5e29833ce71c0643884bd6f01d7437710dae5c86001692"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_point_aabb_distance-6352.py312.nbi",
+          "bytes": 1420,
+          "sha256": "26eaeed4d083194ce2ced0f5b16974ae0330567008e1a5a7a89a1b69cbb8d77e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_point_segment_distance_values-6935.py312.1.nbc",
+          "bytes": 22425,
+          "sha256": "c25aee340d208d0df10167a5ee4471b125d386b01f71684cbe6c0dedcfa177f3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_point_segment_distance_values-6935.py312.nbi",
+          "bytes": 1432,
+          "sha256": "676fd93d4daa21b1553c2055130aa0b1530a1947edb620ecb97f74a4edc7eedf"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_quadratic_bracketed_entry-6688.py312.1.nbc",
+          "bytes": 41276,
+          "sha256": "7bf5a98e25a9db2b009d2c3d59a9780517790dd4e52bdd526d6601426e8d5ce5"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_quadratic_bracketed_entry-6688.py312.nbi",
+          "bytes": 1454,
+          "sha256": "eb81919a477341bf71925e88ed628639e9532efaf7305cd25edf666a2c45e7fe"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_quadratic_capsule_first_parameter-6868.py312.1.nbc",
+          "bytes": 74379,
+          "sha256": "49c00d91ba81cb8312b35c4226e2babf01f22798d23696e1bd1927d99e58e577"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_quadratic_capsule_first_parameter-6868.py312.nbi",
+          "bytes": 1494,
+          "sha256": "8353b975e27858c399d8bbe4cf23b344cfb676e5c176dc1d38d7c7e4c0279d5a"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_quadratic_capsule_interval-6754.py312.1.nbc",
+          "bytes": 70944,
+          "sha256": "4f22bb10971ca4f55fca67cf1f1e0ad780c331aa8c471f77fd0023bbebfe0480"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_quadratic_capsule_interval-6754.py312.nbi",
+          "bytes": 1491,
+          "sha256": "adec8f28e7886ff32fa9708d13e7858544c393fb9fa32d2f6b7af1b7a80144e3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_quadratic_capsule_value-6605.py312.1.nbc",
+          "bytes": 26560,
+          "sha256": "b3eaeb188bfe4d42ccbd73b389522bf7a9a625d39481928824736d591778f4d9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_quadratic_capsule_value-6605.py312.nbi",
+          "bytes": 1438,
+          "sha256": "c539b5162c084f96da245021f9f2cea3132aac835bc2df64536d4df4441e19d1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_quadratic_interval_bounds-6452.py312.1.nbc",
+          "bytes": 39443,
+          "sha256": "7c37af64d5635a82bd661e5bafa787c6c1644e471a9e1a7f82ff0017130eac37"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_quadratic_interval_bounds-6452.py312.nbi",
+          "bytes": 1430,
+          "sha256": "27bdda3347cf6352ecdc2992d70b9db9fb6a95e4aaa43b4cef4c2bf915d02446"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_quadratic_position-6436.py312.1.nbc",
+          "bytes": 13539,
+          "sha256": "8b9773893de9c7f22c76e25f7caeeb77802c50ff7f5ea6ad3bc4698cdd8f1b4c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_quadratic_position-6436.py312.nbi",
+          "bytes": 1421,
+          "sha256": "83339f809d6f0efbeacfd33bc951718c7c6f06d7a0a766dd2cf53522c16e545f"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_segment_aabb_distance-6400.py312.1.nbc",
+          "bytes": 34883,
+          "sha256": "c7ca115c3994b4d2c01d1635c7896217cce54f471d5caf5be00c774962de7096"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_segment_aabb_distance-6400.py312.nbi",
+          "bytes": 1426,
+          "sha256": "aa1d633ec1f1b45de0ed67d1c87cba3c017b717caa6f783da9377c5626796cd6"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_segment_intersects_aabb-6366.py312.1.nbc",
+          "bytes": 26192,
+          "sha256": "1121d03944d3ef0442e70af51b3bda0a4696192af57a3838bdbc39867d93ddc5"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._finite_segment_intersects_aabb-6366.py312.nbi",
+          "bytes": 1428,
+          "sha256": "1b7d013046a3a7544cc3329687e51d1917571d40999952cb06ef275dfe94fa7f"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._has_topology_candidate-4141.py312.1.nbc",
+          "bytes": 18772,
+          "sha256": "9c7d9491633beefc45db550db009b262d532c627effbeb75b40a2410b9be5789"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._has_topology_candidate-4141.py312.nbi",
+          "bytes": 1655,
+          "sha256": "a941ae6703636fa56f5a11d44c4d6902fc29f5da73c4ce35a8be689bee9b4e18"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._hits_are_simultaneous-6077.py312.1.nbc",
+          "bytes": 20894,
+          "sha256": "08f8ceee25e704a20238aa94d1b54c4009ed30d171a0728974e154abf288f896"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._hits_are_simultaneous-6077.py312.nbi",
+          "bytes": 1423,
+          "sha256": "46ae24b1265b9d1cffa5759f8d4a42f0b851f8ff1c91b631ac9a70d4a8909ad2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._initialize_event_arena_result_into-1410.py312.1.nbc",
+          "bytes": 72121,
+          "sha256": "4e609a1a034c4549ee8177dbb583bf67d488adabb25e1ecfe2026dfaf56a724d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._initialize_event_arena_result_into-1410.py312.nbi",
+          "bytes": 3670,
+          "sha256": "09c8e3e875b578af14b26c1175df79b05cb88c2d67365d34b24a6120f35859bf"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._is_same_departing_support-5944.py312.1.nbc",
+          "bytes": 34154,
+          "sha256": "1ecdae0e94ecc6349c0b5ab27b269ded3ed75daa4d009d052c317c4f140d80ca"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._is_same_departing_support-5944.py312.nbi",
+          "bytes": 1612,
+          "sha256": "05e4bca6c25445cd54c3b15eb9777b4a1e4d10837e1e06b615dc3b7b35683778"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._locate_exact_event_row-6202.py312.1.nbc",
+          "bytes": 174841,
+          "sha256": "57174fc9a25ed5609d92cacecc5fc91009681edbd50db53ac6cf8eca3b14018b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._locate_exact_event_row-6202.py312.nbi",
+          "bytes": 2002,
+          "sha256": "d3396464c5fcbc48f0b1737df3b6c36a5f35bc4033a4b7a05a05163530eb3d49"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._locate_exact_events_kernel-8114.py312.1.nbc",
+          "bytes": 195778,
+          "sha256": "b5f407d7d4e1c76437d092d940898446948c50ae9b317247adaf2863c20b5054"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._locate_exact_events_kernel-8114.py312.nbi",
+          "bytes": 2257,
+          "sha256": "04cca4bc52f0015f033d975b62800a409ad238a7625eca85a4c07cd8253fdd83"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._locate_finite_exact_events_kernel-7861.py312.1.nbc",
+          "bytes": 200849,
+          "sha256": "1ebd7acf592eaed250377dc750d0521ff8077f66405cc3173c14afa8f0779a0c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._locate_finite_exact_events_kernel-7861.py312.nbi",
+          "bytes": 2188,
+          "sha256": "7ab31d973a1a2055c3c95bc7de657b1cce67c57a8b7872e893e7a904ff295fa4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._merge_exact_topology_contact_candidates_kernel-8065.py312.nbi",
+          "bytes": 1774,
+          "sha256": "b314f5e8cd120524409eb23e09803b1c67a6835657c11d4ada647fcb224d4dd1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._prepare_exact_path_row-5074.py312.1.nbc",
+          "bytes": 122749,
+          "sha256": "a5fd7d786eb7fdef8ae357fd3becc60015fbee6c118e5288e03c72d73cb982f3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._prepare_exact_path_row-5074.py312.nbi",
+          "bytes": 2099,
+          "sha256": "c1589140bff272dbca71edd11064a600d7cc39ec26cc7f22d01467173013f693"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._prepare_exact_paths_kernel-5200.py312.1.nbc",
+          "bytes": 124697,
+          "sha256": "c5decd0c9e35965daae242480897b16a4532477948e59b37e5d098e27beb5c09"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._prepare_exact_paths_kernel-5200.py312.nbi",
+          "bytes": 2202,
+          "sha256": "bc1b98cacf267146bb8a5df2f8a4e3746f8773e7a7a6575e21d282d357d5a0ca"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._reduce_simultaneous_exact_hits-6096.py312.1.nbc",
+          "bytes": 133030,
+          "sha256": "e160985ea6859ad527c732fb55f55e84853db64de422e3a7cd3f91eea73bb411"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._reduce_simultaneous_exact_hits-6096.py312.nbi",
+          "bytes": 2018,
+          "sha256": "6304c867e76f44d50585358be3e7ed14bb7b57415995fdf327cc0383df6da4c8"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._retain_point_result_into-1432.py312.1.nbc",
+          "bytes": 69950,
+          "sha256": "77eebdb90480ff3c64d89e24d97135a114624aca4615817c674fe19f9227d33f"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._retain_point_result_into-1432.py312.nbi",
+          "bytes": 3658,
+          "sha256": "1ece67789010d6e353b85f7ad4edfef8f0a4285c14b67d822d0df46abdc85142"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._same_group_support_continues_through_node-4902.py312.1.nbc",
+          "bytes": 38760,
+          "sha256": "b27deb398cec58488ee55da8d433258591bb800ca311fc06e5a8bd08f8aa89e6"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._same_group_support_continues_through_node-4902.py312.nbi",
+          "bytes": 1736,
+          "sha256": "8bfea979c0b9a21ed87e43bfc87ec633ca66485920ed9904976043796a0abd51"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._surface_departure_direction-4553.py312.1.nbc",
+          "bytes": 28061,
+          "sha256": "0bab17f14259f8093f823ec9836eff8f48f2aae90ecda683fd6961be64f5a35e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._surface_departure_direction-4553.py312.nbi",
+          "bytes": 1524,
+          "sha256": "63b51f4e883f09beb8f9f374cb36af633e4a4d3a311a3e9753c7bb6059e8d4b1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._surface_inward_departure_action-4587.py312.1.nbc",
+          "bytes": 16364,
+          "sha256": "d5afe4ba7e560d62a81b1410f66a45b63bf948950c4fa8bf67b7d8b0ffa6d391"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._surface_inward_departure_action-4587.py312.2.nbc",
+          "bytes": 15631,
+          "sha256": "80c1890bf0b368e87fdf69563b5e44785797a7f69b04407d96f59eb29d98dfe6"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events._surface_inward_departure_action-4587.py312.nbi",
+          "bytes": 2805,
+          "sha256": "9bf686403f499459596fca3e80bd5fddaa24d707dd804c6f510a13d193193dc9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events.cpython-312.pyc",
+          "bytes": 265856,
+          "sha256": "502c5bddd4a3929fdc53baf14e11ba7cbf9b58edf22cd8ef3d13b4d58dd72b02"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events.project_exact_event_batch-718.py312.1.nbc",
+          "bytes": 130045,
+          "sha256": "ca1dc7ce308900c9e77d83b0adc528b44d2a48872efbea1c3ef2f09fafdf5a43"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/events.project_exact_event_batch-718.py312.nbi",
+          "bytes": 3492,
+          "sha256": "ffec312a787afb70030b107394fbaf8f0d9ac4a073836fead9c9b1e88868545b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/execution.cpython-312.pyc",
+          "bytes": 48717,
+          "sha256": "d2b51c452b2bc2b9183d2457037686021fcb871adb95b14b8cd8f1bceca84edb"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/field_numerics.cpython-312.pyc",
+          "bytes": 61429,
+          "sha256": "6e7bc8b4d8354b34d10013b60166d46aa4e25e710ec150f2f953149b0f9981e3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/fields.cpython-312.pyc",
+          "bytes": 91423,
+          "sha256": "afe7f52b56fae040ea290106d40804719e97ef7074371284fbf0952bd78c7446"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._aabb_candidate_count_kernel-480.py312.1.nbc",
+          "bytes": 57858,
+          "sha256": "201b63019eba8b5c92b6a39e701ab352a50739994f7345527ab661ebb8413c5b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._aabb_candidate_count_kernel-480.py312.nbi",
+          "bytes": 1751,
+          "sha256": "28b04bb112311a4c9da6d3f23492519963a7d01973e1a7c89ef5e1418d660568"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._aabb_candidate_counts_batch_kernel-580.py312.1.nbc",
+          "bytes": 64819,
+          "sha256": "a890ea0d4b10cad2d2bb1241a35041786c09abfee9c0cd0143f9ce304d09a9f8"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._aabb_candidate_counts_batch_kernel-580.py312.nbi",
+          "bytes": 1758,
+          "sha256": "e4de663146bd17d68484b0a8c15fcd3cd40ac4b660fdd86b1839d24e7b7721b4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._aabb_candidate_fill_batch_kernel-610.py312.1.nbc",
+          "bytes": 80594,
+          "sha256": "b0cd02bbd8d417c6951d69ec93034a2c0de4ee30d1a7f59d9ed33c034186b565"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._aabb_candidate_fill_batch_kernel-610.py312.nbi",
+          "bytes": 1919,
+          "sha256": "acf5fb87ea134f4dd53eeb349de54250da66e1e1bf87ba2e8aedeec63042f74f"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._aabb_candidate_fill_kernel-529.py312.1.nbc",
+          "bytes": 58951,
+          "sha256": "53d93127e2ff5cd7bd09f53adede64d24857c8a847c8d8cca094a211a4d47fc0"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._aabb_candidate_fill_kernel-529.py312.nbi",
+          "bytes": 1814,
+          "sha256": "3bddf427fe49e60867a34db1450663bf0c34cda26aba1909d18bf87d80246067"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._inside_volume_batch_kernel-1332.py312.1.nbc",
+          "bytes": 83267,
+          "sha256": "995e9832f6b7d46e581e81962884a6d4ac1acdb230e68f5af4d54c3d6349e01a"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._inside_volume_batch_kernel-1332.py312.nbi",
+          "bytes": 1765,
+          "sha256": "52ef7d5af44e430fa85608874cb0d8d53082bafd52636103c554abc7a27cbec6"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._inside_volume_cell_kernel-1220.py312.1.nbc",
+          "bytes": 42628,
+          "sha256": "4c536fd6f82fcb4465d9c87d7a718cc93a1b37d2c8b50f2aa84b2aaf57395903"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._inside_volume_cell_kernel-1220.py312.2.nbc",
+          "bytes": 43575,
+          "sha256": "ab66a16f1dbf6dfbb7597a4243e8b4208d9a2a84840663698c8af2a11d909026"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._inside_volume_cell_kernel-1220.py312.nbi",
+          "bytes": 3046,
+          "sha256": "5e9e66043e4b7d0306f8e514c9cc34c05af36e84089a86c35caec4758dcaf0c6"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._inside_volume_point_kernel-1260.py312.1.nbc",
+          "bytes": 78054,
+          "sha256": "70750fc18686db953f707aca29f5f4ae0a36ba9d37d315f643043d3c60563ee7"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._inside_volume_point_kernel-1260.py312.nbi",
+          "bytes": 1767,
+          "sha256": "d1324a8dfccbd027ab9703e524748b7fe166bcc6eb8e489c7367891a51469262"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._volume_index_excludes_point-1200.py312.1.nbc",
+          "bytes": 25233,
+          "sha256": "506cd66372c2ed61a2c2cc058b3b9740b55453d9d0f5503b013db881af0523d2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._volume_index_excludes_point-1200.py312.nbi",
+          "bytes": 1423,
+          "sha256": "7d4b1cffb9ac4896f967bb9c81d6aeccca1139cf3ec613c519844f14aea7299e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._volume_two_term_sum-1190.py312.1.nbc",
+          "bytes": 10009,
+          "sha256": "a938cd68e565733716f728b235f45a5c127d440b28d3737f51589e7376bfbf02"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry._volume_two_term_sum-1190.py312.nbi",
+          "bytes": 1404,
+          "sha256": "3a58b8787341c100eaae25a948359a1325ce25c67540b2591075d4528492595f"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/geometry.cpython-312.pyc",
+          "bytes": 75367,
+          "sha256": "2a89eab8b1537b49158f1363b430335e1756a1b202e927702499b4fa85daa658"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/integrators._compiled_linear_advance_into-4095.py312.1.nbc",
+          "bytes": 68624,
+          "sha256": "5407b8ed0bd610cc1a0a537e745590287b072a004b346ce49ef5387ccf1014fa"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/integrators._compiled_linear_advance_into-4095.py312.nbi",
+          "bytes": 2392,
+          "sha256": "ee26753cac7390a1c70ddb091ec94c164bff8cd9e24e3b8a8d9196536b37ffc5"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/integrators._copy_stage_state_into-3637.py312.1.nbc",
+          "bytes": 32073,
+          "sha256": "ef76ab1faeb61b5d5c1a18694fbbab66fbc360239b126b09f63b1c524a0bac1c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/integrators._copy_stage_state_into-3637.py312.nbi",
+          "bytes": 2383,
+          "sha256": "3082688047341c00c2cec1c51e534027c18655a0a301e681d704617e329ce6e9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/integrators._initialize_stage_advance_into-3648.py312.1.nbc",
+          "bytes": 48357,
+          "sha256": "5ab96abef212f85fd5fa20dfaa1dd62bed77e5e3066b0a407d7bfeedc48fe4a6"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/integrators._initialize_stage_advance_into-3648.py312.nbi",
+          "bytes": 2391,
+          "sha256": "dc610e3191d5348b5306d45ea2f79218a2bd979106f4de70aff19e0890c265f4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/integrators.cpython-312.pyc",
+          "bytes": 216571,
+          "sha256": "6a2f089dc82f577e2614869f727dc38cdf69fc0192fcff62e9b0ac0295cf16bd"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/lifecycle.cpython-312.pyc",
+          "bytes": 1023,
+          "sha256": "c364f31487ec080d782cc3efb659776c8b801006b50ea4a99dc755b87746562d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/numerical_status.cpython-312.pyc",
+          "bytes": 844,
+          "sha256": "8e3c1677299f3691eab861f4100444a03b279a4dc1f1207cc21fa187057600ee"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/output.cpython-312.pyc",
+          "bytes": 174279,
+          "sha256": "1cf43e622f7df59702dad0fd0ed3cdb9ded272fbf85bb1d5c6848af50fd7e724"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/rng.cpython-312.pyc",
+          "bytes": 19875,
+          "sha256": "8413fc20ac51bac5b6884ae85435356503ddaafc15d9c8acc9cd33bc245ae7e0"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/sources.cpython-312.pyc",
+          "bytes": 11544,
+          "sha256": "62d02c6d85c94f62b20beb17ce5b6615996814d99def83300579a4107327b763"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/stochastic.cpython-312.pyc",
+          "bytes": 34733,
+          "sha256": "41bb5a940c3a63fc2c1259345f9c5b8334fe583d73e62693f391a51b3644b81a"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/time_grid.cpython-312.pyc",
+          "bytes": 12065,
+          "sha256": "8fe547fd661fb6d3a03afbb4cc71020a67b184178d77505d70bbeff245a97f8b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/topology.cpython-312.pyc",
+          "bytes": 18854,
+          "sha256": "ccdd1230434c1eebe1bc0d0754483d5362704252f11876e731eac1adf9defd4c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/transport._bounded_event_row_stop-7948.py312.1.nbc",
+          "bytes": 42535,
+          "sha256": "f00001ae054f5474576db80c9369ba39b8a26cb8b811e6c7be1bb1500a13778c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/transport._bounded_event_row_stop-7948.py312.nbi",
+          "bytes": 1536,
+          "sha256": "9cda94943b26d60c42e9c799a8e941315827044fe4970fa4f9712dc684711b83"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/transport._next_exact_wave_rows_into-7714.py312.1.nbc",
+          "bytes": 51240,
+          "sha256": "103c8b05fdaa026b719eca5cbb330e4ea17b6540c4320504487c7073c88cfa81"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/transport._next_exact_wave_rows_into-7714.py312.nbi",
+          "bytes": 2869,
+          "sha256": "6e775193813b3862be031eb051c66b7481c836c17920433313ff69cceb8eb149"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/transport._reset_exact_wavefront_into-7689.py312.1.nbc",
+          "bytes": 55969,
+          "sha256": "8ce78b466d0215d065fdb31c9a110cb5f32982951a26f3993df5178a29b5971f"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/transport._reset_exact_wavefront_into-7689.py312.nbi",
+          "bytes": 2845,
+          "sha256": "fbe36f1fc932a0296a22da7c30e2259c3db3498ca6e42d641f7000541c54688b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/transport._seed_exact_wavefront_into-7835.py312.1.nbc",
+          "bytes": 58389,
+          "sha256": "81093f8e815b7a4fad67011bccca1104ba1d8a1dd931bf085db0570c7b31c369"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/transport._seed_exact_wavefront_into-7835.py312.nbi",
+          "bytes": 1900,
+          "sha256": "c38af30511c661e3f518024b3e3baa1a0e327d9e0b502a177d6dcd7a9d7261b1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/transport.cpython-312.pyc",
+          "bytes": 348259,
+          "sha256": "eaec53e17873d21a166273f8e487b6e7751fa57c4cdb0ef030ea89fe471d2231"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/__pycache__/yaml_input.cpython-312.pyc",
+          "bytes": 2613,
+          "sha256": "d8ae7c472fe8123731922850702275b5bbcfd86482ff23b0714c94b96472eee8"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/api.py",
+          "bytes": 5205,
+          "sha256": "19288155776b9f129e7cfa3783617cc4289e8b056ea449da9cf27e728ee7face"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/boundaries.py",
+          "bytes": 55434,
+          "sha256": "85a694fb66d0dafa8b5233ec4712ea26067f2c7918b674714ee552bc95a0dbe2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/case_format.py",
+          "bytes": 61684,
+          "sha256": "9f9693820e033607438ceb4300a9403c1ccd566b5228df59b702a1b8434d244a"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/case.py",
+          "bytes": 26533,
+          "sha256": "887295525dcc2f4c7e4dca2aad10735817ba70dfef958a0c08235d5d2e00d4b6"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/coordinates.py",
+          "bytes": 7943,
+          "sha256": "2110bb166ebcf93aef1d67a7bc1d55f0eb4aa6e9634eb8fd16b0bc86540c70d1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/cpu.py",
+          "bytes": 27668,
+          "sha256": "82a73df79b8ed10463aa49db52c46c67f2ef96baea76b2fd4374d1663b3fb6ce"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/engine.py",
+          "bytes": 74955,
+          "sha256": "1f2771097e9c55bada9cd295f8542483d1ba4628c84f0c5c02d282c8c3b64387"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/errors.py",
+          "bytes": 408,
+          "sha256": "722f553f6e904f5441a374d4fe71842bd19735fe5bd335558073fc37b288659e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/events.py",
+          "bytes": 295341,
+          "sha256": "217fb30d8c93262603d6d3d473f9ca5556b0784984e2a2af066a3653f97ed3d8"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/execution.py",
+          "bytes": 30255,
+          "sha256": "905ca6692c50d6b4192c07cac479cf07c9d057985e5da3973c21179a26e829b8"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/field_numerics.py",
+          "bytes": 59225,
+          "sha256": "473d6681eac861cd9f9eb98aa723cc8be7206a7aec1fc8622b54fb6458620d71"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/fields.py",
+          "bytes": 68815,
+          "sha256": "c68f66aae101eec2e46ee33c76f69365a4cecf4de2f58f2e0a08076317498980"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/geometry.py",
+          "bytes": 58206,
+          "sha256": "64dfa70bcfa71eaabd039c11f01b0efb40983a8546c6ed3aa5c4925138b8247b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/integrators.py",
+          "bytes": 195298,
+          "sha256": "e7aee73d89f8bf6ce7f7355d65da260812f9391cba2f0a44656f4cbf9376e334"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/lifecycle.py",
+          "bytes": 609,
+          "sha256": "f793a0b9875d94136eda1203441cd74973d9cf8abfab880bd6c3de03f96ce1bc"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/numerical_status.py",
+          "bytes": 325,
+          "sha256": "dbd88dba570796c08baa32d97653f18e32703423d6e9beeb05ea37278f4fa7bf"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/output.py",
+          "bytes": 132152,
+          "sha256": "4032d84a4f32a5f64b790ed18daa653aad340008e28bf5a7eb1cad5059b3833e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/physics/__init__.py",
+          "bytes": 72,
+          "sha256": "6005bc430ee193ca38cca3544ae8450c30a370bd135b7ea8e43ab066cf44c539"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/physics/__pycache__/__init__.cpython-312.pyc",
+          "bytes": 352,
+          "sha256": "5be92cba2ec358833c0340ddeeaebc6948c69afe6da13285c8afb6aa3fb6605f"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/physics/__pycache__/catalog.cpython-312.pyc",
+          "bytes": 84622,
+          "sha256": "9d0c9136fedfbe4f83e87287eb24481de0a4302148c330832917e1aac6fdc853"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/physics/__pycache__/charge.cpython-312.pyc",
+          "bytes": 85244,
+          "sha256": "71be7468032efa39f4c08c9e1d6f2ab793151598cc88787879fd6fdb6f05ebba"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/physics/__pycache__/compiled.cpython-312.pyc",
+          "bytes": 56017,
+          "sha256": "d7cb63314921a1fa36097421a4c973875806e243e822fdffa287288416ee5b79"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/physics/__pycache__/forces.cpython-312.pyc",
+          "bytes": 148579,
+          "sha256": "6f03b8709445f5ab30ff2f82b69e2233eba54136830a8a120b5695a5d418c3ec"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/physics/__pycache__/runtime.cpython-312.pyc",
+          "bytes": 184683,
+          "sha256": "7650277553a4079da7abb2f1e2e7ccf8a6bdcf7c757d55488fccc2aba239ff6e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/physics/catalog.py",
+          "bytes": 101456,
+          "sha256": "2717e872610cc0cc6c95699215c83a098b92f2ccf8cf970257d74cbc7b187729"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/physics/charge.py",
+          "bytes": 93948,
+          "sha256": "c6166d6b9aefc6cfc25708031e53667041fcd1540b5640184db680159e083148"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/physics/compiled.py",
+          "bytes": 69846,
+          "sha256": "e83fd7a4d8ba544cbe036d43d48fab5e96a693eec09d01b64a27cc2bd3230761"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/physics/forces.py",
+          "bytes": 154549,
+          "sha256": "294337335b0a61570e6189cbe745d59c77fbfdea39123bbcbfb1fb7a4bc1d538"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/physics/runtime.py",
+          "bytes": 174383,
+          "sha256": "6d8ef0e445a56568ae04f483a35ebb783bc92b5502bf007738df45d43a7c92bb"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/rng.py",
+          "bytes": 13901,
+          "sha256": "8a23d62b65c0dae3651f3ff478d08d4305f73ed9e2580317df8f4122c1142920"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/sources.py",
+          "bytes": 7809,
+          "sha256": "6c1e97f06714a658fb429f69aee513d9a57db8fa85be452da287abf1b34d3193"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/stochastic.py",
+          "bytes": 30021,
+          "sha256": "2d819c16e38220f9c8f7eb44129ef8ebbb96863f6ad336a8390bf72aac960d10"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/time_grid.py",
+          "bytes": 8092,
+          "sha256": "6cb8492c6c4d3629fde74df0e1b91ee998441b40ae2e1af86cff3983a6335bad"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/topology.py",
+          "bytes": 14547,
+          "sha256": "ef08eebc7062547f80d735b97290bd78543b32fbd0ce86ee8d2b8e17b1ce9861"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/transport.py",
+          "bytes": 348657,
+          "sha256": "921b9a6daa3cb758513a3f7476492e84628c79d20dfa16aca77235d050936348"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_package/chamber_particles/yaml_input.py",
+          "bytes": 1513,
+          "sha256": "5bcdf24d55a3ebab1037ae2ef6369d2a361ff0d2338808b78a546c314359db6b"
+        }
+      ],
+      "status": "blocked_by_automatic_approval_review"
+    },
+    {
+      "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_wheel",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\restructure_existing_20261125_01\\current_wheel",
+      "role": "Intermediate build; all 70 production Python ASTs match retained reviewed wheel; final bound wheel is retained.",
+      "file_count": 2,
+      "bytes": 490834,
+      "files": [
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_wheel/.gitignore",
+          "bytes": 1,
+          "sha256": "684888c0ebb17f374298b65ee2807526c066094c701bcc7ebbe1c1095f494fc1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_wheel/chamber_particles-0.5.0-py3-none-any.whl",
+          "bytes": 490833,
+          "sha256": "35dd52f626032515f1c03b8b88a5ffcc4084382ce8bed28215b180973ab3aae8"
+        }
+      ],
+      "status": "blocked_by_automatic_approval_review"
+    },
+    {
+      "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/final_wheel",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\restructure_existing_20261125_01\\final_wheel",
+      "role": "Intermediate build before final byte review; all 70 production Python ASTs match retained reviewed wheel.",
+      "file_count": 2,
+      "bytes": 488263,
+      "files": [
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/final_wheel/.gitignore",
+          "bytes": 1,
+          "sha256": "684888c0ebb17f374298b65ee2807526c066094c701bcc7ebbe1c1095f494fc1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/final_wheel/chamber_particles-0.5.0-py3-none-any.whl",
+          "bytes": 488262,
+          "sha256": "8a8649f64d3697ed4e2a07fa1581cbd33ab5583930563450fc8c29749714746c"
+        }
+      ],
+      "status": "blocked_by_automatic_approval_review"
+    },
+    {
+      "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\restructure_existing_20261125_01\\baseline_runs",
+      "role": "Aborted generated xy-ballistic example run; no completed result; accepted baseline retry digests preserved.",
+      "file_count": 7,
+      "bytes": 90964,
+      "files": [
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs/xy-ballistic/input/case.h5",
+          "bytes": 24216,
+          "sha256": "676bd455e4d258d3c498fb5a70b12293d5bb0274c582cd77c255ccaee38a159e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs/xy-ballistic/input/case.yaml",
+          "bytes": 1007,
+          "sha256": "f489081d7d3aa55f3637497b9c8df6c869003b2722b3763ede12d4a60f6bd388"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs/xy-ballistic/input/particles.csv",
+          "bytes": 257,
+          "sha256": "56e062b6f77b3ab48aa4296e8e9222e424d0fa19600840a3c7e67e1d482a9eb4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs/xy-ballistic/input/recipe.yaml",
+          "bytes": 2061,
+          "sha256": "1b335ef661d32dcca57032627b999a8c9fcb3f125f1f0b8f3285a8b0ea35313b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs/xy-ballistic/result.partial/context.h5",
+          "bytes": 18736,
+          "sha256": "48cf837b34687842ea06080bbd0741bba95c3305972a441d2dd80a13491c28be"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs/xy-ballistic/result.partial/run.json",
+          "bytes": 3687,
+          "sha256": "7ee764ff679401549059b3e044fb9537e5f86c54464a3e4100c7706f659d205e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs/xy-ballistic/result.partial/segments/epoch-000000.tmp.h5",
+          "bytes": 41000,
+          "sha256": "a83c16e6e372f8bbc60d77cc5d1d71137065825bc5a88eb645d787f5cc038163"
+        }
+      ],
+      "status": "blocked_by_automatic_approval_review"
+    },
+    {
+      "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\restructure_existing_20261125_01\\baseline_runs_retry",
+      "role": "Five generated example input/results; scientific hashes and memory plans preserved in evidence; baseline wheel and runners retained.",
+      "file_count": 66,
+      "bytes": 1135802,
+      "files": [
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/brownian-wall/input/case.h5",
+          "bytes": 39360,
+          "sha256": "bf08df3c1f9fc49e29ba2f8eb1fe0a116d47662f7ca31ffd53cce08b3ac796f8"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/brownian-wall/input/case.yaml",
+          "bytes": 1504,
+          "sha256": "46552e3e94037fcf9a4908a9d6ea12db16dd34930e833e72bfef88428b2ab8a4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/brownian-wall/input/particles.csv",
+          "bytes": 257,
+          "sha256": "6329a1843f36c629cec207d00ea09b17cf0123261980771ac330d949e75c71fa"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/brownian-wall/input/recipe.yaml",
+          "bytes": 2573,
+          "sha256": "dc2bff0cc5bb57a30139b2ed42551457940d4d3cc1040c2482a6a9c1d81d70e0"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/brownian-wall/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/brownian-wall/result/checkpoints/A.h5",
+          "bytes": 16336,
+          "sha256": "dda14e784110be862a3cd31564d09fbfede11d8210455f1cdffde0116a904b64"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/brownian-wall/result/context.h5",
+          "bytes": 18736,
+          "sha256": "886de751e3995ab0652a0e1392c6d5cefeea86acfc919208dbb424eec9f8d214"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/brownian-wall/result/final.h5",
+          "bytes": 9840,
+          "sha256": "a88c72c7eda4a25c9fafdc641a16159c184646ebdc1e8315b07e65e17b8df5e9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/brownian-wall/result/LATEST",
+          "bytes": 440,
+          "sha256": "bf27df3e9f52c5a3b410c49030cefcf15158b260385139c2c35682f26e1cb4c1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/brownian-wall/result/run.json",
+          "bytes": 15762,
+          "sha256": "ed2fde2c4edf18fa8c66e34c174e0ca270ca9d3196695788d6c42c387a177667"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/brownian-wall/result/segments/epoch-000000.h5",
+          "bytes": 73629,
+          "sha256": "335a88636dca9284172bea824e3d501df52258ac3e856527c39aa37fd918a9e4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/input/builder.yaml",
+          "bytes": 1090,
+          "sha256": "e13450569ef258c94d945f9439d4878c869af1f9fed52fcada9099d74eb575a9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/input/case.h5",
+          "bytes": 68408,
+          "sha256": "2ef546da1fd517f0147a844c1a94b42065b16836b6617d72fed229fb0569ad62"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/input/case.yaml",
+          "bytes": 1134,
+          "sha256": "dfe00a739ffbf92b83ce10ea3122693474595dc19552dafcd9b6b03da73f3580"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/input/particles.csv",
+          "bytes": 256,
+          "sha256": "14e813b50ba763cae5c94bc844e00b96e259ee349495ec84d6ccc7f54f6d31b2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/input/recipe.yaml",
+          "bytes": 2192,
+          "sha256": "1739202f5560f968db7f354057fb14e17a29d1eb7993ac4c584538d520790b99"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/input/thermal.h5",
+          "bytes": 33584,
+          "sha256": "e701031c4f2283d2f1b3313a6acf94aa89a91712c5dd8b76a3d521fbc7398ba3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/result/checkpoints/A.h5",
+          "bytes": 16336,
+          "sha256": "efd2b84e4e5dd34fd79cbc52942efb979e4fefa07871e4a07b4976cf5a5e310c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/result/context.h5",
+          "bytes": 18736,
+          "sha256": "54b81d71c0c1542fc79bd09aa412d7ef3248b6420fc835e0503fdf2547d823da"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/result/final.h5",
+          "bytes": 9840,
+          "sha256": "fe2a4a4cc7a1fd79bd0b491683fe6afb297526d12f1ed4080dd26d012a31d20b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/result/LATEST",
+          "bytes": 440,
+          "sha256": "feece9cc6d32ef265951cc681e749fd2995c311b416301e34778edcfeb7a3a9b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/result/run.json",
+          "bytes": 13642,
+          "sha256": "02caf4642c13bb9102ae6bfe6143616d234bf4b58ae43c389f74a6cc4966c39f"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/reduced-electrostatic/result/segments/epoch-000000.h5",
+          "bytes": 128777,
+          "sha256": "05bc9d01ad5141ed07cdab5355dda2d9172c44c9df97f10a7d8756595c7c9e72"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/case.h5",
+          "bytes": 30784,
+          "sha256": "837b786a7564017e8cdacd41133495f540e56ccc287b927310a39c39e56e90e2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/case.yaml",
+          "bytes": 1123,
+          "sha256": "f6cb532ee757344b4132fc1d27ed3426bf928b088c948abffb3ff4c01a96c805"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/FIELD_INPUT.md",
+          "bytes": 404,
+          "sha256": "0f6bb89b21ae7992f88765b7091b39d0bb37f64616f236c457b420b2aa599a16"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/field-input/boundaries.csv",
+          "bytes": 84,
+          "sha256": "d2f5de4dbf4fd81bac80ff43a6889bdf37eda7b392f754e91417bc8a1d52ea29"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/field-input/columns.csv",
+          "bytes": 145,
+          "sha256": "680046e0b9ed4f6f20ba4a20d2713c0fb5b91422748b02faec975585512436bb"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/field-input/quads.csv",
+          "bytes": 64,
+          "sha256": "6cbf9d58c66346fb5a6a7685cbb65a21a9e1f0e12b514efdb78fcae35289f623"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/field-input/triangles.csv",
+          "bytes": 72,
+          "sha256": "6fe85edce36cd27f4cc2f0551e6c6c1882ffc57a27b55e4ad8a8822d80500e6c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/field-input/values.csv",
+          "bytes": 102,
+          "sha256": "3cf5a155a4b64b2a681069ade4355b8c9fdec7c8211a3974e1f0a2d7854769ed"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/field-input/vertices.csv",
+          "bytes": 69,
+          "sha256": "ccf11df8c140887073e5cc8f13942ea2cb84d5d50952d123e7c45a2104640f9b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/field-mapping.yaml",
+          "bytes": 1535,
+          "sha256": "7cdd00f54951a6352983bdd028a83eaf7ec0452a14c129296d41a173fe76e7bd"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/field-recipe.yaml",
+          "bytes": 2194,
+          "sha256": "b28bc686d97354d2c531e3c6f6b8a3e6607a3c8b1abbcb60220f5225d86411df"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/particles.csv",
+          "bytes": 256,
+          "sha256": "14e813b50ba763cae5c94bc844e00b96e259ee349495ec84d6ccc7f54f6d31b2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/input/recipe.yaml",
+          "bytes": 2181,
+          "sha256": "00f7b22c7a9882f1a31d95c2346342d4d4651c8652fa6aadef07e1eb790154ed"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/result/checkpoints/A.h5",
+          "bytes": 16336,
+          "sha256": "f6a46805ec659173f0024689aabe4d3d5d1d5065c86eb285aba7351a578d9fad"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/result/context.h5",
+          "bytes": 18736,
+          "sha256": "c788fb2c54c5fc1dcd2c632de7f7b695cc529d73a40891495d9d075add5601ba"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/result/final.h5",
+          "bytes": 9840,
+          "sha256": "ac04e3abc4585d81adb76a50720f1362d3c1174a3d6727ae248c3e556e1e0203"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/result/LATEST",
+          "bytes": 440,
+          "sha256": "06f9f922166ba3e6a4d200bb681151afca75c07b5fa7923e7667d82cdc419ddb"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/result/run.json",
+          "bytes": 13631,
+          "sha256": "9f6c907c6c33c4c528626dd05cc8d5578b21b21d4f6b825c7e3c875aca7868cc"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/rz-charged/result/segments/epoch-000000.h5",
+          "bytes": 128777,
+          "sha256": "d1087c57857c2dee6140871fa5f0dcf4cb68205a18256f203c23b4187fc48eff"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-ballistic/input/case.h5",
+          "bytes": 24216,
+          "sha256": "676bd455e4d258d3c498fb5a70b12293d5bb0274c582cd77c255ccaee38a159e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-ballistic/input/case.yaml",
+          "bytes": 1007,
+          "sha256": "f489081d7d3aa55f3637497b9c8df6c869003b2722b3763ede12d4a60f6bd388"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-ballistic/input/particles.csv",
+          "bytes": 257,
+          "sha256": "56e062b6f77b3ab48aa4296e8e9222e424d0fa19600840a3c7e67e1d482a9eb4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-ballistic/input/recipe.yaml",
+          "bytes": 2061,
+          "sha256": "1b335ef661d32dcca57032627b999a8c9fcb3f125f1f0b8f3285a8b0ea35313b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-ballistic/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-ballistic/result/checkpoints/A.h5",
+          "bytes": 15736,
+          "sha256": "c0451c08ed20a4eb44bd751ff27cc3637c49f9665c75fae5e6b073974a53add8"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-ballistic/result/context.h5",
+          "bytes": 18736,
+          "sha256": "48cf837b34687842ea06080bbd0741bba95c3305972a441d2dd80a13491c28be"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-ballistic/result/final.h5",
+          "bytes": 9840,
+          "sha256": "69f5741c1ce6fe4bd435d46b0c553607b87cdca0d864e4c335ff97695d21b916"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-ballistic/result/LATEST",
+          "bytes": 440,
+          "sha256": "333eefc7ba59bb9f2e7e8226d5a60c19de10f0fb1d5bc92d3a99aee1293c9bd9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-ballistic/result/run.json",
+          "bytes": 12729,
+          "sha256": "e0040cf6ae431a7cacda4ff7263268ede1a5e342d16a618b8fc005960024ac0d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-ballistic/result/segments/epoch-000000.h5",
+          "bytes": 128777,
+          "sha256": "87254e1fbad02b07cc384c324110a51986b3f432ec874b2c7a98239e7d4b8f24"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-time-field/input/case.h5",
+          "bytes": 31056,
+          "sha256": "93cd5837ab5547175404b4132dd6aa0a73abbc7d2e7b76a8407bf852a8c11fea"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-time-field/input/case.yaml",
+          "bytes": 1112,
+          "sha256": "2301804dbef4ddae0cb24dcc92da4efa77a9414abef76c383ca718aa91099ea5"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-time-field/input/particles.csv",
+          "bytes": 257,
+          "sha256": "f2d99c73bec15417d4663fd51be50547ca0d7c5ae1483021d0fb0f2a2041ce83"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-time-field/input/recipe.yaml",
+          "bytes": 2170,
+          "sha256": "f3c755b6a4382f08647802dad9b9f5fa16a0e9d4b6d3fe762347a7ba75eb810c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-time-field/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-time-field/result/checkpoints/A.h5",
+          "bytes": 16336,
+          "sha256": "4b2f1e4d09eeacb9e4259c711120efd0b9b8b947d874b06904e5dfe0d9346dd2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-time-field/result/context.h5",
+          "bytes": 18736,
+          "sha256": "6b3ac7b61e1769674f4d2606fc6c4aaab9533a7557036f23aee925b48d930431"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-time-field/result/final.h5",
+          "bytes": 9840,
+          "sha256": "bfdf67291e15824c9743cc636cdb0c9a4d73bb99ce37d8ca41aa0cb16a4d6e98"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-time-field/result/LATEST",
+          "bytes": 440,
+          "sha256": "316f20cadf22899ab35606b453ff3c41e0078a6adf77da0640befb5c2cffe491"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-time-field/result/run.json",
+          "bytes": 13634,
+          "sha256": "1858a4eddec44f1272759d9d330777a3ae62456ce2cc0a881f022d50e127dbe9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/baseline_runs_retry/xy-time-field/result/segments/epoch-000000.h5",
+          "bytes": 128777,
+          "sha256": "95093ba9c8c4d31f190d90b27020e888e35fef6f80991d57f5d38cb5d61bd2e9"
+        }
+      ],
+      "status": "blocked_by_automatic_approval_review"
+    },
+    {
+      "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\restructure_existing_20261125_01\\current_runs",
+      "role": "Intermediate five generated example input/results; final reviewed comparisons and bound evidence retained.",
+      "file_count": 77,
+      "bytes": 1142082,
+      "files": [
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/brownian-wall/input/case.h5",
+          "bytes": 39360,
+          "sha256": "268d3daee7e45fa89ef63a4dd8e36883cd0c0e75da243cd3caba3900056e3ec7"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/brownian-wall/input/case.yaml",
+          "bytes": 1504,
+          "sha256": "0340269d67f2353ce7e605011ab7515f9e07659ac4fe6cd31e1793fb1bfdd75d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/brownian-wall/input/particles.csv",
+          "bytes": 257,
+          "sha256": "6329a1843f36c629cec207d00ea09b17cf0123261980771ac330d949e75c71fa"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/brownian-wall/input/recipe.yaml",
+          "bytes": 2573,
+          "sha256": "dc2bff0cc5bb57a30139b2ed42551457940d4d3cc1040c2482a6a9c1d81d70e0"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/brownian-wall/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/brownian-wall/result/checkpoints/A.h5",
+          "bytes": 16336,
+          "sha256": "b9ea7b2ddf0d03b8f0a1da77c1890a3da3d81c05f57f9a14d9c521469e29f2b3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/brownian-wall/result/context.h5",
+          "bytes": 18736,
+          "sha256": "a587a9a27f173817a56f0fae7cb94da26cc744461e90744ad99b2dd601e49e91"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/brownian-wall/result/final.h5",
+          "bytes": 9840,
+          "sha256": "a88c72c7eda4a25c9fafdc641a16159c184646ebdc1e8315b07e65e17b8df5e9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/brownian-wall/result/LATEST",
+          "bytes": 440,
+          "sha256": "1d6f02838044261e2c48979380d0fe1edae0c1aac34e6afa487605c8c1ce4045"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/brownian-wall/result/run.json",
+          "bytes": 15988,
+          "sha256": "81e22c0ce491fa81838caf042b8a974b62bdbf15c37d7f967d918d3e4801c800"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/brownian-wall/result/segments/epoch-000000.h5",
+          "bytes": 73629,
+          "sha256": "335a88636dca9284172bea824e3d501df52258ac3e856527c39aa37fd918a9e4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/input/builder.yaml",
+          "bytes": 1090,
+          "sha256": "e13450569ef258c94d945f9439d4878c869af1f9fed52fcada9099d74eb575a9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/input/case.h5",
+          "bytes": 68408,
+          "sha256": "65a3d128e3f8608a35676d3549e831037372409f8f11dbb0d22950ced40c9804"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/input/case.yaml",
+          "bytes": 1134,
+          "sha256": "324c0280f202503ee3b9e470281f6bc2701ff25154c10f4bcb55274bd201bdc1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/input/particles.csv",
+          "bytes": 256,
+          "sha256": "14e813b50ba763cae5c94bc844e00b96e259ee349495ec84d6ccc7f54f6d31b2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/input/recipe.yaml",
+          "bytes": 2192,
+          "sha256": "1739202f5560f968db7f354057fb14e17a29d1eb7993ac4c584538d520790b99"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/input/thermal.h5",
+          "bytes": 33584,
+          "sha256": "122aa2eb725ae15946397efb7e8a302a300adec30126962eeed638fbceb68b03"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/result/checkpoints/A.h5",
+          "bytes": 16336,
+          "sha256": "bd0ab842b8d765a20c1ee12bb476165acad90b7817fefc8980004df7603acfc7"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/result/context.h5",
+          "bytes": 18736,
+          "sha256": "a076f94095bb136452b960d9cb5fbd9dd356be5b17db6103fdfc770986442fd3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/result/final.h5",
+          "bytes": 9840,
+          "sha256": "fe2a4a4cc7a1fd79bd0b491683fe6afb297526d12f1ed4080dd26d012a31d20b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/result/LATEST",
+          "bytes": 440,
+          "sha256": "72b69b12fad3f8121d74b37d4f45453ba891e52a3e6446502c01bad6ae19af40"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/result/run.json",
+          "bytes": 13887,
+          "sha256": "a78284973e62772b822c2e6ebb992d441264f44aa75202464942620cf71c165c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/reduced-electrostatic/result/segments/epoch-000000.h5",
+          "bytes": 128777,
+          "sha256": "05bc9d01ad5141ed07cdab5355dda2d9172c44c9df97f10a7d8756595c7c9e72"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/case.h5",
+          "bytes": 30784,
+          "sha256": "9960224adac3fea919682f9e07b65902e25df6f45ff1242adad6efe32b279944"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/case.yaml",
+          "bytes": 1123,
+          "sha256": "2ff75e46d779e962373374b16ea81ae8302cf969040114b39617bee1e629f5ef"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/FIELD_INPUT.md",
+          "bytes": 402,
+          "sha256": "e62171616cecc80579fffc594370e7da02640d34fe7f1c60650b4e55965799c2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/field-input/boundaries.csv",
+          "bytes": 84,
+          "sha256": "d2f5de4dbf4fd81bac80ff43a6889bdf37eda7b392f754e91417bc8a1d52ea29"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/field-input/columns.csv",
+          "bytes": 179,
+          "sha256": "edede3992e7a0d64ce46c3b1903a97bd56b90ff897a0122530fec9320d954584"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/field-input/quads.csv",
+          "bytes": 64,
+          "sha256": "6cbf9d58c66346fb5a6a7685cbb65a21a9e1f0e12b514efdb78fcae35289f623"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/field-input/triangles.csv",
+          "bytes": 72,
+          "sha256": "6fe85edce36cd27f4cc2f0551e6c6c1882ffc57a27b55e4ad8a8822d80500e6c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/field-input/values.csv",
+          "bytes": 102,
+          "sha256": "3cf5a155a4b64b2a681069ade4355b8c9fdec7c8211a3974e1f0a2d7854769ed"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/field-input/vertices.csv",
+          "bytes": 69,
+          "sha256": "ccf11df8c140887073e5cc8f13942ea2cb84d5d50952d123e7c45a2104640f9b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/field-mapping.yaml",
+          "bytes": 1566,
+          "sha256": "6ae422f67e7098072f1da2906a370f865b879c74f75b285effaf09c688425e39"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/field-recipe.yaml",
+          "bytes": 2194,
+          "sha256": "b28bc686d97354d2c531e3c6f6b8a3e6607a3c8b1abbcb60220f5225d86411df"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/particles.csv",
+          "bytes": 256,
+          "sha256": "14e813b50ba763cae5c94bc844e00b96e259ee349495ec84d6ccc7f54f6d31b2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/input/recipe.yaml",
+          "bytes": 2181,
+          "sha256": "00f7b22c7a9882f1a31d95c2346342d4d4651c8652fa6aadef07e1eb790154ed"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/result/checkpoints/A.h5",
+          "bytes": 16336,
+          "sha256": "f3a0cc96779835ab86a773d1f40a9bb567a24536c956a1d9cd31d199d71cb6dc"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/result/context.h5",
+          "bytes": 18736,
+          "sha256": "2119016664aa414604617c4f6dfb277376b45f1df67f4dd12fd1e9fa70c99519"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/result/final.h5",
+          "bytes": 9840,
+          "sha256": "ac04e3abc4585d81adb76a50720f1362d3c1174a3d6727ae248c3e556e1e0203"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/result/LATEST",
+          "bytes": 440,
+          "sha256": "39d62cfabb83b2b7b8de487bef756a326749ab19ecc08f3c24e88149c5374507"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/result/run.json",
+          "bytes": 13876,
+          "sha256": "bd497e965f88e8d81f57947ae9435a38cad772cff4002e297f48770171918182"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/rz-charged/result/segments/epoch-000000.h5",
+          "bytes": 128777,
+          "sha256": "d1087c57857c2dee6140871fa5f0dcf4cb68205a18256f203c23b4187fc48eff"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-ballistic/input/case.h5",
+          "bytes": 24216,
+          "sha256": "1f92fff10e1b1555e33ccd43755d641183130f9c7ab99825696614502dfdf877"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-ballistic/input/case.yaml",
+          "bytes": 1007,
+          "sha256": "8b8ad8f1904d3b4f70771ab4d3ddb14b687034ec505a9800c03cc90476a7ada0"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-ballistic/input/particles.csv",
+          "bytes": 257,
+          "sha256": "56e062b6f77b3ab48aa4296e8e9222e424d0fa19600840a3c7e67e1d482a9eb4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-ballistic/input/recipe.yaml",
+          "bytes": 2061,
+          "sha256": "1b335ef661d32dcca57032627b999a8c9fcb3f125f1f0b8f3285a8b0ea35313b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-ballistic/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-ballistic/result/checkpoints/A.h5",
+          "bytes": 15736,
+          "sha256": "8df0e849b421ed1933e57a04e1164c5424f74c25b79a1f17b73ea01ffda41cc8"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-ballistic/result/context.h5",
+          "bytes": 18736,
+          "sha256": "7dcee0d95aff9417c7b546bafcd8ebeb80aabdc2b98762eed676d9693247e239"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-ballistic/result/final.h5",
+          "bytes": 9840,
+          "sha256": "69f5741c1ce6fe4bd435d46b0c553607b87cdca0d864e4c335ff97695d21b916"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-ballistic/result/LATEST",
+          "bytes": 440,
+          "sha256": "1cd42d2d142c84c0dddab6696f0ce9a83925a0f09657f1d70a1e5066f7c85cb3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-ballistic/result/run.json",
+          "bytes": 12955,
+          "sha256": "27ded9c3c2e67816d42a00cdd7b1351bd86fc9033eaa2ba3a5db8ca6c9ac00c9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-ballistic/result/segments/epoch-000000.h5",
+          "bytes": 128777,
+          "sha256": "87254e1fbad02b07cc384c324110a51986b3f432ec874b2c7a98239e7d4b8f24"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/case.h5",
+          "bytes": 31056,
+          "sha256": "16846f7b3983338e1e90395a4b045b461cee9baa6a9e8afaf729d4b8818383bc"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/case.yaml",
+          "bytes": 1112,
+          "sha256": "c4e8acc9f40a3be110d262869a1f50a0903e6f0b136a56e011aa9d5bfc3c61d3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/FIELD_INPUT.md",
+          "bytes": 402,
+          "sha256": "e62171616cecc80579fffc594370e7da02640d34fe7f1c60650b4e55965799c2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/field-input/boundaries.csv",
+          "bytes": 84,
+          "sha256": "d2f5de4dbf4fd81bac80ff43a6889bdf37eda7b392f754e91417bc8a1d52ea29"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/field-input/columns.csv",
+          "bytes": 179,
+          "sha256": "9443c56fbdb95af72c6b58c9cace82b46118393fc4a62e62620b25119e85b2cb"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/field-input/quads.csv",
+          "bytes": 64,
+          "sha256": "6cbf9d58c66346fb5a6a7685cbb65a21a9e1f0e12b514efdb78fcae35289f623"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/field-input/triangles.csv",
+          "bytes": 72,
+          "sha256": "6fe85edce36cd27f4cc2f0551e6c6c1882ffc57a27b55e4ad8a8822d80500e6c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/field-input/values-0000.csv",
+          "bytes": 88,
+          "sha256": "2b090114c4c8c40f51400f550d76984d3ef3aa590c477c343063fc76c594582c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/field-input/values-0001.csv",
+          "bytes": 100,
+          "sha256": "066a62f9a58220291cf06793eecf4921976d1f1e855b9f7b6481328da51291e3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/field-input/values-0002.csv",
+          "bytes": 104,
+          "sha256": "25a38ba11e3f787301f767d846d909892729a01cae2e47b5f8a52523cf5173b3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/field-input/vertices.csv",
+          "bytes": 67,
+          "sha256": "da7f7ab77a129f9c3fe4c6661b29c6f8f22ea6ff456c8f580d02e62000d8581e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/field-mapping.yaml",
+          "bytes": 1706,
+          "sha256": "d97278aaa45c74d9d1570ab214fe4aca56af3a2e7250be5cb7f1fb5af548e786"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/field-recipe.yaml",
+          "bytes": 2183,
+          "sha256": "95561ea42adc4fe86a3309b3c87b4cf6dd9b9836d657ac908fcc2b934d1d5ca7"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/particles.csv",
+          "bytes": 257,
+          "sha256": "f2d99c73bec15417d4663fd51be50547ca0d7c5ae1483021d0fb0f2a2041ce83"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/input/recipe.yaml",
+          "bytes": 2170,
+          "sha256": "f3c755b6a4382f08647802dad9b9f5fa16a0e9d4b6d3fe762347a7ba75eb810c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/result/checkpoints/A.h5",
+          "bytes": 16336,
+          "sha256": "4c116de61b5fcb1bd96982389906af5195627145a9b6684659a962ac27ae08d2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/result/context.h5",
+          "bytes": 18736,
+          "sha256": "3fd9d93a3f70dab92d4b9f76b8311633080eb7cf1074a07170017d942535ee9c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/result/final.h5",
+          "bytes": 9840,
+          "sha256": "bfdf67291e15824c9743cc636cdb0c9a4d73bb99ce37d8ca41aa0cb16a4d6e98"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/result/LATEST",
+          "bytes": 440,
+          "sha256": "8486159e51f68e71d16009d9d7481813c2de35874d7f59306d0ddea2db256f83"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/result/run.json",
+          "bytes": 13860,
+          "sha256": "66099819128e784f6f9fd9a3c0dca0dd71a43175b6969423793470472e266a8e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/current_runs/xy-time-field/result/segments/epoch-000000.h5",
+          "bytes": 128777,
+          "sha256": "95093ba9c8c4d31f190d90b27020e888e35fef6f80991d57f5d38cb5d61bd2e9"
+        }
+      ],
+      "status": "blocked_by_automatic_approval_review"
+    },
+    {
+      "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\restructure_existing_20261125_01\\reviewed_public_runs",
+      "role": "Five generated final comparison input/results; scientific digests and plans preserved; reviewed wheel and digest/runner retained.",
+      "file_count": 77,
+      "bytes": 1142082,
+      "files": [
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/brownian-wall/input/case.h5",
+          "bytes": 39360,
+          "sha256": "268d3daee7e45fa89ef63a4dd8e36883cd0c0e75da243cd3caba3900056e3ec7"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/brownian-wall/input/case.yaml",
+          "bytes": 1504,
+          "sha256": "0340269d67f2353ce7e605011ab7515f9e07659ac4fe6cd31e1793fb1bfdd75d"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/brownian-wall/input/particles.csv",
+          "bytes": 257,
+          "sha256": "6329a1843f36c629cec207d00ea09b17cf0123261980771ac330d949e75c71fa"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/brownian-wall/input/recipe.yaml",
+          "bytes": 2573,
+          "sha256": "dc2bff0cc5bb57a30139b2ed42551457940d4d3cc1040c2482a6a9c1d81d70e0"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/brownian-wall/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/brownian-wall/result/checkpoints/A.h5",
+          "bytes": 16336,
+          "sha256": "0250cc582b03dd2d9f57a9298a19846f0c2098e23e7bf050ed520021b3e6ca4b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/brownian-wall/result/context.h5",
+          "bytes": 18736,
+          "sha256": "a587a9a27f173817a56f0fae7cb94da26cc744461e90744ad99b2dd601e49e91"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/brownian-wall/result/final.h5",
+          "bytes": 9840,
+          "sha256": "a88c72c7eda4a25c9fafdc641a16159c184646ebdc1e8315b07e65e17b8df5e9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/brownian-wall/result/LATEST",
+          "bytes": 440,
+          "sha256": "0cd8eadac466009e78861e9d8433824421d6c7da4fdbc93729ae0c2a21176d50"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/brownian-wall/result/run.json",
+          "bytes": 15988,
+          "sha256": "7b01d0d530a7856c8bb23d0937827b6a487607df7084a03c91f47c02a0465da2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/brownian-wall/result/segments/epoch-000000.h5",
+          "bytes": 73629,
+          "sha256": "335a88636dca9284172bea824e3d501df52258ac3e856527c39aa37fd918a9e4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/input/builder.yaml",
+          "bytes": 1090,
+          "sha256": "e13450569ef258c94d945f9439d4878c869af1f9fed52fcada9099d74eb575a9"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/input/case.h5",
+          "bytes": 68408,
+          "sha256": "65a3d128e3f8608a35676d3549e831037372409f8f11dbb0d22950ced40c9804"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/input/case.yaml",
+          "bytes": 1134,
+          "sha256": "324c0280f202503ee3b9e470281f6bc2701ff25154c10f4bcb55274bd201bdc1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/input/particles.csv",
+          "bytes": 256,
+          "sha256": "14e813b50ba763cae5c94bc844e00b96e259ee349495ec84d6ccc7f54f6d31b2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/input/recipe.yaml",
+          "bytes": 2192,
+          "sha256": "1739202f5560f968db7f354057fb14e17a29d1eb7993ac4c584538d520790b99"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/input/thermal.h5",
+          "bytes": 33584,
+          "sha256": "122aa2eb725ae15946397efb7e8a302a300adec30126962eeed638fbceb68b03"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/result/checkpoints/A.h5",
+          "bytes": 16336,
+          "sha256": "d7a6da0f1edef97e32203527ad8b356ce2e55f4cd5fb3d676aa81195e4c42064"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/result/context.h5",
+          "bytes": 18736,
+          "sha256": "a076f94095bb136452b960d9cb5fbd9dd356be5b17db6103fdfc770986442fd3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/result/final.h5",
+          "bytes": 9840,
+          "sha256": "fe2a4a4cc7a1fd79bd0b491683fe6afb297526d12f1ed4080dd26d012a31d20b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/result/LATEST",
+          "bytes": 440,
+          "sha256": "f5c0895e1164f60f17f34c5e396a966aac8617128502b726a9df1077ff31d3f1"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/result/run.json",
+          "bytes": 13887,
+          "sha256": "3bcbf1e6e90f46c2029846c181a51e8830ab7589099363894931a2bb8e220c02"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/reduced-electrostatic/result/segments/epoch-000000.h5",
+          "bytes": 128777,
+          "sha256": "05bc9d01ad5141ed07cdab5355dda2d9172c44c9df97f10a7d8756595c7c9e72"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/case.h5",
+          "bytes": 30784,
+          "sha256": "9960224adac3fea919682f9e07b65902e25df6f45ff1242adad6efe32b279944"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/case.yaml",
+          "bytes": 1123,
+          "sha256": "2ff75e46d779e962373374b16ea81ae8302cf969040114b39617bee1e629f5ef"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/FIELD_INPUT.md",
+          "bytes": 402,
+          "sha256": "e62171616cecc80579fffc594370e7da02640d34fe7f1c60650b4e55965799c2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/field-input/boundaries.csv",
+          "bytes": 84,
+          "sha256": "d2f5de4dbf4fd81bac80ff43a6889bdf37eda7b392f754e91417bc8a1d52ea29"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/field-input/columns.csv",
+          "bytes": 179,
+          "sha256": "edede3992e7a0d64ce46c3b1903a97bd56b90ff897a0122530fec9320d954584"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/field-input/quads.csv",
+          "bytes": 64,
+          "sha256": "6cbf9d58c66346fb5a6a7685cbb65a21a9e1f0e12b514efdb78fcae35289f623"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/field-input/triangles.csv",
+          "bytes": 72,
+          "sha256": "6fe85edce36cd27f4cc2f0551e6c6c1882ffc57a27b55e4ad8a8822d80500e6c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/field-input/values.csv",
+          "bytes": 102,
+          "sha256": "3cf5a155a4b64b2a681069ade4355b8c9fdec7c8211a3974e1f0a2d7854769ed"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/field-input/vertices.csv",
+          "bytes": 69,
+          "sha256": "ccf11df8c140887073e5cc8f13942ea2cb84d5d50952d123e7c45a2104640f9b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/field-mapping.yaml",
+          "bytes": 1566,
+          "sha256": "6ae422f67e7098072f1da2906a370f865b879c74f75b285effaf09c688425e39"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/field-recipe.yaml",
+          "bytes": 2194,
+          "sha256": "b28bc686d97354d2c531e3c6f6b8a3e6607a3c8b1abbcb60220f5225d86411df"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/particles.csv",
+          "bytes": 256,
+          "sha256": "14e813b50ba763cae5c94bc844e00b96e259ee349495ec84d6ccc7f54f6d31b2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/input/recipe.yaml",
+          "bytes": 2181,
+          "sha256": "00f7b22c7a9882f1a31d95c2346342d4d4651c8652fa6aadef07e1eb790154ed"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/result/checkpoints/A.h5",
+          "bytes": 16336,
+          "sha256": "875f6775dc4fb1773a152b51193c5ff610afaf9487fb09da952ed08f74727cdb"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/result/context.h5",
+          "bytes": 18736,
+          "sha256": "2119016664aa414604617c4f6dfb277376b45f1df67f4dd12fd1e9fa70c99519"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/result/final.h5",
+          "bytes": 9840,
+          "sha256": "ac04e3abc4585d81adb76a50720f1362d3c1174a3d6727ae248c3e556e1e0203"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/result/LATEST",
+          "bytes": 440,
+          "sha256": "b99f5188f0a0e6060f87dbca12d29dc99b1c5da1c28845dc9a3d3244b7b091d3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/result/run.json",
+          "bytes": 13876,
+          "sha256": "1b429f35f27c344fe8fb250218602b515dfb7837ded0882a5d671f1ba8c117db"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/rz-charged/result/segments/epoch-000000.h5",
+          "bytes": 128777,
+          "sha256": "d1087c57857c2dee6140871fa5f0dcf4cb68205a18256f203c23b4187fc48eff"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-ballistic/input/case.h5",
+          "bytes": 24216,
+          "sha256": "1f92fff10e1b1555e33ccd43755d641183130f9c7ab99825696614502dfdf877"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-ballistic/input/case.yaml",
+          "bytes": 1007,
+          "sha256": "8b8ad8f1904d3b4f70771ab4d3ddb14b687034ec505a9800c03cc90476a7ada0"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-ballistic/input/particles.csv",
+          "bytes": 257,
+          "sha256": "56e062b6f77b3ab48aa4296e8e9222e424d0fa19600840a3c7e67e1d482a9eb4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-ballistic/input/recipe.yaml",
+          "bytes": 2061,
+          "sha256": "1b335ef661d32dcca57032627b999a8c9fcb3f125f1f0b8f3285a8b0ea35313b"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-ballistic/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-ballistic/result/checkpoints/A.h5",
+          "bytes": 15736,
+          "sha256": "05efd90bc6dbca3222683fc1de6ad7c71d88261f456960ca2b678ee4cae779c6"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-ballistic/result/context.h5",
+          "bytes": 18736,
+          "sha256": "7dcee0d95aff9417c7b546bafcd8ebeb80aabdc2b98762eed676d9693247e239"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-ballistic/result/final.h5",
+          "bytes": 9840,
+          "sha256": "69f5741c1ce6fe4bd435d46b0c553607b87cdca0d864e4c335ff97695d21b916"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-ballistic/result/LATEST",
+          "bytes": 440,
+          "sha256": "8a62326411c0f6899b65590f1add8ec644407da8af23d72e3c9aeeffeec839a4"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-ballistic/result/run.json",
+          "bytes": 12955,
+          "sha256": "7935061670a2cc16462a004a1e10620d0b57cd5374179e302ad25a6e0012162c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-ballistic/result/segments/epoch-000000.h5",
+          "bytes": 128777,
+          "sha256": "87254e1fbad02b07cc384c324110a51986b3f432ec874b2c7a98239e7d4b8f24"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/case.h5",
+          "bytes": 31056,
+          "sha256": "16846f7b3983338e1e90395a4b045b461cee9baa6a9e8afaf729d4b8818383bc"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/case.yaml",
+          "bytes": 1112,
+          "sha256": "c4e8acc9f40a3be110d262869a1f50a0903e6f0b136a56e011aa9d5bfc3c61d3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/FIELD_INPUT.md",
+          "bytes": 402,
+          "sha256": "e62171616cecc80579fffc594370e7da02640d34fe7f1c60650b4e55965799c2"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/field-input/boundaries.csv",
+          "bytes": 84,
+          "sha256": "d2f5de4dbf4fd81bac80ff43a6889bdf37eda7b392f754e91417bc8a1d52ea29"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/field-input/columns.csv",
+          "bytes": 179,
+          "sha256": "9443c56fbdb95af72c6b58c9cace82b46118393fc4a62e62620b25119e85b2cb"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/field-input/quads.csv",
+          "bytes": 64,
+          "sha256": "6cbf9d58c66346fb5a6a7685cbb65a21a9e1f0e12b514efdb78fcae35289f623"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/field-input/triangles.csv",
+          "bytes": 72,
+          "sha256": "6fe85edce36cd27f4cc2f0551e6c6c1882ffc57a27b55e4ad8a8822d80500e6c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/field-input/values-0000.csv",
+          "bytes": 88,
+          "sha256": "2b090114c4c8c40f51400f550d76984d3ef3aa590c477c343063fc76c594582c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/field-input/values-0001.csv",
+          "bytes": 100,
+          "sha256": "066a62f9a58220291cf06793eecf4921976d1f1e855b9f7b6481328da51291e3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/field-input/values-0002.csv",
+          "bytes": 104,
+          "sha256": "25a38ba11e3f787301f767d846d909892729a01cae2e47b5f8a52523cf5173b3"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/field-input/vertices.csv",
+          "bytes": 67,
+          "sha256": "da7f7ab77a129f9c3fe4c6661b29c6f8f22ea6ff456c8f580d02e62000d8581e"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/field-mapping.yaml",
+          "bytes": 1706,
+          "sha256": "d97278aaa45c74d9d1570ab214fe4aca56af3a2e7250be5cb7f1fb5af548e786"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/field-recipe.yaml",
+          "bytes": 2183,
+          "sha256": "95561ea42adc4fe86a3309b3c87b4cf6dd9b9836d657ac908fcc2b934d1d5ca7"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/particles.csv",
+          "bytes": 257,
+          "sha256": "f2d99c73bec15417d4663fd51be50547ca0d7c5ae1483021d0fb0f2a2041ce83"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/input/recipe.yaml",
+          "bytes": 2170,
+          "sha256": "f3c755b6a4382f08647802dad9b9f5fa16a0e9d4b6d3fe762347a7ba75eb810c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/result/_SUCCESS",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/result/checkpoints/A.h5",
+          "bytes": 16336,
+          "sha256": "98a925f0545a5ceb6897810e1154ca9d01d04acf91b275b57bb7d0e3dcd13a45"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/result/context.h5",
+          "bytes": 18736,
+          "sha256": "3fd9d93a3f70dab92d4b9f76b8311633080eb7cf1074a07170017d942535ee9c"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/result/final.h5",
+          "bytes": 9840,
+          "sha256": "bfdf67291e15824c9743cc636cdb0c9a4d73bb99ce37d8ca41aa0cb16a4d6e98"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/result/LATEST",
+          "bytes": 440,
+          "sha256": "7511395ac830bd40726a7098337e79d35a2cc9d598922f37289c6df2d9ddfde8"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/result/run.json",
+          "bytes": 13860,
+          "sha256": "b784132eba9a6ead8cd9f2229a8495dffce4af909a0d3b8fdf54511b6cb8b706"
+        },
+        {
+          "relative_path": "particle_platform_redesign/solver/.artifacts/restructure_existing_20261125_01/reviewed_public_runs/xy-time-field/result/segments/epoch-000000.h5",
+          "bytes": 128777,
+          "sha256": "95093ba9c8c4d31f190d90b27020e888e35fef6f80991d57f5d38cb5d61bd2e9"
+        }
+      ],
+      "status": "blocked_by_automatic_approval_review"
+    },
+    {
+      "relative_path": "1E-06",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\1E-06",
+      "role": "Accidental 22-byte scalar output; no active caller or documentation dependency.",
+      "file_count": 1,
+      "bytes": 22,
+      "files": [
+        {
+          "relative_path": "1E-06",
+          "bytes": 22,
+          "sha256": "aa7a20def326666b61a1bf1f3a763fa92453fe2b430c0754407339bdf4435a49"
+        }
+      ],
+      "status": "blocked_by_automatic_approval_review"
+    },
+    {
+      "relative_path": "1E-10",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\1E-10",
+      "role": "Accidental 22-byte scalar output; no active caller or documentation dependency.",
+      "file_count": 1,
+      "bytes": 22,
+      "files": [
+        {
+          "relative_path": "1E-10",
+          "bytes": 22,
+          "sha256": "81b3b1c5d4ddd47480a752055bf896bcaf37f1257f0a6835910ba5d3c39f0aae"
+        }
+      ],
+      "status": "blocked_by_automatic_approval_review"
+    },
+    {
+      "relative_path": "TEMP",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\TEMP",
+      "role": "Verified empty temporary directory.",
+      "file_count": 0,
+      "bytes": 0,
+      "files": [],
+      "status": "blocked_by_automatic_approval_review"
+    },
+    {
+      "relative_path": "particle_platform_redesign/solver/examples/quickstart",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\examples\\quickstart",
+      "role": "Verified empty retired example directory; public examples are installed generators; historical observations retained.",
+      "file_count": 0,
+      "bytes": 0,
+      "files": [],
+      "status": "blocked_by_automatic_approval_review"
+    },
+    {
+      "relative_path": ".artifacts/r30_02_edit_forces.py",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\r30_02_edit_forces.py",
+      "role": "役目を終えた、旧sourceの文字列編集を行う一度限りの移行処理。現行入口・登録・CI・文書で使用しない。",
+      "file_count": 1,
+      "bytes": 3063,
+      "files": [
+        {
+          "relative_path": ".artifacts/r30_02_edit_forces.py",
+          "sha256": "1026b353ad6d78c586ec85e6d7209e9541d2e9abe423a5fffe8a2e5e3d8144b8",
+          "bytes": 3063
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/r30_02_edit_runtime.py",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\r30_02_edit_runtime.py",
+      "role": "役目を終えた、旧sourceの文字列編集を行う一度限りの移行処理。現行入口・登録・CI・文書で使用しない。",
+      "file_count": 1,
+      "bytes": 7224,
+      "files": [
+        {
+          "relative_path": ".artifacts/r30_02_edit_runtime.py",
+          "sha256": "0da452921cd8597e0ba23b984e67ac9873b0b44c25b8b8f98cfcc2d9e38249be",
+          "bytes": 7224
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/r30_02_integrate_ion.py",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\r30_02_integrate_ion.py",
+      "role": "役目を終えた、旧sourceの文字列編集を行う一度限りの移行処理。現行入口・登録・CI・文書で使用しない。",
+      "file_count": 1,
+      "bytes": 1179,
+      "files": [
+        {
+          "relative_path": ".artifacts/r30_02_integrate_ion.py",
+          "sha256": "1f28ed78dff0fd45fba2e9e1a38bc6c6e759e00b1b498d835e0ef3b4effc0652",
+          "bytes": 1179
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/r30_02_integrate_local_bound.py",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\r30_02_integrate_local_bound.py",
+      "role": "役目を終えた、旧sourceの文字列編集を行う一度限りの移行処理。現行入口・登録・CI・文書で使用しない。",
+      "file_count": 1,
+      "bytes": 2303,
+      "files": [
+        {
+          "relative_path": ".artifacts/r30_02_integrate_local_bound.py",
+          "sha256": "68d13572e05c5b3bb1f5dbc9660f8864caa4309f19259514a62be19f39efec23",
+          "bytes": 2303
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/r30_02_integrate_local.py",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\r30_02_integrate_local.py",
+      "role": "役目を終えた、旧sourceの文字列編集を行う一度限りの移行処理。現行入口・登録・CI・文書で使用しない。",
+      "file_count": 1,
+      "bytes": 5556,
+      "files": [
+        {
+          "relative_path": ".artifacts/r30_02_integrate_local.py",
+          "sha256": "d26193d9e07d69c4d585cb3f314dc6f53404e8d84c85ba9af886dbd4a2ce3f0b",
+          "bytes": 5556
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/s30_refactor_physics.py",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\s30_refactor_physics.py",
+      "role": "役目を終えた、旧sourceの文字列編集を行う一度限りの移行処理。現行入口・登録・CI・文書で使用しない。",
+      "file_count": 1,
+      "bytes": 16418,
+      "files": [
+        {
+          "relative_path": ".artifacts/s30_refactor_physics.py",
+          "sha256": "b9e2f57d8e6028974818be263170e228092dd5c3d4586d99a96d4a4d460b62cf",
+          "bytes": 16418
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/s30_wire_certificates.py",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\s30_wire_certificates.py",
+      "role": "役目を終えた、旧sourceの文字列編集を行う一度限りの移行処理。現行入口・登録・CI・文書で使用しない。",
+      "file_count": 1,
+      "bytes": 2821,
+      "files": [
+        {
+          "relative_path": ".artifacts/s30_wire_certificates.py",
+          "sha256": "e69f37135483a5b8cb2f8c89a250cc4f4ba0b630e2aeb3b18b26f4dca1f98fab",
+          "bytes": 2821
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/s30_wire_langevin.py",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\s30_wire_langevin.py",
+      "role": "役目を終えた、旧sourceの文字列編集を行う一度限りの移行処理。現行入口・登録・CI・文書で使用しない。",
+      "file_count": 1,
+      "bytes": 2296,
+      "files": [
+        {
+          "relative_path": ".artifacts/s30_wire_langevin.py",
+          "sha256": "aaee8aaefed289947da5b3c8e3b155436ffaefe3f8c4e40bb5105ebb95e1f5dd",
+          "bytes": 2296
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/s31_engine_edit.py",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\s31_engine_edit.py",
+      "role": "役目を終えた、旧sourceの文字列編集を行う一度限りの移行処理。現行入口・登録・CI・文書で使用しない。",
+      "file_count": 1,
+      "bytes": 12518,
+      "files": [
+        {
+          "relative_path": ".artifacts/s31_engine_edit.py",
+          "sha256": "3521d504d8fd9465f19e0ec4066ee82219f6e7341168702e924a63009fb40617",
+          "bytes": 12518
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/v56_owner_docs_pending.patch",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\v56_owner_docs_pending.patch",
+      "role": "未適用placeholder draft。現行仕様/実行証拠ではない。",
+      "file_count": 1,
+      "bytes": 14087,
+      "files": [
+        {
+          "relative_path": ".artifacts/v56_owner_docs_pending.patch",
+          "sha256": "1d0b672007a5b7e8db36f31491308fe2972e8fb1389e98264a60bc0bbe8a9345",
+          "bytes": 14087
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/r30_50_finalize.py",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\r30_50_finalize.py",
+      "role": "保存evidence側に同一bytesの最終copyを保持する作業copy。",
+      "file_count": 1,
+      "bytes": 10284,
+      "files": [
+        {
+          "relative_path": ".artifacts/r30_50_finalize.py",
+          "sha256": "45540abe5b9785096067ced8cfe76f32a66bf82f58b37792ba40af699b0ac97a",
+          "bytes": 10284
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/trajectory_extension_concepts_2026_10_29",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\trajectory_extension_concepts_2026_10_29",
+      "role": "未採用の説明用概念図とその生成設定。科学計算/実験結果ではなく、文書で使用しない旧生成物。",
+      "file_count": 6,
+      "bytes": 6814814,
+      "files": [
+        {
+          "relative_path": ".artifacts/trajectory_extension_concepts_2026_10_29/01_data_architecture.png",
+          "sha256": "55548d6b3fe030fe5b7856f1e9378f3058440b49cb5151833e88d80460ad11d8",
+          "bytes": 1730525
+        },
+        {
+          "relative_path": ".artifacts/trajectory_extension_concepts_2026_10_29/02_numerics_collision.png",
+          "sha256": "18ae37491920e0f014dff2f16b42f470b273c6c5473c6d6ae6666c8cee653586",
+          "bytes": 1586896
+        },
+        {
+          "relative_path": ".artifacts/trajectory_extension_concepts_2026_10_29/03_physical_response.png",
+          "sha256": "48bf20b51483dfa6317c43c1d975fa627a0b6f45917149dc9e4d9683b5802d58",
+          "bytes": 1717461
+        },
+        {
+          "relative_path": ".artifacts/trajectory_extension_concepts_2026_10_29/04_efficiency_memory.png",
+          "sha256": "7d6a293da039f6d86bccd1b626cffc0c69077f3ec8e325a3652c3f22622c98b7",
+          "bytes": 1761404
+        },
+        {
+          "relative_path": ".artifacts/trajectory_extension_concepts_2026_10_29/manifest.json",
+          "sha256": "af62ee847a57c71c5d9f917f8eeec7ac37b9adc682c1eb1ebb26950351bcfdbb",
+          "bytes": 1237
+        },
+        {
+          "relative_path": ".artifacts/trajectory_extension_concepts_2026_10_29/prompts.json",
+          "sha256": "08b23cc33b91d88199a4a4e8f22da3846327fa6336ee2b853fb16495f7334354",
+          "bytes": 17291
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": "particle_platform_redesign/report_app/.data-app-offline/exports/report.html",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\report_app\\.data-app-offline\\exports\\report.html",
+      "role": "廃止retirement reportのoffline生成物。元の歴史receipt/rowsを保持し、現行reportから再生成可能。",
+      "file_count": 1,
+      "bytes": 2486011,
+      "files": [
+        {
+          "relative_path": "particle_platform_redesign/report_app/.data-app-offline/exports/report.html",
+          "sha256": "819689cf6f8f69e65053c7b35b652e78efa4facacf4aa598799c96c7c8a1ce60",
+          "bytes": 2486011
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/trajectory_extension_review_figures_2026_10_29/01_inputs_state.png",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\trajectory_extension_review_figures_2026_10_29\\01_inputs_state.png",
+      "role": "採用済みreview figures側へ同一bytesを保持する表示copy。生成manifest/promptsは保持。",
+      "file_count": 1,
+      "bytes": 1352511,
+      "files": [
+        {
+          "relative_path": ".artifacts/trajectory_extension_review_figures_2026_10_29/01_inputs_state.png",
+          "sha256": "ca3c8238dfa52809839bcb9102e780601945566591a792e398c2e1d01c57629a",
+          "bytes": 1352511
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/trajectory_extension_review_figures_2026_10_29/02_evaluation_contact.png",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\trajectory_extension_review_figures_2026_10_29\\02_evaluation_contact.png",
+      "role": "採用済みreview figures側へ同一bytesを保持する表示copy。生成manifest/promptsは保持。",
+      "file_count": 1,
+      "bytes": 1680888,
+      "files": [
+        {
+          "relative_path": ".artifacts/trajectory_extension_review_figures_2026_10_29/02_evaluation_contact.png",
+          "sha256": "de899e138da4a4476842a7f372315070b9a50d07698b4b7bceeb73a29a48d199",
+          "bytes": 1680888
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/trajectory_extension_review_figures_2026_10_29/03_forces_response.png",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\trajectory_extension_review_figures_2026_10_29\\03_forces_response.png",
+      "role": "採用済みreview figures側へ同一bytesを保持する表示copy。生成manifest/promptsは保持。",
+      "file_count": 1,
+      "bytes": 1702090,
+      "files": [
+        {
+          "relative_path": ".artifacts/trajectory_extension_review_figures_2026_10_29/03_forces_response.png",
+          "sha256": "48d4e8ae0ef07a205afa878db7bdcef96d0729f18ce99bcbb7b62b7a3cae6db5",
+          "bytes": 1702090
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    },
+    {
+      "relative_path": ".artifacts/trajectory_extension_review_figures_2026_10_29/04_search_storage.png",
+      "resolved_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\.artifacts\\trajectory_extension_review_figures_2026_10_29\\04_search_storage.png",
+      "role": "採用済みreview figures側へ同一bytesを保持する表示copy。生成manifest/promptsは保持。",
+      "file_count": 1,
+      "bytes": 1394130,
+      "files": [
+        {
+          "relative_path": ".artifacts/trajectory_extension_review_figures_2026_10_29/04_search_storage.png",
+          "sha256": "78a0ca75f181158d3ffcdfb5efd805caa5191160e65f1b211de1a9f3d1436413",
+          "bytes": 1394130
+        }
+      ],
+      "status": "awaiting_manual_removal_after_automatic_approval_rejection"
+    }
+  ],
+  "execution_status": "No target was deleted. Verified recursive-target and nonrecursive single-file removals were rejected before execution; awaiting the authorized manual action.",
+  "rejection": {
+    "action": "PowerShell Remove-Item -LiteralPath on approved workspace scratch",
+    "reason": "blocked by policy",
+    "detail": "Automatic approval review returned no additional reason.",
+    "occurred_at_utc": "2026-11-25T00:10:54.1619906Z"
+  },
+  "manual_scope_updated_at_utc": "2026-11-25T00:12:48.693642+00:00",
+  "nonrecursive_file_rejection": {
+    "captured_at_utc": "2026-11-25T00:39:37.477611+00:00",
+    "action": "Remove-Item -LiteralPath 'C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\1E-06' -Force -ErrorAction Stop",
+    "stated_reason": "blocked by policy",
+    "result": "CreateProcess rejected before execution; no target was deleted",
+    "scope": "A distinct single 22-byte nonrecursive generated-file removal was also refused; no alternate deletion tool was used."
+  },
+  "user_reported_manual_status": "まだ実行していません",
+  "status": "pending_manual_removal",
+  "observed_at_utc": "2026-11-25T01:13:36.222726+00:00",
+  "target_count": 28,
+  "file_count": 530,
+  "bytes": 30490146,
+  "targets_remaining": 28,
+  "scope_review": "Independent user/developer reviews found no current source/native/environment/reference targets; no target was deleted by the agent."
+}

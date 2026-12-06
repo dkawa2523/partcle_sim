@@ -12,7 +12,6 @@ from __future__ import annotations
 import argparse
 import copy
 import gc
-import hashlib
 import json
 import math
 import os
@@ -42,24 +41,24 @@ from chamber_particles.case_format import (
     write,
 )
 from chamber_particles.cpu import CPU_RUNTIME_LAYOUT_REVISION, MEMORY_PLAN_REVISION
-from chamber_particles.engine import COMPILED_CPU_TILE_REVISION, ENGINE_ALGORITHM_REVISION
 from chamber_particles.events import EVENT_ALGORITHM_REVISION
-from chamber_particles.fields import FIELD_LOCATION_REVISION
-from chamber_particles.geometry import GEOMETRY_ALGORITHM_REVISION
+from chamber_particles.fields.spatial import FIELD_LOCATION_REVISION
+from chamber_particles.geometry.runtime import GEOMETRY_ALGORITHM_REVISION
 from chamber_particles.integrators import STEP_PROPOSAL_REVISION
 from chamber_particles.output import RESULT_ALGORITHM_REVISION
 from chamber_particles.physics.compiled import evaluate_physics_tile_into
 from chamber_particles.physics.runtime import PHYSICS_RUNTIME_REVISION
+from chamber_particles.preparation import COMPILED_CPU_TILE_REVISION, ENGINE_ALGORITHM_REVISION
 from tests.performance.p06_baseline import (
     _expanded_definition,
     _nonuniform_electric_data,
     _repeat_source,
 )
-from tests.performance.p09_memory import (
-    _digest_dataclass,
-    _directory_bytes,
-    _machine_metadata,
-    _process_memory_bytes,
+from tests.performance.process_memory import directory_bytes, machine_metadata, process_memory_bytes
+from tests.performance.result_payload import (
+    RESULT_PAYLOAD_DIGEST_REVISION,
+    core_payload_digest,
+    scientific_payload_digest,
 )
 from tests.verification.microcases import build_microcase
 
@@ -222,6 +221,7 @@ def _driver(arguments: argparse.Namespace) -> None:
         _validate_observations(observations, materialized, repeats)
         summaries = _summaries(observations)
         report = {
+            "payload_digest_revision": RESULT_PAYLOAD_DIGEST_REVISION,
             "benchmark": "p14_v0_1_orthogonal_matrix_v1",
             "captured_at_utc": datetime.now(UTC).isoformat(),
             "non_gating_seconds": True,
@@ -858,7 +858,7 @@ def _worker(arguments: argparse.Namespace) -> None:
 def _execute_run(specification: Mapping[str, Any], output: Path, *, digest: bool) -> dict[str, Any]:
     row = _mapping_value(specification, "row")
     case_path = Path(str(specification["case_path"]))
-    peak_before, rss_before, rss_source = _process_memory_bytes()
+    peak_before, rss_before, rss_source = process_memory_bytes()
     total_started = time.perf_counter()
     load_started = time.perf_counter()
     case = load_case(case_path)
@@ -870,7 +870,7 @@ def _execute_run(specification: Mapping[str, Any], output: Path, *, digest: bool
     result = open_result(output)
     open_elapsed = time.perf_counter() - open_started
     total_elapsed = time.perf_counter() - total_started
-    peak_after, rss_after, _ = _process_memory_bytes()
+    peak_after, rss_after, _ = process_memory_bytes()
 
     physics_dispatcher: Any = evaluate_physics_tile_into
     physics_signature_count = len(physics_dispatcher.signatures)
@@ -893,9 +893,9 @@ def _execute_run(specification: Mapping[str, Any], output: Path, *, digest: bool
     conditional_revisions = {
         key: value for key, value in all_revisions.items() if key in conditional_revision_names
     }
-    artifact_bytes = _directory_bytes(output)
-    core_digest = _core_payload_digest(result) if digest else None
-    full_digest = _scientific_payload_digest(result) if digest else None
+    artifact_bytes = directory_bytes(output)
+    core_digest = core_payload_digest(result) if digest else None
+    full_digest = scientific_payload_digest(result) if digest else None
     return {
         "row_id": row["row_id"],
         "science_key": _science_key(row),
@@ -953,7 +953,7 @@ def _execute_run(specification: Mapping[str, Any], output: Path, *, digest: bool
         },
         "core_payload_sha256": core_digest,
         "full_payload_sha256": full_digest,
-        "case_artifact_bytes": _directory_bytes(case_path.parent),
+        "case_artifact_bytes": directory_bytes(case_path.parent),
         "result_artifact_bytes": artifact_bytes,
         "result_bytes_per_particle": artifact_bytes / summary.particle_count,
     }
@@ -1001,38 +1001,6 @@ def _validate_run(
         raise RuntimeError("P14 field worker did not compile the physics tile")
     if os.environ.get("NUMBA_DISABLE_JIT") != "0" or os.environ.get("NUMBA_NUM_THREADS") != "1":
         raise RuntimeError("P14 worker did not isolate compiled execution")
-
-
-def _core_payload_digest(result: Any) -> str:
-    digest = hashlib.sha256()
-    readers = (
-        ("final", result.read_final),
-        ("release_events", result.read_release_events),
-        ("boundary_events", result.read_boundary_events),
-        ("failure_events", result.read_failure_events),
-        ("lifecycle_series", result.read_lifecycle_series),
-    )
-    for name, reader in readers:
-        _digest_dataclass(digest, name, reader())
-    return f"sha256:{digest.hexdigest()}"
-
-
-def _scientific_payload_digest(result: Any) -> str:
-    digest = hashlib.sha256()
-    readers = (
-        ("final", result.read_final),
-        ("release_events", result.read_release_events),
-        ("boundary_events", result.read_boundary_events),
-        ("failure_events", result.read_failure_events),
-        ("lifecycle_series", result.read_lifecycle_series),
-    )
-    for name, reader in readers:
-        _digest_dataclass(digest, name, reader())
-    for index, frame in enumerate(result.iter_frames()):
-        _digest_dataclass(digest, f"frame/{index}", frame)
-    for index, probe in enumerate(result.iter_probes()):
-        _digest_dataclass(digest, f"probe/{index}", probe)
-    return f"sha256:{digest.hexdigest()}"
 
 
 def _validate_observations(
@@ -1248,7 +1216,7 @@ def _mapping_value(value: Mapping[str, Any], key: str) -> Mapping[str, Any]:
 
 
 def _p14_machine_metadata() -> dict[str, Any]:
-    machine = _machine_metadata()
+    machine = machine_metadata()
     machine["numba"] = metadata.version("numba")
     machine["os_reported_logical_cpu_count"] = os.cpu_count()
     return machine

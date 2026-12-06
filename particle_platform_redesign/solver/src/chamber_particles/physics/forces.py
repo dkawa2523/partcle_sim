@@ -3117,7 +3117,7 @@ def _has_finite_negative_velocity(velocity: FloatArray) -> bool:
     """Preserve the shared-input rejection without a temporary sign mask."""
 
     for row in range(velocity.shape[0]):
-        for component in range(2):
+        for component in range(velocity.shape[1]):
             value = velocity[row, component]
             if value < 0.0 and math.isfinite(value):
                 return True
@@ -3478,6 +3478,8 @@ def _epstein_drag_row(
     gas_molecular_mass_kg: float,
     delta: float,
     maximum_speed_ratio: float,
+    velocity_z_m_s: float = 0.0,
+    gas_velocity_z_m_s: float = 0.0,
 ) -> tuple[float, float, float, bool, int]:
     rate, mean_thermal_speed, radius = epstein_rate_row(
         mass_kg, diameter_m, gas_density_kg_m3, gas_temperature_K, gas_molecular_mass_kg, delta
@@ -3487,6 +3489,8 @@ def _epstein_drag_row(
     relative_x = gas_velocity_x_m_s - velocity_x_m_s
     relative_y = gas_velocity_y_m_s - velocity_y_m_s
     relative_speed = math.sqrt(relative_x * relative_x + relative_y * relative_y)
+    if velocity_z_m_s != 0.0 or gas_velocity_z_m_s != 0.0:
+        relative_speed = math.hypot(relative_speed, gas_velocity_z_m_s - velocity_z_m_s)
     lambda_over_radius = gas_mean_free_path_m / radius
     speed_ratio = relative_speed / mean_thermal_speed
     if not (
@@ -3517,6 +3521,8 @@ def _epstein_finite_speed_drag_row(
     gas_molecular_mass_kg: float,
     diffuse_reflection_fraction: float,
     maximum_speed_ratio: float,
+    velocity_z_m_s: float = 0.0,
+    gas_velocity_z_m_s: float = 0.0,
 ) -> tuple[float, float, float, bool, int]:
     radius = 0.5 * diameter_m
     mean_thermal_speed = math.sqrt(
@@ -3527,6 +3533,8 @@ def _epstein_finite_speed_drag_row(
     relative_x = gas_velocity_x_m_s - velocity_x_m_s
     relative_y = gas_velocity_y_m_s - velocity_y_m_s
     relative_speed = math.hypot(relative_x, relative_y)
+    if velocity_z_m_s != 0.0 or gas_velocity_z_m_s != 0.0:
+        relative_speed = math.hypot(relative_speed, gas_velocity_z_m_s - velocity_z_m_s)
     most_probable_speed = math.sqrt(2.0 * BOLTZMANN_J_K * gas_temperature_K / gas_molecular_mass_kg)
     speed_ratio = relative_speed / most_probable_speed
     specular_factor = epstein_finite_speed_factor_row(speed_ratio)
@@ -3559,6 +3567,8 @@ def _stokes_cunningham_drag_row(
     gas_density_kg_m3: float,
     gas_dynamic_viscosity_Pa_s: float,
     gas_mean_free_path_m: float,
+    velocity_z_m_s: float = 0.0,
+    gas_velocity_z_m_s: float = 0.0,
 ) -> tuple[float, float, float, bool, int]:
     rate, knudsen_radius, slip_correction = stokes_cunningham_rate_row(
         mass_kg, diameter_m, gas_dynamic_viscosity_Pa_s, gas_mean_free_path_m
@@ -3568,6 +3578,8 @@ def _stokes_cunningham_drag_row(
     relative_x = gas_velocity_x_m_s - velocity_x_m_s
     relative_y = gas_velocity_y_m_s - velocity_y_m_s
     relative_speed = math.sqrt(relative_x * relative_x + relative_y * relative_y)
+    if velocity_z_m_s != 0.0 or gas_velocity_z_m_s != 0.0:
+        relative_speed = math.hypot(relative_speed, gas_velocity_z_m_s - velocity_z_m_s)
     reynolds = gas_density_kg_m3 * diameter_m * relative_speed / gas_dynamic_viscosity_Pa_s
     if not (
         math.isfinite(knudsen_radius)
@@ -3968,6 +3980,7 @@ def waldmann_factors_row(
     gas_velocity_y: float,
     velocity_x_m_s: float,
     velocity_y_m_s: float,
+    relative_z_m_s: float = 0.0,
 ) -> tuple[float, float, float, float, float]:
     radius_m = 0.5 * particle_diameter_m
     mean_thermal_speed = math.sqrt(
@@ -3976,7 +3989,10 @@ def waldmann_factors_row(
     factor = (32.0 / 15.0) * radius_m * radius_m / (particle_mass_kg * mean_thermal_speed)
     relative_x = gas_velocity_x - velocity_x_m_s
     relative_y = gas_velocity_y - velocity_y_m_s
-    relative_speed_ratio = math.hypot(relative_x, relative_y) / mean_thermal_speed
+    relative_speed = math.hypot(relative_x, relative_y)
+    if relative_z_m_s != 0.0:
+        relative_speed = math.hypot(relative_speed, relative_z_m_s)
+    relative_speed_ratio = relative_speed / mean_thermal_speed
     mean_free_path_over_radius = gas_mean_free_path_m / radius_m
     return factor, mean_thermal_speed, mean_free_path_over_radius, relative_speed_ratio, radius_m
 

@@ -41,7 +41,7 @@ Reuse verified source/export records; discover COMSOL
 access only for missing native observations or authorized new reference runs.
 Record package/source revision and dirty state, lock identity, case schema, and
 the selected model/numerical revisions. Read the chosen model sections of
-`solver/docs/physics_models.md`, schema in `solver/docs/case_format_v3.md`, and
+`solver/docs/physics_models.md`, schema in `solver/docs/case_format.md`, and
 relevant `solver/docs/numerics.md`. Check the adopted specification against
 current selectors, preparation gates, and run readbacks before claiming support.
 If they disagree, record the affected owner and unmet requirement; do not turn
@@ -87,13 +87,17 @@ similarly named COMSOL variable is not a substitute.
 
 Classify field production as direct export, independently checked reconstruction,
 explicit reduced-field model, or unsupported. The installed
-`chamber_particles_tools.csv_import` format-4 client converts explicitly
-selected static nodal XY/RZ fields on one volume domain;
+`chamber_particles_tools.csv_import` format-5 client converts explicitly
+selected static or fixed-topology snapshot nodal XY/RZ fields on one volume domain;
 it records units, basis, producer meaning and explicit axis transforms. Read its
 README/config schema before use. `provider: comsol` requires native dataset,
 solution and member lineage; `provider: csv` handles caller-owned numeric CSV
 without inventing native provenance. It is not an MPH reader,
-time/cell/discontinuous field converter or physical-model selector. Other
+moving-mesh, cell/discontinuous field converter or physical-model selector.
+Each field declares its own snapshot times and files; bind saved solution/member,
+node/layout identity and full run-time coverage rather than inferring a clock
+from filenames. Interpolated snapshots do not establish unresolved native
+time accuracy or a particle source rate. Other
 representations need an explicit producer using the canonical writer, without
 core branches. Read the reduced electrostatic builder's README before choosing
 its gas-only RZ closure; full-material/floating-conductor V/Q capability is not

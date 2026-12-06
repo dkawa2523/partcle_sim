@@ -191,8 +191,8 @@ def brownian_normal_pair_batch(
     if tree_index >= (1 << level):
         raise ValueError("Brownian tree index is outside its level")
     component_word = _uint32(component, "Brownian component")
-    if component_word > 1:
-        raise ValueError("Brownian component must be 0 or 1")
+    if component_word > 2:
+        raise ValueError("Brownian component must be 0, 1 or 2")
     stream = _uint32(draw_kind, "Brownian draw kind")
     if stream not in {BROWNIAN_ROOT_NORMAL_STREAM, BROWNIAN_SPLIT_NORMAL_STREAM}:
         raise ValueError("Brownian draw kind is unsupported")

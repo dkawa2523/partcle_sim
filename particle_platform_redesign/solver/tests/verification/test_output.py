@@ -24,6 +24,7 @@ from chamber_particles.output import (
     ResultSource,
     ResultWriteError,
     ResultWriter,
+    TrajectoryFrame,
     make_result_context,
     open_result_store,
 )
@@ -96,6 +97,112 @@ def test_result_context_is_required_and_is_geometry_only_immutable(tmp_path: Pat
         context.geometry.nodes_m[0, 0] = 4
     with h5py.File(output / "context.h5", "r") as handle:
         assert not len(handle["fields"]) and not len(handle["sources"])
+
+
+@pytest.mark.parametrize("with_events", [False, True])
+def test_xyz_context_payload_and_resume_preserve_all_three_components(
+    tmp_path: Path, with_events: bool
+) -> None:
+    definition = build_microcase("C08")
+    nodes = definition.data.geometry.nodes_m.copy()
+    nodes[:, 0] += 1
+    data = replace(
+        definition.data,
+        coordinate_system="axisymmetric_rz",
+        geometry=replace(definition.data.geometry, nodes_m=nodes),
+        sources=(),
+        fields=(),
+        layouts=(),
+    )
+    identity = {
+        "case": "xyz",
+        "case_file_hash": "sha256:" + "0" * 64,
+        "data_content_hash": content_hash(data),
+    }
+    context = make_result_context(
+        data,
+        case_file_hash=identity["case_file_hash"],
+        data_content_hash=identity["data_content_hash"],
+        motion_mode="axisymmetric_rz_xyz",
+        sources=tuple(ResultSource(i, str(i), "table" + str(i), "table", 1) for i in range(3)),
+        boundaries=(),
+    )
+    original = _final_particles()
+    final = replace(
+        original,
+        position_m=np.column_stack((original.position_m, [3.0, 4.0, 5.0])),
+        velocity_m_s=np.column_stack((original.velocity_m_s, [-2.0, 1.0, 0.1])),
+    )
+    checkpoint = _checkpoint_state(macro_step_count=1)
+    particles = replace(
+        checkpoint.particles,
+        position_m=final.position_m.copy(),
+        velocity_m_s=final.velocity_m_s.copy(),
+        exact_origin_position_m=final.position_m.copy(),
+        exact_origin_velocity_m_s=final.velocity_m_s.copy(),
+    )
+    checkpoint = replace(checkpoint, particles=particles)
+    frame = TrajectoryFrame(
+        0.5,
+        final.particle_id,
+        final.position_m,
+        final.velocity_m_s,
+        final.charge_number,
+        final.lifecycle,
+    )
+    probe = ProbeFrame(
+        0.5,
+        final.particle_id,
+        final.position_m,
+        final.velocity_m_s,
+        final.charge_number,
+        final.lifecycle,
+    )
+    output = tmp_path / "xyz"
+    with ResultWriter(tmp_path / "invalid-width", 3, identity) as writer:
+        writer.initialize_context(context)
+        writer.begin_epoch()
+        with pytest.raises(ResultWriteError, match="state dimension"):
+            writer.write_frame(
+                replace(frame, position_m=original.position_m, velocity_m_s=original.velocity_m_s)
+            )
+    with ResultWriter(output, 3, identity) as writer:
+        writer.initialize_context(context)
+        writer.begin_epoch()
+        writer.write_frame(frame)
+        writer.write_probe(probe)
+        if with_events:
+            event = _boundary_events([0.5], [10], [1], [0], [[0]])
+            writer.write_boundary_events(
+                replace(
+                    event,
+                    position_m=np.asarray([[1.0, 2.0, 3.0]]),
+                    position_post_m=np.asarray([[1.0, 2.0, 3.0]]),
+                    normal=np.asarray([[0.0, 0.0, 1.0]]),
+                    velocity_pre_m_s=np.asarray([[4.0, 5.0, 6.0]]),
+                    velocity_post_m_s=np.asarray([[4.0, 5.0, -6.0]]),
+                )
+            )
+        writer.commit_epoch(checkpoint)
+    with ResultWriter(output, 3, identity) as writer:
+        np.testing.assert_array_equal(writer.resume_state.particles.position_m, final.position_m)
+        np.testing.assert_array_equal(
+            writer.resume_state.particles.exact_origin_velocity_m_s, final.velocity_m_s
+        )
+        writer.finalize(final, {}, macro_step_count=1)
+    result = open_result_store(output)
+    loaded = result.read_context()
+    assert loaded.coordinate_system == "axisymmetric_rz"
+    assert loaded.state_basis == "cartesian_xyz" and loaded.state_components == ("x", "y", "z")
+    assert loaded.state_dimension == 3 and loaded.axis_policy == "none"
+    np.testing.assert_array_equal(result.read_final().velocity_m_s, final.velocity_m_s)
+    np.testing.assert_array_equal(next(result.iter_frames()).position_m, final.position_m)
+    np.testing.assert_array_equal(next(result.iter_probes()).velocity_m_s, final.velocity_m_s)
+    events = result.read_boundary_events()
+    assert events.normal.shape == ((1, 3) if with_events else (0, 3))
+    if with_events:
+        np.testing.assert_array_equal(events.velocity_post_m_s, [[4.0, 5.0, -6.0]])
+    assert result.verify_contents()["scope"] == "all_payload_file_bytes"
 
 
 def test_manifest_snapshot_is_recursively_immutable_and_has_explicit_json_copy(
@@ -450,7 +557,7 @@ def test_extended_result_columns_round_trip(tmp_path: Path) -> None:
     assert summary.probe_row_count == 1
 
     manifest = json.loads((output / "run.json").read_text(encoding="utf-8"))
-    assert manifest["result_schema_version"] == RESULT_SCHEMA_VERSION == 5
+    assert manifest["result_schema_version"] == RESULT_SCHEMA_VERSION == 6
     assert manifest["result_algorithm_revision"] == RESULT_ALGORITHM_REVISION
     assert "epoch_macro_steps" not in manifest
     assert manifest["counts"]["failure_events"] == 1

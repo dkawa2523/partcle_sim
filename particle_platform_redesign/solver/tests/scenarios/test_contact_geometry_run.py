@@ -146,7 +146,9 @@ def test_rz_contact_geometry_preserves_radial_chart_and_radius(tmp_path: Path, m
             case.data,
             coordinate_system="axisymmetric_rz",
             geometry=replace(case.data.geometry, nodes_m=case.data.geometry.nodes_m + shift),
-            sources=(replace(source, position_m=source.position_m + shift),),
+            sources=(
+                replace(source, position_m=source.position_m + shift, state_basis="cylindrical_rz"),
+            ),
         ),
     )
     document = yaml.safe_load(case_path.read_text(encoding="utf-8"))

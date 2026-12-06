@@ -18,10 +18,8 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from chamber_particles.case_format import P1TriLayout, RealizedTableSource, read
-from chamber_particles.fields import (
-    RequiredFieldMetadata,
-    prepare_required_fields,
-)
+from chamber_particles.fields.binding import RequiredFieldMetadata
+from chamber_particles.fields.runtime import prepare_required_fields
 
 FIELD_REQUIREMENTS = {
     "gas_velocity": RequiredFieldMetadata("m/s", ("r", "z"), "axisymmetric_rz", "finite"),

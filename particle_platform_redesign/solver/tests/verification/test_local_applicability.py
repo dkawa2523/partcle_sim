@@ -7,7 +7,9 @@ import numpy as np
 import pytest
 from numba import njit
 
-from chamber_particles.fields import PreparedFieldSet
+from chamber_particles.coordinates import resolve_motion_map
+from chamber_particles.dynamics import StageDynamics
+from chamber_particles.fields.runtime import PreparedFieldSet
 from chamber_particles.integrators import cubic_hermite_step
 from chamber_particles.physics.catalog import resolve_physics_plan
 from chamber_particles.physics.forces import (
@@ -28,7 +30,6 @@ from chamber_particles.transport import (
     _FAILURE_MODEL_APPLICABILITY,
     _curved_row_failure_codes,
     _NumericSupportContext,
-    _StageDynamics,
 )
 
 _GAS_MOLECULAR_MASS_KG = 1.2753471408396638e-25
@@ -178,7 +179,9 @@ def test_cubic_hermite_dense_charge_crossing_prepared_invariant_fails_closed() -
     prepared = cast(
         Any,
         SimpleNamespace(
-            support_context=_NumericSupportContext(True, (-1.0, -1.0), (1.0, 1.0), True, False),
+            support_context=_NumericSupportContext(
+                True, (-1.0, -1.0), (1.0, 1.0), True, False, False
+            ),
             fields=SimpleNamespace(
                 regular_support_box=lambda: (
                     np.asarray([-1.0, -1.0]),
@@ -192,10 +195,10 @@ def test_cubic_hermite_dense_charge_crossing_prepared_invariant_fails_closed() -
             case=SimpleNamespace(
                 data=SimpleNamespace(coordinate_system="cartesian_xy"),
             ),
-            dynamics=_StageDynamics(
+            dynamics=StageDynamics(
                 runtime=runtime,
                 fields=PreparedFieldSet(None, {}),
-                coordinate_system="cartesian_xy",
+                motion=resolve_motion_map("cartesian_xy", "cartesian_xy"),
                 last_field_cell=None,
                 field_workspace=PreparedFieldSet(None, {}).allocate_workspace(1),
                 physics_workspace=PhysicsRuntimeWorkspace.allocate(1),

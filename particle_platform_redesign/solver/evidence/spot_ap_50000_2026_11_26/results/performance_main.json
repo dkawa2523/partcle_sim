@@ -1,0 +1,223 @@
+{
+  "scope": "four completed public main runs, same host, two numerical jobs at most; ordinary postprocessing overlapped in spare resources",
+  "rows": [
+    {
+      "case": "A",
+      "mode": "rz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\main\\rz\\h0p5us_d2\\result",
+      "manifest_sha256": "sha256:72de961b2750f7efffc1f65beaf5daf260d273210e3273160ca77df8493ea8aa",
+      "wall_s_cli_including_startup_output": 771.2936798,
+      "exit_code": 0,
+      "counts": {
+        "boundary_events": 91958,
+        "failure_events": 0,
+        "frame_rows": 5492449,
+        "frames": 121,
+        "macro_steps": 60000,
+        "particles": 50000,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 50000,
+        "series": 60000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 5914,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 44086
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      },
+      "boundary_interactions": {
+        "axis_crossings": 8534,
+        "residual_splits": 0,
+        "wall_events": 91958
+      },
+      "event_refinement": {
+        "accepted_particle_pieces": 83339698,
+        "candidate_queries": 168234239,
+        "maximum_refinement_depth": 38,
+        "refinements": 3118965
+      },
+      "owned_memory_planned_bytes": 946394008,
+      "owned_memory_semantics": "predicted peak of solver-owned arrays; not process RSS",
+      "result_directory_bytes_including_checkpoints": 349396215,
+      "dt_s": 5e-07,
+      "base_depth": 2,
+      "adaptive_max_depth": 5,
+      "event_max_refinements": 48
+    },
+    {
+      "case": "A",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\main\\xyz\\h0p5us_d2\\result",
+      "manifest_sha256": "sha256:c3c96566f815512a9222780316c25533ccb7b62ac55c428725c73020c1044fea",
+      "wall_s_cli_including_startup_output": 362.9957052,
+      "exit_code": 0,
+      "counts": {
+        "boundary_events": 90334,
+        "failure_events": 0,
+        "frame_rows": 5394744,
+        "frames": 121,
+        "macro_steps": 60000,
+        "particles": 50000,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 50000,
+        "series": 60000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 6945,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 43055
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      },
+      "boundary_interactions": {
+        "axis_crossings": 0,
+        "residual_splits": 0,
+        "wall_events": 90334
+      },
+      "event_refinement": {
+        "accepted_particle_pieces": 74531548,
+        "candidate_queries": 149199273,
+        "maximum_refinement_depth": 10,
+        "refinements": 273681
+      },
+      "owned_memory_planned_bytes": 984887168,
+      "owned_memory_semantics": "predicted peak of solver-owned arrays; not process RSS",
+      "result_directory_bytes_including_checkpoints": 437024786,
+      "dt_s": 5e-07,
+      "base_depth": 2,
+      "adaptive_max_depth": 5,
+      "event_max_refinements": 48
+    },
+    {
+      "case": "P",
+      "mode": "rz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\main\\rz\\h0p5us_d2\\result",
+      "manifest_sha256": "sha256:e54b219e6280d3b3fcf3b1b69062f28ffb1f39323ae6e73ca2d62114f17366f9",
+      "wall_s_cli_including_startup_output": 796.6892931,
+      "exit_code": 0,
+      "counts": {
+        "boundary_events": 92100,
+        "failure_events": 0,
+        "frame_rows": 5506177,
+        "frames": 121,
+        "macro_steps": 60000,
+        "particles": 50000,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 50000,
+        "series": 60000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 5779,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 44221
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      },
+      "boundary_interactions": {
+        "axis_crossings": 8566,
+        "residual_splits": 0,
+        "wall_events": 92100
+      },
+      "event_refinement": {
+        "accepted_particle_pieces": 82650058,
+        "candidate_queries": 166864548,
+        "maximum_refinement_depth": 38,
+        "refinements": 3131741
+      },
+      "owned_memory_planned_bytes": 946394008,
+      "owned_memory_semantics": "predicted peak of solver-owned arrays; not process RSS",
+      "result_directory_bytes_including_checkpoints": 350001259,
+      "dt_s": 5e-07,
+      "base_depth": 2,
+      "adaptive_max_depth": 5,
+      "event_max_refinements": 48
+    },
+    {
+      "case": "P",
+      "mode": "xyz",
+      "result_path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\main\\xyz\\h0p5us_d2\\result",
+      "manifest_sha256": "sha256:d66b72242e380c3f1a55b8665833d4a5ef59ecf02548c439327c03f011ae0633",
+      "wall_s_cli_including_startup_output": 369.5334626,
+      "exit_code": 0,
+      "counts": {
+        "boundary_events": 90582,
+        "failure_events": 0,
+        "frame_rows": 5414857,
+        "frames": 121,
+        "macro_steps": 60000,
+        "particles": 50000,
+        "probe_rows": 0,
+        "probes": 0,
+        "release_events": 50000,
+        "series": 60000
+      },
+      "lifecycle_counts": {
+        "active": 0,
+        "escaped": 6731,
+        "failed": 0,
+        "held": 0,
+        "pending": 0,
+        "stuck": 43269
+      },
+      "execution": {
+        "barrier": "accepted_macro_step",
+        "callback_cache_policy": "process_local_overloads",
+        "policy": "spawn_particle_slabs",
+        "worker_count": 8,
+        "writer_owner": "parent"
+      },
+      "boundary_interactions": {
+        "axis_crossings": 0,
+        "residual_splits": 0,
+        "wall_events": 90582
+      },
+      "event_refinement": {
+        "accepted_particle_pieces": 73886096,
+        "candidate_queries": 147908653,
+        "maximum_refinement_depth": 10,
+        "refinements": 274274
+      },
+      "owned_memory_planned_bytes": 984887168,
+      "owned_memory_semantics": "predicted peak of solver-owned arrays; not process RSS",
+      "result_directory_bytes_including_checkpoints": 437165259,
+      "dt_s": 5e-07,
+      "base_depth": 2,
+      "adaptive_max_depth": 5,
+      "event_max_refinements": 48
+    }
+  ],
+  "interpretation": [
+    "Observed end-to-end timings are case/workload measurements, not isolated scaling or same-equation implementation speedup.",
+    "RZ axis_crossings are meridional chart folds, not material wall captures; XYZ has no such fold counter.",
+    "event_refinement.maximum_refinement_depth is separate from Brownian uniform/adaptive tree depths; its algorithm budget is recorded separately.",
+    "Owned array plan excludes process runtime/JIT/OS memory; directory bytes include checkpoint/result storage, not physical particle quantity."
+  ]
+}

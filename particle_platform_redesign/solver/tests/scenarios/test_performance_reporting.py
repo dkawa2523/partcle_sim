@@ -5,11 +5,26 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import weakref
+from collections.abc import Callable, Iterator
+from dataclasses import fields, replace
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
+import numpy as np
 import pytest
+import yaml
 
+from chamber_particles import load_case, open_result, simulate
 from tests.performance import p14u_representative as representative
+from tests.performance.result_payload import (
+    core_payload_digest,
+    probe_payload_digest,
+    scientific_payload_digest,
+    semantic_result_digest,
+)
+from tests.verification.microcases import materialize_microcase
 
 
 @pytest.mark.parametrize("fault", ["profile", "observation_fsync"])
@@ -33,6 +48,8 @@ def test_completed_worker_observations_survive_a_later_failure(
     returned: dict[str, str] = {}
     temporary_roots: set[Path] = set()
     profile_caches: list[Path] = []
+    particle_counts = [32, 64]
+    expected_observations = len(particle_counts) * 2 * 3
 
     def run_worker(command: list[str], **options: object) -> subprocess.CompletedProcess[str]:
         specification_path = Path(command[-1])
@@ -43,8 +60,8 @@ def test_completed_worker_observations_survive_a_later_failure(
         cache = Path(environment["NUMBA_CACHE_DIR"])
         if specification["operation"] == "profile":
             profile_caches.append(cache)
-            assert cache == timed_caches[(1_000_000, "none", 0)]
-            assert (cache / "compiled.marker").read_text(encoding="utf-8") == "1000000:none:0"
+            assert cache == timed_caches[(max(particle_counts), "none", 0)]
+            assert (cache / "compiled.marker").read_text(encoding="utf-8") == "64:none:0"
             return subprocess.CompletedProcess(command, 1, "", "injected profile failure")
 
         key = (
@@ -81,7 +98,7 @@ def test_completed_worker_observations_survive_a_later_failure(
     report_path = tmp_path / "release.json"
     observed_directory = report_path.with_name(report_path.name + ".observations")
     arguments = argparse.Namespace(
-        suite="release", particles=None, memory_limit_mb=8192, json_path=report_path
+        suite="release", particles=particle_counts, memory_limit_mb=8192, json_path=report_path
     )
     error_type = RuntimeError if fault == "profile" else OSError
     with pytest.raises(error_type, match="injected"):
@@ -92,19 +109,165 @@ def test_completed_worker_observations_survive_a_later_failure(
     retained = {
         path.name: path.read_text(encoding="utf-8") for path in observed_directory.iterdir()
     }
-    expected_count = 18 if fault == "profile" else 2
+    expected_count = expected_observations if fault == "profile" else 2
     assert len(retained) == expected_count
     assert retained == dict(list(returned.items())[:expected_count])
     for encoded in retained.values():
         assert set(json.loads(encoded)) == {"fault_test_observation"}
     if fault == "profile":
-        assert sync_count == 18
-        assert len(timed_caches) == 18
-        assert profile_caches == [timed_caches[(1_000_000, "none", 0)]]
+        assert sync_count == expected_observations
+        assert len(timed_caches) == expected_observations
+        assert profile_caches == [timed_caches[(max(particle_counts), "none", 0)]]
     else:
         assert sync_count == 3
         assert len(timed_caches) == 3
         assert not profile_caches
+
+
+@pytest.fixture(scope="module")
+def identity_result(tmp_path_factory: pytest.TempPathFactory) -> Any:
+    root = tmp_path_factory.mktemp("performance-identity")
+    paths = materialize_microcase("C09", root / "input")
+    document = yaml.safe_load(paths.case_path.read_text(encoding="utf-8"))
+    document["solver"]["event"]["max_interactions_per_step"] = 1
+    document["solver"]["event"]["max_refinements"] = 1
+    schedule = {"explicit_times_s": [0.0, 0.0005, 0.001]}
+    document["output"] = {
+        "trajectories": {"selection": "all", "schedule": schedule},
+        "probes": {"particle_ids": [901], "schedule": schedule},
+    }
+    paths.case_path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
+    simulate(load_case(paths.case_path), root / "result")
+    result = open_result(root / "result")
+    assert result.read_failure_events().particle_id.size > 0
+    assert result.read_boundary_events().particle_id.size > 0
+    return result
+
+
+def _changed_record(value: Any) -> Any:
+    # Change actual public data, rather than a digest fixture or production encoder.
+    for field in fields(value):
+        array = getattr(value, field.name)
+        if isinstance(array, np.ndarray) and array.size and array.dtype.kind in "fiu":
+            changed = array.copy()
+            if array.dtype.kind in "iu":
+                changed.flat[0] += 1
+            else:
+                changed.flat[0] = np.nextafter(changed.flat[0], np.inf)
+            return replace(value, **{field.name: changed})
+    raise AssertionError("the public record must contain numerical payload")
+
+
+def _result_proxy(result: Any) -> SimpleNamespace:
+    return SimpleNamespace(
+        read_final=result.read_final,
+        read_release_events=result.read_release_events,
+        read_boundary_events=result.read_boundary_events,
+        read_failure_events=result.read_failure_events,
+        read_lifecycle_series=result.read_lifecycle_series,
+        iter_frames=result.iter_frames,
+        iter_probes=result.iter_probes,
+        manifest_document=result.manifest_document,
+    )
+
+
+@pytest.mark.parametrize(
+    "section",
+    [
+        "read_final",
+        "read_release_events",
+        "read_boundary_events",
+        "read_failure_events",
+        "read_lifecycle_series",
+        "iter_frames",
+        "iter_probes",
+    ],
+)
+def test_full_performance_identity_detects_each_public_payload_section(
+    identity_result: Any, section: str
+) -> None:
+    changed = _result_proxy(identity_result)
+    if section.startswith("read_"):
+        value = _changed_record(getattr(identity_result, section)())
+        setattr(changed, section, lambda: value)
+        assert core_payload_digest(changed) != core_payload_digest(identity_result)
+    else:
+        records = list(getattr(identity_result, section)())
+        assert len(records) > 1
+        records[-1] = _changed_record(records[-1])
+        setattr(changed, section, lambda: iter(records))
+        assert core_payload_digest(changed) == core_payload_digest(identity_result)
+    assert scientific_payload_digest(changed) != scientific_payload_digest(identity_result)
+    assert semantic_result_digest(changed) != semantic_result_digest(identity_result)
+    if section == "iter_probes":
+        assert probe_payload_digest(changed) != probe_payload_digest(identity_result)
+    else:
+        assert probe_payload_digest(changed) == probe_payload_digest(identity_result)
+
+
+def test_performance_identity_includes_manifest_only_in_semantic_scope(
+    identity_result: Any,
+) -> None:
+    changed = _result_proxy(identity_result)
+    manifest = identity_result.manifest_document()
+    manifest["case_name"] = "another input"
+    changed.manifest_document = lambda: manifest
+    assert scientific_payload_digest(changed) == scientific_payload_digest(identity_result)
+    assert semantic_result_digest(changed) != semantic_result_digest(identity_result)
+
+
+def test_performance_identity_releases_each_record_before_the_next_read(
+    identity_result: Any,
+) -> None:
+    owned: list[weakref.ReferenceType[np.ndarray]] = []
+
+    def read_one(reader: Callable[[], Any]) -> Any:
+        assert all(reference() is None for reference in owned), "previous record was not released"
+        value = reader()
+        field = next(
+            field for field in fields(value) if isinstance(getattr(value, field.name), np.ndarray)
+        )
+        array = getattr(value, field.name).copy()
+        owned.append(weakref.ref(array))
+        return replace(value, **{field.name: array})
+
+    class GuardedIterator:
+        def __init__(self, values: Iterator[Any]) -> None:
+            self.values = values
+
+        def __iter__(self) -> GuardedIterator:
+            return self
+
+        def __next__(self) -> Any:
+            return read_one(lambda: next(self.values))
+
+    # A negative control shows that this oracle detects retained payload arrays.
+    control = GuardedIterator(identity_result.iter_frames())
+    retained = next(control)
+    with pytest.raises(AssertionError, match="previous record"):
+        next(control)
+    del retained
+
+    for digest in (
+        core_payload_digest,
+        scientific_payload_digest,
+        probe_payload_digest,
+        semantic_result_digest,
+    ):
+        result = _result_proxy(identity_result)
+        for name in (
+            "read_final",
+            "read_release_events",
+            "read_boundary_events",
+            "read_failure_events",
+            "read_lifecycle_series",
+        ):
+            reader = getattr(identity_result, name)
+            setattr(result, name, lambda reader=reader: read_one(reader))
+        result.iter_frames = lambda: GuardedIterator(identity_result.iter_frames())
+        result.iter_probes = lambda: GuardedIterator(identity_result.iter_probes())
+        digest(result)
+        assert all(reference() is None for reference in owned)
 
 
 @pytest.mark.parametrize("existing", ["report", "observations"])

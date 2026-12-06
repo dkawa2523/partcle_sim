@@ -1,0 +1,130 @@
+{
+  "scope": "Final HTML reload after initialization playTime correction; first Play before any seeking",
+  "chrome_version": "158.0.8127.37",
+  "playwright": "1.65.2",
+  "status": "passed",
+  "checks": [
+    {
+      "file": "all_particles_animation.html",
+      "sha256": "c2fbc2f0af102af4d39bbc44b7cc34042e066376ad196c66da23be71999263c9",
+      "initial_time_us": 0,
+      "after_first_play_time_us": 89.99999999999999,
+      "selected_count": 50000,
+      "initial_cases": {
+        "A": {
+          "drawnPointCount": 50000,
+          "trackSegments": 0,
+          "focusSegments": 0,
+          "particleTrackLineVertices": 0,
+          "geometryVisible": true,
+          "geometryVertices": 8000
+        },
+        "P": {
+          "drawnPointCount": 50000,
+          "trackSegments": 0,
+          "focusSegments": 0,
+          "particleTrackLineVertices": 0,
+          "geometryVisible": true,
+          "geometryVertices": 8000
+        }
+      },
+      "initial_coverage": {
+        "A": {
+          "pointCount": 50000,
+          "uniqueIDs": 50000,
+          "counts": {
+            "active": 50000,
+            "stuck": 0,
+            "escaped": 0
+          }
+        },
+        "P": {
+          "pointCount": 50000,
+          "uniqueIDs": 50000,
+          "counts": {
+            "active": 50000,
+            "stuck": 0,
+            "escaped": 0
+          }
+        }
+      },
+      "no_external_fetch": true,
+      "page_errors": [],
+      "console_errors": [],
+      "gl_error_check": [
+        {
+          "canvas": "canvasA",
+          "error": 0,
+          "lost": false
+        },
+        {
+          "canvas": "canvasP",
+          "error": 0,
+          "lost": false
+        }
+      ],
+      "screenshot": "points_3d_detail.png"
+    },
+    {
+      "file": "trajectories_2000.html",
+      "sha256": "3c3492464532a2ab47c7afffa669c2d57d38dcec6107421db9514dfcca942a9c",
+      "initial_time_us": 250,
+      "after_first_play_time_us": 349.99999999999994,
+      "selected_count": 2000,
+      "initial_cases": {
+        "A": {
+          "drawnPointCount": 2000,
+          "trackSegments": 6727,
+          "focusSegments": 10,
+          "particleTrackLineVertices": 13454,
+          "geometryVisible": true,
+          "geometryVertices": 8000
+        },
+        "P": {
+          "drawnPointCount": 2000,
+          "trackSegments": 6675,
+          "focusSegments": 10,
+          "particleTrackLineVertices": 13350,
+          "geometryVisible": true,
+          "geometryVertices": 8000
+        }
+      },
+      "initial_coverage": {
+        "A": {
+          "pointCount": 2000,
+          "uniqueIDs": 2000,
+          "counts": {
+            "active": 507,
+            "stuck": 1347,
+            "escaped": 146
+          }
+        },
+        "P": {
+          "pointCount": 2000,
+          "uniqueIDs": 2000,
+          "counts": {
+            "active": 507,
+            "stuck": 1348,
+            "escaped": 145
+          }
+        }
+      },
+      "no_external_fetch": true,
+      "page_errors": [],
+      "console_errors": [],
+      "gl_error_check": [
+        {
+          "canvas": "canvasA",
+          "error": 0,
+          "lost": false
+        },
+        {
+          "canvas": "canvasP",
+          "error": 0,
+          "lost": false
+        }
+      ],
+      "screenshot": "tracks_3d_detail.png"
+    }
+  ]
+}

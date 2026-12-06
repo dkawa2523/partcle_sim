@@ -2,11 +2,194 @@
 
 from __future__ import annotations
 
+import math
+from dataclasses import dataclass
+
 import numpy as np
 from numba import njit
 from numpy.typing import NDArray
 
 type FloatArray = NDArray[np.float64]
+AZIMUTHAL_COEFFICIENT_MAP = -1
+
+
+@dataclass(frozen=True, slots=True)
+class MotionMap:
+    """Resolved coordinate roles for a supported motion, not a layout registry."""
+
+    geometry_coordinate_system: str
+    field_query_coordinate_system: str
+    motion_mode: str
+    state_components: tuple[str, ...]
+    state_basis: str
+    axis_policy: str
+
+    @property
+    def meridional_axis(self) -> bool:
+        return self.axis_policy == "meridional_fold"
+
+    @property
+    def state_dimension(self) -> int:
+        """Number of physical Cartesian/chart components, independent of field query."""
+        return len(self.state_components)
+
+    @property
+    def revolved(self) -> bool:
+        """Whether XYZ particles use RZ queries and surfaces of revolution."""
+        return self.motion_mode == "axisymmetric_rz_xyz"
+
+
+def resolve_motion_map(geometry_coordinate_system: str, motion_mode: str) -> MotionMap:
+    """Resolve the supported query/motion pairs before allocating physical state."""
+
+    if (geometry_coordinate_system, motion_mode) == ("cartesian_xy", "cartesian_xy"):
+        return MotionMap(
+            geometry_coordinate_system,
+            "cartesian_xy",
+            motion_mode,
+            ("x", "y"),
+            "cartesian_xy",
+            "none",
+        )
+    if (geometry_coordinate_system, motion_mode) == (
+        "axisymmetric_rz",
+        "axisymmetric_rz_meridional",
+    ):
+        return MotionMap(
+            geometry_coordinate_system,
+            "axisymmetric_rz",
+            motion_mode,
+            ("r", "z"),
+            "cylindrical_rz",
+            "meridional_fold",
+        )
+    if (geometry_coordinate_system, motion_mode) == ("axisymmetric_rz", "axisymmetric_rz_xyz"):
+        return MotionMap(
+            geometry_coordinate_system,
+            "axisymmetric_rz",
+            motion_mode,
+            ("x", "y", "z"),
+            "cartesian_xyz",
+            "none",
+        )
+    raise ValueError("data coordinate_system and particle motion.mode are not a supported pair")
+
+
+@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
+def xyz_to_rz_into(position_m: FloatArray, query_rz_m: FloatArray) -> None:
+    """Map actual XYZ positions to the unchanged two-dimensional field layout."""
+    for row in range(position_m.shape[0]):
+        query_rz_m[row, 0] = math.hypot(position_m[row, 0], position_m[row, 1])
+        query_rz_m[row, 1] = position_m[row, 2]
+
+
+@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
+def radial_interval_from_xy_box(lx: float, ux: float, ly: float, uy: float) -> tuple[float, float]:
+    """Conservative radial image of an ordered Cartesian transverse box."""
+    dx = 0.0 if lx <= 0.0 <= ux else min(abs(lx), abs(ux))
+    dy = 0.0 if ly <= 0.0 <= uy else min(abs(ly), abs(uy))
+    mx, my = max(abs(lx), abs(ux)), max(abs(ly), abs(uy))
+    return max(0.0, np.nextafter(math.hypot(dx, dy), -np.inf)), np.nextafter(
+        math.hypot(mx, my), np.inf
+    )
+
+
+@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
+def xyz_enclosure_to_rz_into(
+    lower: FloatArray, upper: FloatArray, query_lower: FloatArray, query_upper: FloatArray
+) -> None:
+    """Outward-rounded RZ image of XYZ boxes, including boxes containing the axis."""
+    for row in range(lower.shape[0]):
+        query_lower[row, 0], query_upper[row, 0] = radial_interval_from_xy_box(
+            lower[row, 0], upper[row, 0], lower[row, 1], upper[row, 1]
+        )
+        query_lower[row, 1] = lower[row, 2]
+        query_upper[row, 1] = upper[row, 2]
+
+
+@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
+def rz_vector_to_xyz_into(
+    vector_rz: FloatArray, position_xyz: FloatArray, vector_xyz: FloatArray
+) -> None:
+    """Rotate a declared no-azimuth RZ vector at the actual stage position.
+
+    At the axis the radial component must be certified zero. An invalid radial
+    value remains a row-local numerical failure instead of choosing an angle.
+    """
+    for row in range(position_xyz.shape[0]):
+        radius = math.hypot(position_xyz[row, 0], position_xyz[row, 1])
+        radial = vector_rz[row, 0]
+        axial = vector_rz[row, 1]
+        if radius == 0.0:
+            vector_xyz[row, 0] = 0.0 if radial == 0.0 else np.nan
+            vector_xyz[row, 1] = 0.0 if radial == 0.0 else np.nan
+        else:
+            vector_xyz[row, 0] = radial * (position_xyz[row, 0] / radius)
+            vector_xyz[row, 1] = radial * (position_xyz[row, 1] / radius)
+        vector_xyz[row, 2] = axial
+
+
+@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
+def rz_primitive_pack_to_xyz_into(
+    values: FloatArray, position_xyz: FloatArray, bindings: np.ndarray, stage_values: FloatArray
+) -> None:
+    """Apply prepare-resolved input-offset/stage-offset/width bindings once per stage."""
+    for field in range(bindings.shape[0]):
+        source, target, width = bindings[field]
+        if width == 1:
+            for row in range(position_xyz.shape[0]):
+                stage_values[row, target] = values[row, source]
+        elif width == 2:
+            rz_vector_to_xyz_into(
+                values[:, source : source + 2], position_xyz, stage_values[:, target : target + 3]
+            )
+        elif width == AZIMUTHAL_COEFFICIENT_MAP:
+            # One derived azimuthal coefficient vector, not an extra input field.
+            for row in range(position_xyz.shape[0]):
+                radius = math.hypot(position_xyz[row, 0], position_xyz[row, 1])
+                coefficient = values[row, source]
+                if radius == 0.0:
+                    stage_values[row, target] = 0.0 if coefficient == 0.0 else np.nan
+                    stage_values[row, target + 1] = 0.0 if coefficient == 0.0 else np.nan
+                else:
+                    stage_values[row, target] = -coefficient * position_xyz[row, 1] / radius
+                    stage_values[row, target + 1] = coefficient * position_xyz[row, 0] / radius
+                stage_values[row, target + 2] = 0.0
+        else:
+            raise ValueError("unresolved RZ-to-XYZ primitive transformation")
+
+
+@njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
+def rz_primitive_ranges_to_xyz_into(
+    lower: FloatArray,
+    upper: FloatArray,
+    bindings: np.ndarray,
+    stage_lower: FloatArray,
+    stage_upper: FloatArray,
+) -> None:
+    """Conservative full-azimuth image of local primitive component intervals."""
+    for field in range(bindings.shape[0]):
+        source, target, width = bindings[field]
+        for row in range(lower.shape[0]):
+            if width == 1:
+                stage_lower[row, target] = lower[row, source]
+                stage_upper[row, target] = upper[row, source]
+            elif width == 2:
+                radial_upper = max(abs(lower[row, source]), abs(upper[row, source]))
+                for component in range(2):
+                    stage_lower[row, target + component] = -radial_upper
+                    stage_upper[row, target + component] = radial_upper
+                stage_lower[row, target + 2] = lower[row, source + 1]
+                stage_upper[row, target + 2] = upper[row, source + 1]
+            elif width == AZIMUTHAL_COEFFICIENT_MAP:
+                magnitude = max(abs(lower[row, source]), abs(upper[row, source]))
+                for component in range(2):
+                    stage_lower[row, target + component] = -magnitude
+                    stage_upper[row, target + component] = magnitude
+                stage_lower[row, target + 2] = 0.0
+                stage_upper[row, target + 2] = 0.0
+            else:
+                raise ValueError("unresolved RZ-to-XYZ primitive-range transformation")
 
 
 @njit(cache=True, fastmath=False, nogil=True, error_model="numpy")

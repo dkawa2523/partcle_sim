@@ -9,11 +9,9 @@ import pytest
 
 from chamber_particles import load_case
 from chamber_particles.case_format import FieldData, P1TriLayout, Q1QuadLayout, RegularLayout
-from chamber_particles.fields import (
-    LOCAL_FIELD_RANGE_MAX_CELLS_PER_ROW,
-    FieldLocationError,
-    PreparedFieldSet,
-)
+from chamber_particles.fields.binding import LOCAL_FIELD_RANGE_MAX_CELLS_PER_ROW
+from chamber_particles.fields.conditioning import FieldLocationError
+from chamber_particles.fields.runtime import PreparedFieldSet
 from chamber_particles.numerical_status import FIELD_NUMERICAL_FAILURE, NUMERICAL_STATUS_OK
 from tests.verification.field_reference import locate_field_cell, sample_field
 from tests.verification.microcases import materialize_microcase
@@ -63,6 +61,38 @@ def test_regular_bilinear_sampling_keeps_value_and_support_separate() -> None:
     assert not outside.support_inside
     assert outside.outside_reason == "outside_layout"
     assert np.isfinite(outside.value).all()
+
+
+def test_finite_snapshot_endpoints_with_overflowing_span_keep_affine_time_values() -> None:
+    layout = RegularLayout(
+        "layout",
+        np.asarray([0.0, 1.0]),
+        np.asarray([0.0, 1.0]),
+        np.ones((1, 1), dtype="<u1"),
+    )
+    field = FieldData(
+        "snapshot",
+        "layout",
+        "node",
+        ("value",),
+        "scalar",
+        np.stack((np.zeros((4, 1)), np.full((4, 1), 2.0))),
+        "1",
+        time_s=np.asarray([-1e308, 1e308]),
+    )
+    prepared = PreparedFieldSet(layout, MappingProxyType({field.name: field}))
+    times = np.asarray([-1e308, -5e307, 0.0, 5e307, 1e308])
+    values, status = prepared.sample_batch(
+        np.repeat([[0.25, 0.5]], times.size, axis=0),
+        time_s=times,
+    )
+    np.testing.assert_array_equal(status, np.zeros(times.size, dtype="u1"))
+    np.testing.assert_allclose(values.values[field.name][:, 0], [0.0, 0.5, 1.0, 1.5, 2.0])
+    _, outside_status = prepared.sample_batch(
+        np.asarray([[0.25, 0.5]]),
+        time_s=np.asarray([np.nextafter(1e308, np.inf)]),
+    )
+    np.testing.assert_array_equal(outside_status, [FIELD_NUMERICAL_FAILURE])
 
 
 @pytest.mark.parametrize("layout_kind", ["regular", "p1", "q1"])

@@ -1,0 +1,85 @@
+{
+  "queries": {
+    "implementation_work_packages": {
+      "label": "Current executed user flows and limited performance smoke",
+      "rows": [
+        {
+          "package": "Installed input flow",
+          "capability": "Own static/time CSV mesh/field/source to runnable case",
+          "deliverable": "Mapping5 per-field snapshots + source2 + recipe2",
+          "gate": "13 installed commands and five editable examples; non-grid knot and analytic hit verified"
+        },
+        {
+          "package": "Reusable results",
+          "capability": "Same ResultView/cohort without original case",
+          "deliverable": "Context/result5 + complete selected export/view",
+          "gate": "Original case moved before analysis/export/view; selection/weight/coverage retained"
+        },
+        {
+          "package": "Scientific preservation",
+          "capability": "One engine with separated preparation/stage/commit roles",
+          "deliverable": "Five before/after full science hashes plus independent numerical tests",
+          "gate": "Same owned plans and science on five small cases; 1,355 core/scenario tests, no new native parity"
+        },
+        {
+          "package": "P14 smoke",
+          "capability": "Regular/P1/Q1 field/event/output costs on the smoke preset",
+          "deliverable": "8 timed observations, one repeat, max owned plan 60,394,325 B",
+          "gate": "Complete smoke preset with event/output/science controls; not the release scale matrix"
+        },
+        {
+          "package": "Brownian smoke",
+          "capability": "Small XY/RZ inertial stochastic resource/path characterization",
+          "deliverable": "32 particles, 4 observations",
+          "gate": "Independent OU properties are tested separately; this small run is not ensemble precision qualification"
+        },
+        {
+          "package": "Process sample",
+          "capability": "256 particles / 320 macros / sampled output / 1 and 2 workers",
+          "deliverable": "Public end-to-end 1.539 s / 7.423 s, one observation per worker count",
+          "gate": "Identical scientific payload, known absorbing target, failure 0 and no remaining children; no scaling claim"
+        }
+      ],
+      "source": {
+        "label": "Regenerated local C0/C1 smoke measurements",
+        "scope": "Local smoke, one repeat, shared host; public result comparison overlapped beginning of P14. No causal speedup/regression, full-scale matrix, uncertainty/accuracy certification, or new native parity.",
+        "files": [
+          {
+            "location": "solver/evidence/restructure_existing_2026_11_25/verification.json",
+            "availability": "bound_local",
+            "sha256": "sha256:b28139e542ea6fb926eb919eb6bb544c5da043324f475545e6e37d98bbb2ecbe",
+            "execution_source": "d8d8bbf base + source map 9382d560205d195c965d099e9c554a8afc9698d0ad2058b9d60a01ba2bfbdb64",
+            "scope": "Actual source roster/conditions and smoke limits"
+          },
+          {
+            "location": "solver/evidence/restructure_existing_2026_11_25/p14_smoke.json",
+            "availability": "bound_local",
+            "sha256": "sha256:55ecaaa5416b945cbeff3ff5f6d4c836899b372c36a4af7c1e940e5d0f39dc7e",
+            "execution_source": "d8d8bbf base + source map 9382d560205d195c965d099e9c554a8afc9698d0ad2058b9d60a01ba2bfbdb64",
+            "scope": "Eight smoke preset observations, one repeat"
+          },
+          {
+            "location": "solver/evidence/restructure_existing_2026_11_25/brownian_smoke.json",
+            "availability": "bound_local",
+            "sha256": "sha256:ec3983dd246cf293dae43740fecc90dcc6a29cf36c6812fdac6934672972015f",
+            "execution_source": "d8d8bbf base + source map 9382d560205d195c965d099e9c554a8afc9698d0ad2058b9d60a01ba2bfbdb64",
+            "scope": "Four 32-particle observations"
+          },
+          {
+            "location": "solver/evidence/restructure_existing_2026_11_25/process_sample.json",
+            "availability": "bound_local",
+            "sha256": "sha256:ccd2ad8cda1d593f2da79f08b6e5bf40122d6c037e50276348b975069e851550",
+            "execution_source": "d8d8bbf base + source map 9382d560205d195c965d099e9c554a8afc9698d0ad2058b9d60a01ba2bfbdb64",
+            "scope": "Two sampled-output process measurements"
+          }
+        ],
+        "evidenceFlow": [
+          {
+            "title": "Scope and controls",
+            "detail": "Current numerical settings and source are retained in each receipt. Shared host and one repeat: no causal speedup/regression or full-scale qualification. Exact timings and resource definitions remain inspectable in the JSON."
+          }
+        ]
+      }
+    }
+  }
+}

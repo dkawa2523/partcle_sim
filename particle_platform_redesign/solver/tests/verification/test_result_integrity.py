@@ -121,15 +121,17 @@ def test_explicit_verification_reports_full_scope_without_mutating_identity(tmp_
     assert result.source_identity() == identity
 
 
-@pytest.mark.parametrize("damage", ["old_schema", "missing", "extra", "path_escape", "unbound"])
+@pytest.mark.parametrize(
+    "damage", ["unsupported_schema", "missing", "extra", "path_escape", "unbound"]
+)
 def test_roster_requires_the_exact_current_committed_payload(tmp_path: Path, damage: str) -> None:
     output = tmp_path / "result"
     _epochs(output, complete=True)
     path = output / "run.json"
     manifest = json.loads(path.read_bytes())
     roster = manifest["content_files"]
-    if damage == "old_schema":
-        manifest["result_schema_version"] = 4
+    if damage == "unsupported_schema":
+        manifest["result_schema_version"] += 1
     elif damage == "missing":
         del roster["segments/epoch-000000.h5"]
     elif damage == "extra":

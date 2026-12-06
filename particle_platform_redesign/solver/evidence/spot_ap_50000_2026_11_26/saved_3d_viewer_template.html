@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A/P 保存3D粒子表示</title>
+<style>
+:root{font-family:Meiryo,system-ui,sans-serif;color:#18283b;background:#f3f6fa;font-size:14px}*{box-sizing:border-box}body{margin:0}header{padding:14px 22px;background:white;border-bottom:1px solid #cdd8e4}h1{font-size:22px;margin:0 0 8px}p{margin:5px 0}.muted{color:#516478;font-size:12px}nav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}a{color:#155db2}button,select,input{font:inherit}button,select{padding:7px 10px;border:1px solid #b9c7d8;border-radius:5px;background:white;color:#18283b}button{cursor:pointer}button.primary{background:#1c63ab;color:white;border-color:#1c63ab}button.selected{background:#e4effa;border-color:#2773bd}.controls{padding:10px 20px;background:#f9fbfd;border-bottom:1px solid #d7e1ec;display:flex;align-items:center;flex-wrap:wrap;gap:9px}.controls label{display:flex;align-items:center;gap:5px}#timeline{min-width:180px;flex:1}#timeLabel{min-width:185px;font-weight:bold;font-variant-numeric:tabular-nums}.views{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}.panel{background:white;border:1px solid #cdd8e4;border-radius:8px;overflow:hidden}.panel h2{font-size:18px;margin:10px 14px 4px}.counter{margin:0 14px 6px;font-size:13px;min-height:40px;font-variant-numeric:tabular-nums}.viewport{position:relative;height:clamp(300px,55vh,680px);background:white}.viewport canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.gl{touch-action:none;cursor:grab}.overlay{pointer-events:none}.legend{padding:8px 14px;font-size:12px;background:#f9fbfd;display:flex;gap:14px;flex-wrap:wrap}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.active{background:#257bdd}.stuck{background:#df8727}.escaped{background:#13978b}.focus{background:#cf2aaa}.gradient{display:inline-block;width:110px;height:9px;background:linear-gradient(to right,#440154,#3b528b,#21918c,#5ec962,#fde725);margin:0 5px}.footer{padding:4px 22px 18px;font-size:12px;color:#516478;line-height:1.7}.error{padding:20px;color:#a52125;background:#fff1f1}#loading{padding:18px 22px;font-weight:bold}#trackControls[hidden]{display:none}.canvasNote{padding:4px 14px;font-size:11px;color:#66788d}#status{font-weight:bold;color:#22683b}#focusId{max-width:150px}@media(max-width:850px){.views{grid-template-columns:1fr}.viewport{height:410px}header{padding:12px}.controls{padding:9px 12px}h1{font-size:18px}#timeline{min-width:220px}#timeLabel{min-width:165px}.counter{font-size:12px}}@media(max-width:420px){.viewport{height:320px}.views{padding:6px;gap:8px}.controls button{padding:6px}.footer{padding:8px 12px}}
+</style>
+<header>
+ <nav><a href="all_particles_animation.html">全50,000粒子・軌道線なし</a><a href="trajectories_2000.html">2,000粒子・軌道表示</a><a href="index.html">図・GIF・説明</a></nav>
+ <h1 id="heading">保存データを読み込んでいます</h1>
+ <p id="description"></p>
+ <p class="muted">両ケースは同じカメラと時刻。ドラッグで回転、ホイールで拡大、Shift＋ドラッグで移動できます。座標は実XYZ [mm]、長さ尺度は同一です。</p>
+</header>
+<div id="loading">圧縮済みの保存位置を展開中…</div>
+<main id="app" hidden>
+ <div class="controls">
+  <button id="play" class="primary">▶ 再生</button><button id="previous">◀ 前コマ</button><button id="next">次コマ ▶</button>
+  <input id="timeline" aria-label="保存時刻" type="range" min="0" max="120" value="0" step="1">
+  <span id="timeLabel"></span>
+  <label>再生範囲<select id="horizon"><option value="2000">0–2 ms（輸送期間）</option><option value="30000">0–30 ms（全保存期間）</option></select></label>
+  <label>速度<select id="speed"><option value="100">100 µs/秒</option><option value="250" selected>250 µs/秒</option><option value="500">500 µs/秒</option><option value="1000">1 ms/秒</option></select></label>
+  <label><input type="checkbox" id="loop" checked>繰り返し</label>
+ </div>
+ <div class="controls">
+  <button data-projection="3d" class="selected">3D</button><button data-projection="xy">XY（上面）</button><button data-projection="xz">XZ</button><button data-projection="yz">YZ</button>
+  <button id="overview">全体に戻す</button><button id="sourceZoom">発生源を拡大</button><button id="waferZoom">ウェハー上面</button>
+  <label><input id="geometry" type="checkbox" checked>形状</label>
+  <label>点の大きさ<input id="pointSize" type="range" min="1" max="5" step="0.2" value="2.2"></label>
+ </div>
+ <div id="trackControls" class="controls" hidden>
+  <label>軌跡の時間幅<select id="trail"><option value="50">直近50 µs</option><option value="100" selected>直近100 µs</option><option value="250">直近250 µs</option><option value="all">その時刻までの全履歴</option></select></label>
+  <label>通常軌道の濃さ<input id="trackOpacity" type="range" min="0.03" max="0.5" step="0.01" value="0.16"></label>
+  <label>注目する粒子<select id="focusId" aria-label="注目する粒子"></select></label>
+  <button id="fullTracks">2,000粒子の全軌道</button>
+  <span class="muted">2,000 IDは固定。時間幅外・停止後・wall eventをまたぐ線分は描きません。</span>
+ </div>
+ <section class="views">
+  <article class="panel"><h2>ケースA</h2><div class="counter" id="countsA"></div><div class="viewport"><canvas class="gl" id="canvasA" aria-label="ケースAの3D粒子と形状"></canvas><canvas class="overlay" id="overlayA"></canvas></div><div class="canvasNote" id="noteA"></div><div class="legend"><span><i class="dot active"></i>現在運動中</span><span><i class="dot stuck"></i>累積停止点</span><span><i class="dot escaped"></i>累積流出event位置</span><span class="trackLegend" hidden><i class="dot focus"></i>注目粒子</span></div></article>
+  <article class="panel"><h2>ケースP</h2><div class="counter" id="countsP"></div><div class="viewport"><canvas class="gl" id="canvasP" aria-label="ケースPの3D粒子と形状"></canvas><canvas class="overlay" id="overlayP"></canvas></div><div class="canvasNote" id="noteP"></div><div class="legend"><span><i class="dot active"></i>現在運動中</span><span><i class="dot stuck"></i>累積停止点</span><span><i class="dot escaped"></i>累積流出event位置</span><span class="trackLegend" hidden><i class="dot focus"></i>注目粒子</span></div></article>
+ </section>
+ <div class="footer">
+  <p id="modeMeaning"></p><p id="colorMeaning" hidden>軌道色：<span class="gradient"></span> 0 → 500 µs（500 µs以上は上限色）。紫は注目粒子の線と現在／終端位置です。</p>
+  <p>保存時刻は0–500 µsが10 µs間隔、0.6–5 msが100 µs間隔、6–30 msが1 ms間隔です。物理時刻に比例して再生し、保存点間は静止表示します。未保存の運動は補間しません。</p>
+  <p>流出済み粒子の点は「流出時の記録位置」であり、流出後の粒子位置ではありません。停止は計算上のterminal outcomeです。形状は保存contextのRZ境界を回転した表示用ワイヤーです。</p>
+  <p>既存計算を再実行せず表示。位置のみfloat32 [mm]へ丸めて描画し、元のfloat64結果は保持しています。<a href="metadata.json">出典・固定ID・保存clock</a> · <span id="status"></span></p>
+ </div>
+</main>
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id), raw=JSON.parse(byId("payload").textContent);
+const mode=raw.mode, meta=raw.meta, times=meta.times_s.map(t=>t*1e6), sampleIds=meta.sample_ids;
+const count=mode==="points"?50000:2000;
+let frame=0, playing=false, playTime=0, lastWall=null, projection="3d", focus=0;
+const camera={yaw:.65,pitch:.45,zoom:1,center:[0,0,65],pan:[0,0]};
+const scenes={}, drawRecords={}, coverageRecords={};
+const cases=["A","P"];
+function error(message){byId("loading").hidden=false;byId("loading").className="error";byId("loading").textContent=message;}
+async function unpack(record){
+ const binary=atob(record.gzip_base64), compressed=new Uint8Array(binary.length);
+ for(let i=0;i<binary.length;i++)compressed[i]=binary.charCodeAt(i);
+ const bytes=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+ delete record.gzip_base64;
+ if(record.dtype.endsWith("f4"))return new Float32Array(bytes);
+ if(record.dtype.endsWith("f8"))return new Float64Array(bytes);
+ if(record.dtype.endsWith("i4"))return new Int32Array(bytes);
+ if(record.dtype.endsWith("u1"))return new Uint8Array(bytes);
+ throw Error("未対応の表示配列: "+record.dtype);
+}
+function shader(gl,type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+function makeRenderer(caseName){
+ const canvas=byId("canvas"+caseName), overlay=byId("overlay"+caseName);
+ const gl=canvas.getContext("webgl",{antialias:true,alpha:false,preserveDrawingBuffer:true});
+ if(!gl)throw Error("WebGLを利用できません。Chrome / Edgeで開いてください。");
+ const vertex=`attribute vec3 aPos;attribute vec4 aColor;uniform vec3 uCenter,uX,uY,uZ;uniform vec2 uScale,uPan;uniform float uSize;varying vec4 vColor;void main(){vec3 q=aPos-uCenter;gl_Position=vec4(dot(q,uX)*uScale.x+uPan.x,dot(q,uY)*uScale.y+uPan.y,-dot(q,uZ)/1000.,1.);gl_PointSize=uSize;vColor=aColor;}`;
+ const fragment=`precision mediump float;varying vec4 vColor;uniform float uAlpha,uPoints;void main(){if(uPoints>0.5){vec2 q=2.*gl_PointCoord-1.;if(dot(q,q)>1.)discard;}gl_FragColor=vec4(vColor.rgb,vColor.a*uAlpha);}`;
+ const program=gl.createProgram();gl.attachShader(program,shader(gl,gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl,gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ const aPos=gl.getAttribLocation(program,"aPos"),aColor=gl.getAttribLocation(program,"aColor");
+ const uniforms={};for(const name of ["uCenter","uX","uY","uZ","uScale","uPan","uSize","uAlpha","uPoints"])uniforms[name]=gl.getUniformLocation(program,name);
+ function layer(positions,colors,primitive){
+  const p=gl.createBuffer(),c=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p);gl.bufferData(gl.ARRAY_BUFFER,positions,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,c);gl.bufferData(gl.ARRAY_BUFFER,colors,gl.STATIC_DRAW);
+  return{p,c,primitive,count:positions.length/3,positions,colors};
+ }
+ function update(layer,positions,colors){gl.bindBuffer(gl.ARRAY_BUFFER,layer.p);gl.bufferData(gl.ARRAY_BUFFER,positions,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,layer.c);gl.bufferData(gl.ARRAY_BUFFER,colors,gl.DYNAMIC_DRAW);layer.count=positions.length/3;layer.positions=positions;layer.colors=colors;}
+ function draw(layer,alpha,size,first=0,vertices=layer.count){
+  gl.bindBuffer(gl.ARRAY_BUFFER,layer.p);gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,layer.c);gl.enableVertexAttribArray(aColor);gl.vertexAttribPointer(aColor,4,gl.UNSIGNED_BYTE,true,0,0);
+  gl.uniform1f(uniforms.uAlpha,alpha);gl.uniform1f(uniforms.uPoints,layer.primitive===gl.POINTS?1:0);gl.uniform1f(uniforms.uSize,size*(window.devicePixelRatio||1));
+  gl.drawArrays(layer.primitive,first,vertices);
+ }
+ return{canvas,overlay,gl,program,uniforms,layer,update,draw};
+}
+function constantColors(n,r,g,b,a=255){const c=new Uint8Array(n*4);for(let i=0;i<n;i++)c.set([r,g,b,a],i*4);return c;}
+function basis(){
+ if(projection==="xy")return[[1,0,0],[0,1,0],[0,0,1]];
+ if(projection==="xz")return[[1,0,0],[0,0,1],[0,-1,0]];
+ if(projection==="yz")return[[0,1,0],[0,0,1],[1,0,0]];
+ const c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),p=Math.sin(camera.pitch),q=Math.cos(camera.pitch);
+ return[[c,-s,0],[-p*s,-p*c,q],[q*s,q*c,p]];
+}
+function project(point,width,height){const b=basis(),q=point.map((v,k)=>v-camera.center[k]),s=Math.min(width,height)*.84*camera.zoom/500;return[width/2+s*q.reduce((a,v,k)=>a+v*b[0][k],0)+camera.pan[0]*width/2,height/2-s*q.reduce((a,v,k)=>a+v*b[1][k],0)-camera.pan[1]*height/2];}
+function sceneAt(data,index){
+ let positions,lifecycle;
+ if(mode==="points"){
+  positions=data.terminal_xyz_mm.slice();lifecycle=new Uint8Array(count);
+  const t=times[index];for(let i=0;i<count;i++)lifecycle[i]=data.terminal_time_us[i]<=t?data.terminal_lifecycle[i]:1;
+  const start=data.active_offsets[index],end=data.active_offsets[index+1];
+  for(let j=start;j<end;j++){const i=data.active_indices[j];positions.set(data.active_xyz_mm.subarray(j*3,j*3+3),i*3);}
+ }else{positions=data.sample_positions_mm.subarray(index*count*3,(index+1)*count*3);lifecycle=data.sample_lifecycle.subarray(index*count,(index+1)*count);}
+ return{positions,lifecycle};
+}
+function orderedPoints(scene){
+ const positions=new Float32Array(count*3),colors=new Uint8Array(count*4),ids=new Int32Array(count),counts={1:0,2:0,3:0};
+ let at=0;for(const life of [2,3,1])for(let i=0;i<count;i++)if(scene.lifecycle[i]===life){
+  const p=scene.positions.subarray(i*3,i*3+3);if(!p.every(Number.isFinite))throw Error("描画対象に非有限位置があります。");
+  positions.set(p,at*3);colors.set(life===1?[37,123,221,255]:life===2?[223,135,39,255]:[19,151,139,255],at*4);ids[at]=i;counts[life]++;at++;
+ }
+ if(at!==count)throw Error("全IDの描画coverageが不足しています。");return{positions,colors,ids,counts};
+}
+function viridis(t){const stops=[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]],a=Math.max(0,Math.min(1,t/500))*4,i=Math.min(3,Math.floor(a)),f=a-i;return stops[i].map((v,k)=>Math.round(v+(stops[i+1][k]-v)*f));}
+function buildTracks(data,renderer){
+ const positions=[],colors=[],ordinals=[],ends=[0],a=data.sample_positions_mm,l=data.sample_lifecycle,c=data.sample_cuts;
+ for(let f=1;f<times.length;f++){
+  const rgb=viridis((times[f-1]+times[f])/2);
+  for(let i=0;i<count;i++)if(l[(f-1)*count+i]===1&&l[f*count+i]===1&&!c[(f-1)*count+i]){
+   positions.push(...a.subarray(((f-1)*count+i)*3,((f-1)*count+i)*3+3),...a.subarray((f*count+i)*3,(f*count+i)*3+3));colors.push(...rgb,255,...rgb,255);ordinals.push(i);
+  }ends.push(ordinals.length);
+ }
+ return{layer:renderer.layer(new Float32Array(positions),new Uint8Array(colors),renderer.gl.LINES),ends,ordinals:new Int32Array(ordinals)};
+}
+function lowerFrame(value){let lo=0,hi=times.length;while(lo<hi){const m=(lo+hi)>>1;if(times[m]<value-1e-9)lo=m+1;else hi=m;}return Math.min(lo,times.length-1);}
+function timeFrame(value){let lo=0,hi=times.length;while(lo<hi){const m=(lo+hi)>>1;if(times[m]<=value+1e-9)lo=m+1;else hi=m;}return Math.max(0,lo-1);}
+function refreshScene(caseName){
+ const s=scenes[caseName],scene=sceneAt(s.data,frame),points=orderedPoints(scene);
+ s.current=scene;s.renderer.update(s.pointLayer,points.positions,points.colors);s.drawIds=points.ids;s.counts=points.counts;s.sceneFrame=frame;
+ const full=meta.cases[caseName].counts_active_stuck_escaped[frame];
+ byId("counts"+caseName).textContent=`描画 ${count.toLocaleString()} / ${count.toLocaleString()} ID（間引き${mode==="points"?"なし":"：固定2,000 / 元50,000"}）　運動中 ${points.counts[1].toLocaleString()}　停止 ${points.counts[2].toLocaleString()}　流出記録 ${points.counts[3].toLocaleString()}`;
+ byId("note"+caseName).textContent=mode==="points"?"全50,000点をGPUへ送っています。重なりで見えにくい場合は回転・発生源拡大を使ってください。":`元の全50,000 ID：運動中 ${full[0].toLocaleString()} / 停止 ${full[1].toLocaleString()} / 流出 ${full[2].toLocaleString()}。表示は固定sample。`;
+ coverageRecords[caseName]={pointCount:points.positions.length/3,uniqueIDs:new Set(points.ids).size,counts:{active:points.counts[1],stuck:points.counts[2],escaped:points.counts[3]}};
+}
+function focusLayer(s,start,end){
+ const p=[];if(focus>=0)for(let j=start;j<end;j++)if(s.tracks.ordinals[j]===focus)p.push(...s.tracks.layer.positions.subarray(j*6,j*6+6));
+ const position=new Float32Array(p),color=constantColors(position.length/3,207,42,170);s.renderer.update(s.focusLayer,position,color);
+ return position.length/6;
+}
+function drawOverlay(s){
+ const c=s.renderer.overlay,w=s.renderer.canvas.clientWidth,h=s.renderer.canvas.clientHeight,ratio=window.devicePixelRatio||1;
+ c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);const ctx=c.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);ctx.font="12px Meiryo, sans-serif";ctx.fillStyle="#26394e";ctx.fillText(`${projection.toUpperCase()} · ${count.toLocaleString()} ID · ${times[frame].toFixed(0)} µs`,12,22);
+ const origin=[-190,-190,0],axes=[[[80,0,0],"x","#cb3c3c"],[[0,80,0],"y","#26864c"],[[0,0,80],"z","#2468c0"]];
+ for(const [delta,label,color]of axes){const a=project(origin,w,h),b=project(origin.map((v,k)=>v+delta[k]),w,h);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.stroke();ctx.fillStyle=color;ctx.fillText(label,b[0]+4,b[1]-3);}
+ const source=project(meta.source_center_xyz_mm,w,h);ctx.fillStyle="black";ctx.beginPath();ctx.arc(...source,3.4,0,2*Math.PI);ctx.fill();ctx.fillText("源",source[0]+7,source[1]-5);
+ if(mode==="tracks"&&focus>=0){const point=s.current.positions.subarray(focus*3,focus*3+3),q=project(Array.from(point),w,h);ctx.strokeStyle="#cf2aaa";ctx.lineWidth=2;ctx.beginPath();ctx.arc(...q,7,0,2*Math.PI);ctx.stroke();ctx.fillStyle="#a21e84";ctx.fillText("ID "+sampleIds[focus],q[0]+10,q[1]-7);}
+}
+function renderCase(caseName){
+ const s=scenes[caseName],r=s.renderer,gl=r.gl,c=r.canvas,ratio=window.devicePixelRatio||1;
+ const width=c.clientWidth,height=c.clientHeight; c.width=Math.round(width*ratio);c.height=Math.round(height*ratio);
+ gl.viewport(0,0,c.width,c.height);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(r.program);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.DEPTH_TEST);
+ const b=basis(),scale=Math.min(width,height)*.84*camera.zoom/500;
+ gl.uniform3fv(r.uniforms.uCenter,camera.center);gl.uniform3fv(r.uniforms.uX,b[0]);gl.uniform3fv(r.uniforms.uY,b[1]);gl.uniform3fv(r.uniforms.uZ,b[2]);gl.uniform2f(r.uniforms.uScale,2*scale/width,2*scale/height);gl.uniform2fv(r.uniforms.uPan,camera.pan);
+ if(s.sceneFrame!==frame)refreshScene(caseName);
+ const geometryVisible=byId("geometry").checked;if(geometryVisible)r.draw(s.wireLayer,.36,1);
+ let trackSegments=0,focusSegments=0,start=0,end=0;
+ if(mode==="tracks"){
+  const trail=byId("trail").value,begin=trail==="all"?0:lowerFrame(Math.max(0,times[frame]-Number(trail)));
+  start=s.tracks.ends[begin];end=s.tracks.ends[frame];trackSegments=end-start;
+  r.draw(s.tracks.layer,Number(byId("trackOpacity").value),1,start*2,trackSegments*2);
+ }
+ r.draw(s.pointLayer,mode==="points"?.90:.65,Number(byId("pointSize").value));
+ if(mode==="tracks"&&focus>=0){focusSegments=focusLayer(s,start,end);r.draw(s.focusLayer,1,1);const p=s.current.positions.subarray(focus*3,focus*3+3);r.update(s.focusPoint,p,constantColors(1,207,42,170));r.draw(s.focusPoint,1,6);}
+ drawRecords[caseName]={drawnPointCount:s.pointLayer.count,trackSegments,focusSegments,particleTrackLineVertices:trackSegments*2,geometryVisible,geometryVertices:geometryVisible?s.wireLayer.count:0};drawOverlay(s);
+}
+function render(){byId("timeline").value=frame;byId("timeLabel").textContent=`保存時刻 ${times[frame].toFixed(0)} µs (${frame+1}/${times.length})`;for(const c of cases)renderCase(c);}
+function pause(){playing=false;lastWall=null;byId("play").textContent="▶ 再生";}
+function setFrame(index){frame=Math.max(0,Math.min(times.length-1,Math.round(index)));playTime=times[frame];render();}
+function reset(){camera.yaw=.65;camera.pitch=.45;camera.zoom=1;camera.center=[0,0,65];camera.pan=[0,0];projection="3d";syncProjection();render();}
+function syncProjection(){for(const button of document.querySelectorAll("[data-projection]"))button.classList.toggle("selected",button.dataset.projection===projection);}
+function controls(){
+ byId("play").onclick=()=>{playing=!playing;lastWall=null;byId("play").textContent=playing?"⏸ 一時停止":"▶ 再生";};
+ byId("timeline").max=times.length-1;byId("timeline").oninput=e=>{pause();setFrame(Number(e.target.value));};
+ byId("previous").onclick=()=>{pause();setFrame(frame-1);};byId("next").onclick=()=>{pause();setFrame(frame+1);};
+ byId("geometry").onchange=render;byId("pointSize").oninput=render;
+ byId("overview").onclick=reset;
+ byId("sourceZoom").onclick=()=>{camera.center=[...meta.source_center_xyz_mm];camera.zoom=14;camera.pan=[0,0];render();};
+ byId("waferZoom").onclick=()=>{camera.center=[0,0,22];camera.zoom=1.45;camera.pan=[0,0];projection="xy";syncProjection();render();};
+ for(const button of document.querySelectorAll("[data-projection]"))button.onclick=()=>{projection=button.dataset.projection;syncProjection();render();};
+ byId("horizon").onchange=()=>{if(times[frame]>Number(byId("horizon").value))setFrame(timeFrame(Number(byId("horizon").value)));};
+ if(mode==="tracks"){
+  byId("trackControls").hidden=false;byId("colorMeaning").hidden=false;for(const x of document.querySelectorAll(".trackLegend"))x.hidden=false;
+  byId("focusId").innerHTML='<option value="-1">強調なし</option>'+sampleIds.map((id,i)=>`<option value="${i}">ID ${id}</option>`).join("");byId("focusId").value="0";
+  byId("focusId").onchange=e=>{focus=Number(e.target.value);render();};byId("trail").onchange=render;byId("trackOpacity").oninput=render;
+  byId("fullTracks").onclick=()=>{pause();byId("trail").value="all";setFrame(timeFrame(2000));};
+ }
+ for(const c of cases){const canvas=scenes[c].renderer.canvas;let drag=null;
+  canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);};canvas.onpointerup=()=>drag=null;canvas.onpointercancel=()=>drag=null;
+  canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(e.shiftKey){camera.pan[0]+=2*dx/canvas.clientWidth;camera.pan[1]-=2*dy/canvas.clientHeight;}else{projection="3d";camera.yaw+=dx*.008;camera.pitch=Math.max(-1.4,Math.min(1.4,camera.pitch+dy*.008));syncProjection();}drag=[e.clientX,e.clientY];render();};
+  canvas.addEventListener("wheel",e=>{e.preventDefault();camera.zoom=Math.max(.3,Math.min(80,camera.zoom*Math.exp(-e.deltaY*.001)));render();},{passive:false});
+ }
+ window.addEventListener("resize",render);
+}
+function animate(wall){
+ if(playing){if(lastWall!==null){playTime+=(wall-lastWall)/1000*Number(byId("speed").value);const horizon=Number(byId("horizon").value);if(playTime>horizon){if(byId("loop").checked)playTime=0;else{playTime=horizon;pause();}}const next=timeFrame(playTime);if(next!==frame){frame=next;render();}}lastWall=wall;}
+ requestAnimationFrame(animate);
+}
+async function init(){
+ if(!window.DecompressionStream)throw Error("gzip展開APIが必要です。Chrome / Edgeで開いてください。");
+ const wire=await unpack(raw.wire);
+ for(const c of cases){byId("loading").textContent=`ケース${c}の保存データを読み込み中…`;const data={};for(const [name,spec]of Object.entries(raw.cases[c]))data[name]=await unpack(spec);
+  const renderer=makeRenderer(c),gl=renderer.gl;
+  const s={data,renderer,sceneFrame:-1,wireLayer:renderer.layer(wire,constantColors(wire.length/3,111,128,147),gl.LINES),pointLayer:renderer.layer(new Float32Array(0),new Uint8Array(0),gl.POINTS),focusLayer:renderer.layer(new Float32Array(0),new Uint8Array(0),gl.LINES),focusPoint:renderer.layer(new Float32Array(0),new Uint8Array(0),gl.POINTS)};
+  if(mode==="tracks")s.tracks=buildTracks(data,renderer);scenes[c]=s;
+ }
+ byId("payload").remove();byId("loading").hidden=true;byId("app").hidden=false;
+ byId("heading").textContent=mode==="points"?"全50,000粒子の3Dアニメーション（軌道線なし）":"2,000粒子の3D軌道（回転・時間幅・注目ID）";
+ document.title=byId("heading").textContent;
+ byId("description").textContent=mode==="points"?"A/P各50,000 IDを全保存時刻で間引かず表示。停止・流出の記録点も残します。":"A/P共通の固定2,000 IDを、元の50,000粒子計算から表示。物理条件・粒子計算は変更していません。";
+ byId("modeMeaning").textContent=mode==="points"?"粒子軌道の線は一切描きません。灰色の線はチャンバー形状です。初期スポットで点が重なることと、粒子数の間引きは異なります。":"線は連続するactive保存位置を結ぶ表示です。wall eventをまたぐ線分・欠測・停止後を分断し、未保存のBrownian経路や反射は復元しません。";
+ controls();if(mode==="tracks")frame=timeFrame(250);playTime=times[frame];render();byId("status").textContent="読込完了・オフライン表示";
+ window.viewerQA={ready:true,getSnapshot:()=>({ready:true,mode,frameIndex:frame,time_us:times[frame],selectedCount:count,playing,projection,camera:JSON.parse(JSON.stringify(camera)),cases:JSON.parse(JSON.stringify(drawRecords)),coverage:JSON.parse(JSON.stringify(coverageRecords)),sampleIds:mode==="tracks"?[...sampleIds]:null}),setFrame:index=>{pause();setFrame(index);},checkPointIDs:()=>Object.fromEntries(cases.map(c=>[c,{count:scenes[c].drawIds.length,unique:new Set(scenes[c].drawIds).size,min:Math.min(...scenes[c].drawIds),max:Math.max(...scenes[c].drawIds)}])),rendererInfo:()=>Object.fromEntries(cases.map(c=>{const gl=scenes[c].renderer.gl,ext=gl.getExtension("WEBGL_debug_renderer_info");return[c,ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)];}))};
+ if(location.hash==="#play"){playing=true;byId("play").textContent="⏸ 一時停止";}requestAnimationFrame(animate);
+}
+init().catch(e=>{error("表示を開始できません: "+e.message);window.viewerQA={ready:false,error:e.message};console.error(e);});
+</script>
+</html>

@@ -80,14 +80,13 @@ def _own_fields(root: Path) -> Path:
             [[x, y, 1, identifier, 1 + 100 * x, 0] for identifier, x, y in nodes]
         )
     config = {
-        "format_version": 4,
+        "format_version": 5,
         "provider": "csv",
         "source": {
             "vertices_path": "vertices.csv",
             "triangles_path": "triangles.csv",
             "quadrilaterals_path": "quads.csv",
             "boundary_edges_path": "edges.csv",
-            "field_values_path": "fields.csv",
             "field_columns_path": "columns.csv",
         },
         "domain": {
@@ -118,6 +117,7 @@ def _own_fields(root: Path) -> Path:
                     "input_unit": "V/m",
                     "scale": 1.0,
                     "offset": 0.0,
+                    "snapshots": [{"time_s": None, "values_path": "fields.csv"}],
                     "axis_transform": None,
                     "producer_record": {
                         "producer": "installed analytic CSV example",
@@ -281,6 +281,38 @@ def _clients_without_case(root: Path) -> dict[str, object]:
     return {"summary": summary["population"], "view": report}
 
 
+def _temporal_csv_case(root: Path) -> None:
+    """Use editable caller snapshots, preserving a non-grid knot and analytic hit."""
+    editable = root / "xy-time-field"
+    mapping = editable / "field-mapping.yaml"
+    document = yaml.safe_load(mapping.read_text(encoding="utf-8"))
+    document["fields"]["mappings"][0]["snapshots"][1]["time_s"] = 0.0073
+    mapping.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
+    middle = editable / "field-input/values-0001.csv"
+    with middle.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.reader(stream))
+    for row in rows:
+        row[-2] = "3650.0"
+    with middle.open("w", encoding="utf-8", newline="") as stream:
+        csv.writer(stream).writerows(rows)
+    adapt_from_configuration(mapping, editable / "background")
+    rebuilt = create_from_configuration(editable / "field-recipe.yaml", root / "csv-time")
+    check_case(rebuilt)
+    simulate(rebuilt, root / "csv-time-result")
+    view = open_result(root / "csv-time-result")
+    assert view.manifest_document()["time"]["field_snapshot_splits_s"] == [0.0073]
+    coefficient = 3 * 1.602176634e-19 / 1e-15 * 500000 / 6
+    low, high = 0.0, 0.02
+    for _ in range(64):
+        time = (low + high) / 2
+        if 0.0025 + 0.5 * time + coefficient * time**3 < 0.01:
+            low = time
+        else:
+            high = time
+    assert abs(float(view.read_boundary_events().time_s[0]) - (low + high) / 2) < 3e-11
+    assert view.read_failure_events().particle_id.size == 0
+
+
 def _module_and_console(root: Path, *, allow_console_block: bool) -> dict[str, object]:
     environment = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
     selected = [
@@ -419,6 +451,7 @@ def main() -> None:
         final = open_result(root / "csv-charged-result").read_final()
         original = open_result(root / "rz-charged-result").read_final()
         assert final.position_m.tolist() == original.position_m.tolist()
+        _temporal_csv_case(root)
         evidence = _clients_without_case(root)
         entrypoints = _module_and_console(
             root, allow_console_block=arguments.allow_console_policy_block
@@ -433,6 +466,7 @@ def main() -> None:
         "cache_and_surface": "passed",
         "examples": executed_examples,
         "editable_charged_csv": "import/create/run passed",
+        "editable_temporal_csv": "non-grid knot and analytic time-varying hit verified",
         **evidence,
     }
     arguments.output.parent.mkdir(parents=True, exist_ok=True)

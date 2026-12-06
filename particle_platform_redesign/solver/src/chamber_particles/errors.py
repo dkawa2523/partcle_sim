@@ -11,3 +11,7 @@ class SimulationError(RuntimeError):
 
 class IncompleteResultError(SimulationError):
     """A result has no authoritative completed payload for the operation."""
+
+
+class EngineError(RuntimeError):
+    """Internal preparation/transport failure translated at the public API boundary."""

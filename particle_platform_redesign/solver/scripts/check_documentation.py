@@ -36,6 +36,7 @@ _AUTHORITIES = (
     "particle_platform_redesign/vv_methodology.md",
     "particle_platform_redesign/technical_research.md",
     "particle_platform_redesign/data_quality_assessment.md",
+    "particle_platform_redesign/reviews/foundation_spacetime_design_2026-11-25.md",
     "particle_platform_redesign/solver/README.md",
     "particle_platform_redesign/solver/RELEASE_NOTES.md",
     "particle_platform_redesign/solver/examples/README.md",
@@ -195,8 +196,10 @@ def check_report(app: Path, *, authority_root: Path | None = None) -> list[str]:
     return errors
 
 
-def validate_documentation(root: Path) -> dict[str, object]:
+def validate_documentation(root: Path, *, scope: str = "all") -> dict[str, object]:
     """Validate only maintained authorities; immutable historical evidence is excluded."""
+    if scope not in {"all", "documents", "report"}:
+        raise ValueError("scope must be all, documents or report")
     files = {root / path for path in _AUTHORITIES}
     solver = root / "particle_platform_redesign/solver"
     files.update((solver / "docs").rglob("*.md"))
@@ -207,6 +210,8 @@ def validate_documentation(root: Path) -> dict[str, object]:
     files.update(
         (root / "particle_platform_redesign/solver/src/chamber_particles_tools").rglob("README.md")
     )
+    if scope == "report":
+        files, skills = set(), []
     errors = []
     for path in sorted(files):
         if path.is_file():
@@ -216,13 +221,15 @@ def validate_documentation(root: Path) -> dict[str, object]:
     for skill in skills:
         if skill.is_file():
             errors.extend(check_skill(skill))
-    errors.extend(
-        check_report(
-            root / "particle_platform_redesign/report_app",
-            authority_root=root / "particle_platform_redesign",
+    if scope != "documents":
+        errors.extend(
+            check_report(
+                root / "particle_platform_redesign/report_app",
+                authority_root=root / "particle_platform_redesign",
+            )
         )
-    )
     return {
+        "scope": scope,
         "status": "invalid" if errors else "valid",
         "documents": len(files),
         "skills": len(skills),
@@ -233,8 +240,9 @@ def validate_documentation(root: Path) -> dict[str, object]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3])
+    parser.add_argument("--scope", choices=("all", "documents", "report"), default="all")
     args = parser.parse_args()
-    report = validate_documentation(args.root.resolve())
+    report = validate_documentation(args.root.resolve(), scope=args.scope)
     print(json.dumps(report, ensure_ascii=True, indent=2))
     return int(report["status"] != "valid")
 

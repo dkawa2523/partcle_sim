@@ -21,8 +21,8 @@ from chamber_particles.case_format import (
     read_with_info,
     write,
 )
-from chamber_particles.fields import (
-    RequiredFieldMetadata,
+from chamber_particles.fields.binding import RequiredFieldMetadata
+from chamber_particles.fields.runtime import (
     certify_rz_axis_field_regularity,
     prepare_required_fields,
     rz_axis_accessible,
@@ -42,7 +42,7 @@ from .numerics import (
 )
 
 PREPROCESSOR_FORMAT_VERSION: Final = 2
-PREPROCESSOR_REVISION: Final = "canonical_field_preprocessor_v4"
+PREPROCESSOR_REVISION: Final = "canonical_field_preprocessor_v5"
 FIELD_SEMANTICS_REVISION: Final = "weighted_polynomial_space_linear_time_cache_v3"
 PRODUCER_VERSION: Final = version("chamber-particles")
 

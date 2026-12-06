@@ -26,6 +26,9 @@ def test_check_run_and_inspect_use_the_public_workflow(tmp_path: Path) -> None:
     report = check_payload["report"]
     assert report["case_name"] == "C01"
     assert report["coordinate_system"] == "cartesian_xy"
+    assert report["field_query_coordinate_system"] == "cartesian_xy"
+    assert report["motion_state_components"] == ["x", "y"]
+    assert report["axis_policy"] == "none"
     assert report["planned_memory_bytes"] > 0
     assert report["memory_limit_bytes"] == 128 * 1024 * 1024
 
@@ -83,9 +86,6 @@ def test_result_cli_uses_release_names_and_exact_id_file_with_separate_focus(
     assert reports["export"]["selection"]["selected_particles"] == 1
     assert reports["view"]["focus_particle_id"] == 101
     assert reports["analyze"]["parameters"]["source_names"] == [name]
-    removed = _run_cli("view", output, "-o", tmp_path / "old-alias", "--particle-id", "101")
-    assert removed.returncode == 2
-    assert "unrecognized arguments" in removed.stderr
 
 
 def test_public_cli_failure_is_json_and_exit_two(tmp_path: Path) -> None:

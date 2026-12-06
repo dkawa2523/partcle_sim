@@ -1,0 +1,56 @@
+{
+  "oracle": "outward ballistic annulus: t_hit=2-r0; boundary20; radial scaling to r=2; volume=3*pi; cylinder area=4*pi",
+  "particles": 32,
+  "unique_outlet_events": 32,
+  "failure_events": 0,
+  "max_hit_time_error_s": 8.688605390716475e-13,
+  "max_hit_position_component_error_m": 4.440892098500626e-16,
+  "time_budget_explanation": "2 m length scale * configured geometry_rtol=1e-12 / speed1 m/s; also each error checked against its own emitted event time budget plus float64 roundoff",
+  "max_event_time_budget_s": 1.0244884345271524e-12,
+  "roundoff_budget": 1.1368683772161603e-13,
+  "volume_m3": 9.42477796076938,
+  "surface_area_m2": 12.566370614359172,
+  "result_manifest_sha256": "sha256:29ff301331cbc39e388ad2076c25656ba6512cfa7e1f4883eaa3a5005f1f8152",
+  "verification": {
+    "scope": "all_payload_file_bytes",
+    "content_files": {
+      "context.h5": "sha256:126ec8f4d327cf8f76228b54f44787504e33bbeb1f43341ee9966b8df24f415f",
+      "final.h5": "sha256:1610bd4dd4da66b0830998a7976bfb5852948724dba9b39bae7b9bcbbaf6f721",
+      "segments/epoch-000000.h5": "sha256:b813c3dfcf5cc590e378fd6fed1f92cc2d0f90cd0581267077554b3934bcd764"
+    },
+    "semantics": "SHA-256 checked on the same open handle as each read; no guarantee against concurrent in-place writes."
+  },
+  "case_free_clients": "analyze/export/view/inspect --verify executed while source case directory was renamed, then restored",
+  "not_checked": "interactive browser rendering; numeric payload, mesh and scientific oracle checked",
+  "additional_public_operations": {
+    "angular_expansion": {
+      "parents": 32,
+      "children": 64,
+      "release": "preserve",
+      "weight_meaning": "physical_particle_count",
+      "parent_weight_sum": 9.42477796076938,
+      "child_weight_sum": 9.424777960769378,
+      "output": ".artifacts/xyz_source_public_workflow_20261126/expanded"
+    },
+    "saved_rz_display": {
+      "result_state_dimension": 2,
+      "parents": 1,
+      "static_angles_rad": [
+        0,
+        1.5707963267948966
+      ],
+      "display_points": 2,
+      "mesh_vertices": 48,
+      "mesh_triangles": 96,
+      "result": ".artifacts/rz_saved_path_public_20261126/result",
+      "case_free_clients": "view_result_only and export_result_only succeeded while source case directory absent, then restored"
+    }
+  },
+  "followup_checks": {
+    "analysis_terminal_clock": "window [.5,.75) includes capture at .5 and excludes .75 despite all final.time_s=1; missing capture ledger withholds physical density",
+    "json_documents": "Python reports and published JSON have matching component/selector/bin/window lists",
+    "fixtures": "explicit RZ basis restored at test_field_preprocessor producer; no science oracle thresholds changed",
+    "tests": "112 passed / 17.46 s: analysis publication, result tools, XYZ consumers, field preprocessor",
+    "current_public_summary": ".artifacts/xyz_source_public_workflow_20261126/summary_current.json"
+  }
+}

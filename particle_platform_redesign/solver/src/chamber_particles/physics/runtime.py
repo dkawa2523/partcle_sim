@@ -4,19 +4,25 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import NamedTuple, cast
 
 import numpy as np
 from numba import njit
 from numpy.typing import NDArray
 
+from ..coordinates import (
+    AZIMUTHAL_COEFFICIENT_MAP,
+    rz_primitive_pack_to_xyz_into,
+    rz_primitive_ranges_to_xyz_into,
+)
 from ..numerical_status import (
     INTEGRATOR_ACCURACY_FAILURE,
     NUMERICAL_STATUS_OK,
     PHYSICS_NUMERICAL_FAILURE,
 )
 from .catalog import (
+    PRESCRIBED_ROTATIONAL_LIFT_3D_REVISION,
     AggregateRelativeDriftChargePlan,
     BarnesCollisionlessIonDragPlan,
     ChargePlan,
@@ -37,6 +43,7 @@ from .catalog import (
     QuasistaticSphericalDielectrophoresisPlan,
     RarefiedVorticityLiftPlan,
     RelativeFlowScreenedIonDragPlan,
+    RequiredField,
     SaffmanLiftPlan,
     StokesCunninghamDragPlan,
     TalbotThermophoresisPlan,
@@ -177,13 +184,14 @@ _PROOF_LIFT_RAREFIED = 501
 _PROOF_LIFT_SAFFMAN = 502
 _PROOF_LIFT_PRESCRIBED = 504
 
-PHYSICS_RUNTIME_REVISION = "record_bound_physics_runtime_v26"
+PHYSICS_RUNTIME_REVISION = "record_bound_physics_runtime_v27"
 
 _EMPTY_VECTOR = np.empty((0, 2), dtype=np.float64)
 _EMPTY_BOUND_SCALAR = np.empty(0, dtype=np.float64)
 _EMPTY_BOUND_APPLICABLE = np.empty(0, dtype=np.bool_)
 _EMPTY_BOUND_SCALAR.setflags(write=False)
 _EMPTY_BOUND_APPLICABLE.setflags(write=False)
+_MOTION_LIFT_VECTOR = "@motion_lift_vector"
 
 
 @dataclass(frozen=True, slots=True)
@@ -232,19 +240,21 @@ class PhysicsRuntimeWorkspace:
     incoming_status: UInt8Array
 
     @classmethod
-    def allocate(cls, capacity: int) -> PhysicsRuntimeWorkspace:
+    def allocate(cls, capacity: int, state_dimension: int = 2) -> PhysicsRuntimeWorkspace:
         """Allocate the exact output columns for a bounded slab."""
 
         if capacity < 0:
             raise ValueError("physics workspace capacity must be nonnegative")
+        if state_dimension not in (2, 3):
+            raise ValueError("physics workspace state dimension must be two or three")
         return cls(
-            np.empty((capacity, 2), dtype=np.float64),
+            np.empty((capacity, state_dimension), dtype=np.float64),
             np.empty(capacity, dtype=np.float64),
             np.empty(capacity, dtype=np.float64),
             np.empty(capacity, dtype=np.bool_),
             np.empty(capacity, dtype=np.float64),
-            np.empty((capacity, 2), dtype=np.float64),
-            np.empty((capacity, 2), dtype=np.float64),
+            np.empty((capacity, state_dimension), dtype=np.float64),
+            np.empty((capacity, state_dimension), dtype=np.float64),
             np.empty(capacity, dtype=np.uint8),
             np.empty((capacity, 0), dtype=np.float64),
             np.empty(capacity, dtype=np.uint8),
@@ -558,6 +568,9 @@ class PhysicsRuntime:
     native_context: PhysicsNumericContext
     native_applicability_context: ContinuousApplicabilityContext
     native_acceleration_bound_context: AccelerationBoundContext
+    state_dimension: int
+    stage_primitive_packing: tuple[tuple[str, int, int], ...]
+    primitive_stage_bindings: Int64Array
 
     @property
     def charge_bounds(self) -> _ChargeRuntimeBounds | None:
@@ -649,7 +662,7 @@ class PhysicsRuntime:
     def _sampled_scalar(
         self, sampled_values: Mapping[str, FloatArray], offset: int, count: int
     ) -> FloatArray:
-        for name, start, width in self.primitive_packing:
+        for name, start, width in self.stage_primitive_packing:
             if start == offset and width == 1:
                 value = sampled_values.get(name)
                 if value is None or value.shape != (count, 1):
@@ -664,6 +677,8 @@ class PhysicsRuntime:
         charge_number: FloatArray,
         sampled_values: Mapping[str, FloatArray],
         workspace: PhysicsRuntimeWorkspace | None = None,
+        *,
+        position_m: FloatArray | None = None,
     ) -> PhysicsRuntimeEvaluation:
         """Combine charge, drag, optional lift, and the remaining additive forces."""
 
@@ -673,6 +688,7 @@ class PhysicsRuntime:
             charge_number,
             sampled_values,
             workspace=workspace,
+            position_m=position_m,
         )
         if bool(np.any(numerical_status != NUMERICAL_STATUS_OK)):
             raise PhysicsEvaluationError("combined physics acceleration is not finite")
@@ -686,6 +702,8 @@ class PhysicsRuntime:
         sampled_values: Mapping[str, FloatArray],
         numerical_status: UInt8Array | None = None,
         workspace: PhysicsRuntimeWorkspace | None = None,
+        *,
+        position_m: FloatArray | None = None,
     ) -> tuple[PhysicsRuntimeEvaluation, UInt8Array]:
         """Pack the Python boundary once and enter the one prepared native physics pass."""
 
@@ -693,22 +711,39 @@ class PhysicsRuntime:
         velocity = np.asarray(velocity_m_s, dtype=np.float64)
         charge = np.asarray(charge_number, dtype=np.float64)
         count = int(indices.size)
-        if indices.ndim != 1 or velocity.shape != (count, 2) or charge.shape != (count,):
+        if (
+            indices.ndim != 1
+            or velocity.shape != (count, self.state_dimension)
+            or charge.shape != (count,)
+        ):
             raise PhysicsEvaluationError("physics stage state has an invalid shape")
         if bool((indices < 0).any() or (indices >= self.mass_kg.size).any()):
             raise PhysicsEvaluationError("physics particle indices are outside resident state")
         stage_workspace = (
-            PhysicsRuntimeWorkspace.allocate(count) if workspace is None else workspace
+            PhysicsRuntimeWorkspace.allocate(count, self.state_dimension)
+            if workspace is None
+            else workspace
         )
         evaluation = stage_workspace.evaluation(count)
         values = stage_workspace.primitive_values(
             count, self.native_context.bindings.primitive_rules.size
         )
+        input_values = (
+            np.empty((count, sum(width for _, _, width in self.primitive_packing)))
+            if self.state_dimension == 3
+            else values
+        )
         for name, offset, width in self.primitive_packing:
             value = sampled_values.get(name)
             if value is None or value.shape != (count, width):
                 raise PhysicsEvaluationError(f"sampled field {name!r} has an invalid shape")
-            values[:, offset : offset + width] = value
+            input_values[:, offset : offset + width] = value
+        if self.state_dimension == 3:
+            if position_m is None or position_m.shape != (count, 3):
+                raise PhysicsEvaluationError("XYZ physics requires the actual XYZ stage positions")
+            rz_primitive_pack_to_xyz_into(
+                input_values, position_m, self.primitive_stage_bindings, values
+            )
         error_code = stage_workspace.error_code[:count]
         error_code[:] = _initial_numerical_status(numerical_status, count)
         evaluate_prepared_physics_into(
@@ -734,7 +769,7 @@ class PhysicsRuntime:
             raise PhysicsEvaluationError("physics particle indices are outside resident state")
         count = int(indices.size)
         rate_upper = np.empty(count, dtype=np.float64)
-        target_abs_upper = np.empty((count, 2), dtype=np.float64)
+        target_abs_upper = np.empty((count, self.state_dimension), dtype=np.float64)
         linear_relaxation_abs_bounds_into(
             self.native_acceleration_bound_context, indices, rate_upper, target_abs_upper
         )
@@ -766,13 +801,13 @@ class PhysicsRuntime:
         indices = np.asarray(particle_index, dtype=np.int64)
         velocity = np.asarray(velocity_abs_upper_m_s, dtype=np.float64)
         count = int(indices.size)
-        if indices.ndim != 1 or velocity.shape != (count, 2):
+        if indices.ndim != 1 or velocity.shape != (count, self.state_dimension):
             raise PhysicsEvaluationError("additive acceleration bound state has an invalid shape")
         if bool((indices < 0).any() or (indices >= self.mass_kg.size).any()):
             raise PhysicsEvaluationError("physics particle indices are outside resident state")
         status = _initial_numerical_status(numerical_status, count)
         _validate_bound_velocity(self.native_acceleration_bound_context, velocity, False)
-        result = np.empty((count, 2), dtype=np.float64)
+        result = np.empty((count, self.state_dimension), dtype=np.float64)
         acceleration_abs_upper_into(
             self.native_acceleration_bound_context, indices, velocity, result, status, False
         )
@@ -803,8 +838,8 @@ class PhysicsRuntime:
         count = int(indices.size)
         if (
             indices.ndim != 1
-            or velocity_lower.shape != (count, 2)
-            or velocity_upper.shape != (count, 2)
+            or velocity_lower.shape != (count, self.state_dimension)
+            or velocity_upper.shape != (count, self.state_dimension)
             or charge_lower.shape != (count,)
             or charge_upper.shape != (count,)
         ):
@@ -818,7 +853,7 @@ class PhysicsRuntime:
                 "selected charge-dependent forces have no local acceleration certificate"
             )
         lower, upper = _pack_local_ranges(self, primitive_ranges, count, True)
-        result = np.empty((count, 2), dtype=np.float64)
+        result = np.empty((count, self.state_dimension), dtype=np.float64)
         applicable = np.empty(count, dtype=np.bool_)
         status = np.empty(count, dtype=np.uint8)
         local_additive_acceleration_abs_upper_into(
@@ -864,12 +899,12 @@ class PhysicsRuntime:
         indices = np.asarray(particle_index, dtype=np.int64)
         velocity = np.asarray(velocity_abs_upper_m_s, dtype=np.float64)
         count = int(indices.size)
-        if indices.ndim != 1 or velocity.shape != (count, 2):
+        if indices.ndim != 1 or velocity.shape != (count, self.state_dimension):
             raise PhysicsEvaluationError("acceleration bound state has an invalid shape")
         if bool((indices < 0).any() or (indices >= self.mass_kg.size).any()):
             raise PhysicsEvaluationError("physics particle indices are outside resident state")
         _validate_bound_velocity(self.native_acceleration_bound_context, velocity, True)
-        result = np.empty((count, 2), dtype=np.float64)
+        result = np.empty((count, self.state_dimension), dtype=np.float64)
         status = _initial_numerical_status(numerical_status, count)
         acceleration_abs_upper_into(
             self.native_acceleration_bound_context, indices, velocity, result, status, True
@@ -901,7 +936,7 @@ class PhysicsRuntime:
         indices = np.asarray(particle_index, dtype=np.int64)
         velocity = np.asarray(velocity_abs_upper_m_s, dtype=np.float64)
         count = int(indices.size)
-        if indices.ndim != 1 or velocity.shape != (count, 2):
+        if indices.ndim != 1 or velocity.shape != (count, self.state_dimension):
             raise PhysicsEvaluationError("continuous applicability state has an invalid shape")
         if bool((indices < 0).any() or (indices >= self.mass_kg.size).any()):
             raise PhysicsEvaluationError(
@@ -981,8 +1016,8 @@ class PhysicsRuntime:
         count = int(indices.size)
         if (
             indices.ndim != 1
-            or velocity_lower.shape != (count, 2)
-            or velocity_upper.shape != (count, 2)
+            or velocity_lower.shape != (count, self.state_dimension)
+            or velocity_upper.shape != (count, self.state_dimension)
             or charge_lower.shape != (count,)
             or charge_upper.shape != (count,)
         ):
@@ -1083,7 +1118,11 @@ class PhysicsRuntime:
                 total += int(self.lift_bounds.shear_reynolds_upper.nbytes)
         if self.constant_acceleration_m_s2 is not None:
             total += int(self.constant_acceleration_m_s2.nbytes)
-        return total + int(self.native_context.bindings.primitive_rules.nbytes)
+        return (
+            total
+            + int(self.native_context.bindings.primitive_rules.nbytes)
+            + int(self.primitive_stage_bindings.nbytes)
+        )
 
 
 def _validate_bound_velocity(
@@ -1106,11 +1145,13 @@ def linear_relaxation_abs_bounds_into(
     """Copy prepared coefficients into caller-owned filled-prefix columns."""
 
     for row in range(indices.size):
-        rate_upper[row], target_upper[row, 0], target_upper[row, 1] = 0.0, 0.0, 0.0
+        rate_upper[row] = 0.0
+        for component in range(target_upper.shape[1]):
+            target_upper[row, component] = 0.0
         if context.drag_rate_upper_s_inv.size:
             rate_upper[row] = context.drag_rate_upper_s_inv[indices[row]]
-            target_upper[row, 0] = context.drag_target_abs_upper_m_s[0]
-            target_upper[row, 1] = context.drag_target_abs_upper_m_s[1]
+            for component in range(target_upper.shape[1]):
+                target_upper[row, component] = context.drag_target_abs_upper_m_s[component]
 
 
 @njit(cache=True, fastmath=False, error_model="numpy")
@@ -1126,6 +1167,11 @@ def acceleration_abs_upper_into(
 
     for row in range(indices.size):
         particle = indices[row]
+        if result.shape[1] == 3:
+            _xyz_acceleration_bound_row(
+                context, particle, velocity, row, result, status, include_drag
+            )
+            continue
         value_x = context.external_abs_upper_m_s2[particle, 0]
         value_y = context.external_abs_upper_m_s2[particle, 1]
         if context.lift_rate_upper_s_inv.size:
@@ -1158,6 +1204,43 @@ def acceleration_abs_upper_into(
         result[row, 0], result[row, 1], status[row] = _finish_acceleration_bound_row(
             value_x, value_y, status[row]
         )
+
+
+@njit(cache=True, fastmath=False, error_model="numpy")
+def _xyz_acceleration_bound_row(
+    context: AccelerationBoundContext,
+    particle: int,
+    velocity: FloatArray,
+    row: int,
+    result: FloatArray,
+    status: UInt8Array,
+    include_drag: bool,
+) -> None:
+    """Three-component envelope; a cross force is bounded by rate times slip norm."""
+    lift_upper = 0.0
+    if context.lift_rate_upper_s_inv.size:
+        slip_norm = 0.0
+        for component in range(3):
+            slip_upper = np.nextafter(
+                context.lift_target_abs_upper_m_s[component] + velocity[row, component], np.inf
+            )
+            slip_norm = np.nextafter(math.hypot(slip_norm, slip_upper), np.inf)
+        lift_upper = _local_nonnegative_upper(context.lift_rate_upper_s_inv[particle] * slip_norm)
+    for component in range(3):
+        value = context.external_abs_upper_m_s2[particle, component]
+        if context.lift_rate_upper_s_inv.size:
+            value = np.nextafter(value + lift_upper, np.inf)
+        if include_drag and context.drag_rate_upper_s_inv.size:
+            slip = np.nextafter(
+                context.drag_target_abs_upper_m_s[component] + velocity[row, component], np.inf
+            )
+            value = np.nextafter(
+                value + _local_nonnegative_upper(context.drag_rate_upper_s_inv[particle] * slip),
+                np.inf,
+            )
+        if not math.isfinite(value) or value < 0.0:
+            status[row] = PHYSICS_NUMERICAL_FAILURE
+        result[row, component] = 0.0 if status[row] != NUMERICAL_STATUS_OK else value
 
 
 @njit(cache=True, fastmath=False, error_model="numpy")
@@ -1452,8 +1535,15 @@ def _pack_local_ranges(
     )
     lower = np.zeros((count, bindings.primitive_rules.size), dtype=np.float64)
     upper = np.zeros_like(lower)
+    input_lower = (
+        np.zeros((count, sum(width for _, _, width in runtime.primitive_packing)))
+        if runtime.state_dimension == 3
+        else lower
+    )
+    input_upper = np.zeros_like(input_lower) if runtime.state_dimension == 3 else upper
+    stage_offsets = {name: offset for name, offset, _ in runtime.stage_primitive_packing}
     for name, offset, width in runtime.primitive_packing:
-        if offset in required:
+        if stage_offsets[name] in required:
             value = ranges.get(name)
             if value is None:
                 raise PhysicsEvaluationError(f"local primitive range {name!r} is missing")
@@ -1463,7 +1553,14 @@ def _pack_local_ranges(
             )
             if lo.shape != (count, width) or hi.shape != (count, width):
                 raise PhysicsEvaluationError(f"local primitive range {name!r} has an invalid shape")
-            lower[:, offset : offset + width], upper[:, offset : offset + width] = lo, hi
+            input_lower[:, offset : offset + width], input_upper[:, offset : offset + width] = (
+                lo,
+                hi,
+            )
+    if runtime.state_dimension == 3:
+        rz_primitive_ranges_to_xyz_into(
+            input_lower, input_upper, runtime.primitive_stage_bindings, lower, upper
+        )
     return lower, upper
 
 
@@ -1518,18 +1615,42 @@ def _local_relative_speed_row(
     velocity_lower: FloatArray,
     velocity_upper: FloatArray,
 ) -> tuple[float, bool]:
-    target_x_lo, target_x_hi = _local_scalar_range_row(lower, upper, row, offset, False)
-    target_y_lo, target_y_hi = _local_scalar_range_row(lower, upper, row, offset + 1, False)
-    component_x = np.nextafter(
-        max(abs(velocity_lower[row, 0] - target_x_hi), abs(velocity_upper[row, 0] - target_x_lo)),
+    component_x = _local_relative_component_row(
+        lower, upper, row, offset, velocity_lower, velocity_upper, 0
+    )
+    component_y = _local_relative_component_row(
+        lower, upper, row, offset, velocity_lower, velocity_upper, 1
+    )
+    speed = math.hypot(component_x, component_y)
+    numerical = math.isfinite(component_x) and math.isfinite(component_y)
+    if velocity_lower.shape[1] == 3:
+        component_z = _local_relative_component_row(
+            lower, upper, row, offset, velocity_lower, velocity_upper, 2
+        )
+        speed = np.nextafter(math.hypot(speed, component_z), np.inf)
+        numerical = numerical and math.isfinite(component_z)
+    speed = _local_nonnegative_upper(speed)
+    return speed, numerical and math.isfinite(speed)
+
+
+@njit(cache=True, fastmath=False, error_model="numpy")
+def _local_relative_component_row(
+    lower: FloatArray,
+    upper: FloatArray,
+    row: int,
+    offset: int,
+    velocity_lower: FloatArray,
+    velocity_upper: FloatArray,
+    component: int,
+) -> float:
+    target_lo, target_hi = _local_scalar_range_row(lower, upper, row, offset + component, False)
+    return np.nextafter(
+        max(
+            abs(velocity_lower[row, component] - target_hi),
+            abs(velocity_upper[row, component] - target_lo),
+        ),
         np.inf,
     )
-    component_y = np.nextafter(
-        max(abs(velocity_lower[row, 1] - target_y_hi), abs(velocity_upper[row, 1] - target_y_lo)),
-        np.inf,
-    )
-    speed = _local_nonnegative_upper(np.hypot(component_x, component_y))
-    return speed, math.isfinite(component_x) and math.isfinite(component_y) and math.isfinite(speed)
 
 
 @njit(cache=True, fastmath=False, error_model="numpy")
@@ -1962,15 +2083,19 @@ def _local_state_box_is_finite(
     charge_lower: FloatArray,
     charge_upper: FloatArray,
 ) -> bool:
-    return (
-        _continuous_velocity_is_finite(velocity_lower[row, 0], velocity_lower[row, 1])
-        and _continuous_velocity_is_finite(velocity_upper[row, 0], velocity_upper[row, 1])
-        and velocity_lower[row, 0] <= velocity_upper[row, 0]
-        and velocity_lower[row, 1] <= velocity_upper[row, 1]
-        and math.isfinite(charge_lower[row])
+    valid = (
+        math.isfinite(charge_lower[row])
         and math.isfinite(charge_upper[row])
         and charge_lower[row] <= charge_upper[row]
     )
+    for component in range(velocity_lower.shape[1]):
+        valid = (
+            valid
+            and math.isfinite(velocity_lower[row, component])
+            and math.isfinite(velocity_upper[row, component])
+            and velocity_lower[row, component] <= velocity_upper[row, component]
+        )
+    return valid
 
 
 @njit(cache=True, fastmath=False, error_model="numpy")
@@ -2138,12 +2263,64 @@ def local_additive_acceleration_abs_upper_into(
     applicable: BoolArray,
     status: UInt8Array,
 ) -> None:
-    """Enclose available local boxes using the one prepared model composition."""
-
+    """Select the closed planar or Cartesian certificate for the actual motion width."""
     if not bounds.local_available:
         raise PhysicsEvaluationError(
             "selected charge-dependent forces have no local acceleration certificate"
         )
+    if result.shape[1] == 3:
+        for row in range(indices.size):
+            _local_xyz_additive_bound_row(
+                context,
+                bounds,
+                indices[row],
+                row,
+                velocity_lower,
+                velocity_upper,
+                charge_lower,
+                charge_upper,
+                lower,
+                upper,
+                available,
+                result,
+                applicable,
+                status,
+            )
+        return
+    _local_planar_additive_acceleration_abs_upper_into(
+        context,
+        bounds,
+        indices,
+        velocity_lower,
+        velocity_upper,
+        charge_lower,
+        charge_upper,
+        lower,
+        upper,
+        available,
+        result,
+        applicable,
+        status,
+    )
+
+
+@njit(cache=True, fastmath=False, error_model="numpy")
+def _local_planar_additive_acceleration_abs_upper_into(
+    context: PhysicsNumericContext,
+    bounds: AccelerationBoundContext,
+    indices: Int64Array,
+    velocity_lower: FloatArray,
+    velocity_upper: FloatArray,
+    charge_lower: FloatArray,
+    charge_upper: FloatArray,
+    lower: FloatArray,
+    upper: FloatArray,
+    available: BoolArray,
+    result: FloatArray,
+    applicable: BoolArray,
+    status: UInt8Array,
+) -> None:
+    """The existing signed XY/RZ enclosure with its original arithmetic order."""
     for row in range(indices.size):
         result[row, 0], result[row, 1] = 0.0, 0.0
         applicable[row], status[row] = False, CONTINUOUS_APPLICABILITY_OK
@@ -2203,6 +2380,72 @@ def local_additive_acceleration_abs_upper_into(
             status[row] = CONTINUOUS_APPLICABILITY_NUMERICAL_FAILURE
             x_hi, y_hi = 0.0, 0.0
         result[row, 0], result[row, 1], applicable[row] = x_hi, y_hi, verdict and numerical
+
+
+@njit(cache=True, fastmath=False, error_model="numpy")
+def _local_xyz_additive_bound_row(
+    context: PhysicsNumericContext,
+    bounds: AccelerationBoundContext,
+    particle: int,
+    row: int,
+    velocity_lower: FloatArray,
+    velocity_upper: FloatArray,
+    charge_lower: FloatArray,
+    charge_upper: FloatArray,
+    lower: FloatArray,
+    upper: FloatArray,
+    available: BoolArray,
+    result: FloatArray,
+    applicable: BoolArray,
+    status: UInt8Array,
+) -> None:
+    """Local XYZ enclosure over supported force families, with all axes accounted."""
+    for component in range(3):
+        result[row, component] = 0.0
+    applicable[row], status[row] = False, CONTINUOUS_APPLICABILITY_OK
+    if not available[row]:
+        return
+    if context.bindings.ion_drag_inputs.code == ION_DRAG_RELATIVE_FLOW_SCREENED:
+        raise PhysicsEvaluationError("screened kinetic ion drag has no XYZ local certificate")
+    numerical = _local_state_box_is_finite(
+        row, velocity_lower, velocity_upper, charge_lower, charge_upper
+    )
+    lift_upper = 0.0
+    if bounds.lift_rate_upper_s_inv.size:
+        slip_upper = 0.0
+        for component in range(3):
+            value = max(abs(velocity_lower[row, component]), abs(velocity_upper[row, component]))
+            slip_upper = np.nextafter(
+                math.hypot(
+                    slip_upper,
+                    np.nextafter(value + bounds.lift_target_abs_upper_m_s[component], np.inf),
+                ),
+                np.inf,
+            )
+        lift_upper = _local_nonnegative_upper(bounds.lift_rate_upper_s_inv[particle] * slip_upper)
+    for component in range(3):
+        value = bounds.local_base_abs_upper_m_s2[particle, component]
+        if context.bindings.electric_enabled:
+            offset = context.bindings.electric_field + component
+            lo, hi = _local_scalar_range_row(lower, upper, row, offset, False)
+            field_upper = _local_nonnegative_upper(max(abs(lo), abs(hi)))
+            charge_upper_abs = min(
+                _local_nonnegative_upper(max(abs(charge_lower[row]), abs(charge_upper[row]))),
+                context.bindings.electric_maximum_abs_charge,
+            )
+            electric = _local_nonnegative_upper(
+                charge_upper_abs * ELEMENTARY_CHARGE_C * field_upper / context.mass_kg[particle]
+            )
+            value = np.nextafter(value + electric, np.inf)
+        if bounds.lift_rate_upper_s_inv.size:
+            value = np.nextafter(value + lift_upper, np.inf)
+        numerical = numerical and math.isfinite(value) and value >= 0.0
+        result[row, component] = value
+    applicable[row] = numerical
+    if not numerical:
+        status[row] = CONTINUOUS_APPLICABILITY_NUMERICAL_FAILURE
+        for component in range(3):
+            result[row, component] = 0.0
 
 
 def _prepare_primitive_ranges(
@@ -2359,8 +2602,34 @@ def prepare_physics_runtime(
         localizable_external_base.setflags(write=False)
     if constant is not None:
         constant.setflags(write=False)
+    packing, stage_packing, stage_map, stage_plan = _prepare_stage_primitive_layout(plan)
+    applicability_bounds = (
+        drag_bounds,
+        charge_bounds,
+        thermophoresis_bounds,
+        ion_drag_bounds,
+        lift_bounds,
+    )
+    if plan.state_dimension == 3:
+        (
+            drag_bounds,
+            charge_bounds,
+            thermophoresis_bounds,
+            ion_drag_bounds,
+            lift_bounds,
+            external,
+            localizable_external_base,
+        ) = _map_xyz_prepared_bounds(
+            drag_bounds,
+            charge_bounds,
+            thermophoresis_bounds,
+            ion_drag_bounds,
+            lift_bounds,
+            external,
+            localizable_external_base,
+        )
     stage_bindings, local_applicability_offsets, local_additive_offsets = (
-        _prepare_physics_stage_bindings(plan, charge_bounds)
+        _prepare_physics_stage_bindings(stage_plan, charge_bounds)
     )
     native_context = PhysicsNumericContext(
         mass_kg,
@@ -2374,11 +2643,7 @@ def prepare_physics_runtime(
     native_applicability_context = _prepare_continuous_applicability_context(
         native_context,
         plan,
-        drag_bounds,
-        charge_bounds,
-        thermophoresis_bounds,
-        ion_drag_bounds,
-        lift_bounds,
+        *applicability_bounds,
     )
     native_acceleration_bound_context = AccelerationBoundContext(
         external,
@@ -2389,14 +2654,8 @@ def prepare_physics_runtime(
         _EMPTY_BOUND_SCALAR if lift_bounds is None else lift_bounds.coupling_rate_abs_upper_s_inv,
         _EMPTY_BOUND_SCALAR if lift_bounds is None else lift_bounds.gas_velocity_abs_upper_m_s,
     )
-    packing: list[tuple[str, int, int]] = []
-    offset = 0
-    for item in plan.required_fields:
-        width = len(item.components)
-        packing.append((item.name, offset, width))
-        offset += width
     return PhysicsRuntime(
-        tuple(packing),
+        packing,
         mass_kg,
         drag_diameter_m,
         electrostatic_radius_m,
@@ -2417,6 +2676,139 @@ def prepare_physics_runtime(
         native_context,
         native_applicability_context,
         native_acceleration_bound_context,
+        plan.state_dimension,
+        stage_packing,
+        stage_map,
+    )
+
+
+def _map_xyz_prepared_bounds(
+    drag_bounds: _DragBounds | None,
+    charge_bounds: _ChargeRuntimeBounds | None,
+    thermophoresis_bounds: _ThermophoresisRuntimeBounds | None,
+    ion_drag_bounds: _IonDragRuntimeBounds | None,
+    lift_bounds: _LiftRuntimeBounds | None,
+    external: FloatArray,
+    localizable_external_base: FloatArray | None,
+) -> tuple[
+    _DragBounds | None,
+    _ChargeRuntimeBounds | None,
+    _ThermophoresisRuntimeBounds | None,
+    _IonDragRuntimeBounds | None,
+    _LiftRuntimeBounds | None,
+    FloatArray,
+    FloatArray | None,
+]:
+    """Map existing RZ envelope facts into all three physical Cartesian components."""
+    if drag_bounds is not None:
+        drag_bounds = replace(
+            drag_bounds,
+            target_velocity_abs_upper_m_s=_xyz_abs_envelope(
+                drag_bounds.target_velocity_abs_upper_m_s
+            ),
+        )
+    if isinstance(charge_bounds, _OmlRuntimeBounds):
+        charge_bounds = replace(
+            charge_bounds,
+            positive_ion_velocity_abs_upper_m_s=_xyz_abs_envelope(
+                charge_bounds.positive_ion_velocity_abs_upper_m_s
+            ),
+        )
+    elif isinstance(charge_bounds, _AggregateChargeRuntimeBounds):
+        charge_bounds = replace(
+            charge_bounds,
+            positive_ion_velocity_abs_upper_m_s=_xyz_abs_envelope(
+                charge_bounds.positive_ion_velocity_abs_upper_m_s
+            ),
+            negative_ion_velocity_abs_upper_m_s=_xyz_abs_envelope(
+                charge_bounds.negative_ion_velocity_abs_upper_m_s
+            ),
+        )
+    if isinstance(thermophoresis_bounds, _WaldmannGallisBounds):
+        thermophoresis_bounds = replace(
+            thermophoresis_bounds,
+            gas_velocity_abs_upper_m_s=_xyz_abs_envelope(
+                thermophoresis_bounds.gas_velocity_abs_upper_m_s
+            ),
+        )
+    if ion_drag_bounds is not None:
+        ion_drag_bounds = replace(
+            ion_drag_bounds,
+            positive_ion_velocity_abs_upper_m_s=_xyz_abs_envelope(
+                ion_drag_bounds.positive_ion_velocity_abs_upper_m_s
+            ),
+        )
+    if lift_bounds is not None:
+        lift_bounds = replace(
+            lift_bounds,
+            gas_velocity_abs_upper_m_s=_xyz_abs_envelope(lift_bounds.gas_velocity_abs_upper_m_s),
+        )
+    external = _xyz_abs_envelope(external)
+    if localizable_external_base is not None:
+        localizable_external_base = _xyz_abs_envelope(localizable_external_base)
+    return (
+        drag_bounds,
+        charge_bounds,
+        thermophoresis_bounds,
+        ion_drag_bounds,
+        lift_bounds,
+        external,
+        localizable_external_base,
+    )
+
+
+def _xyz_abs_envelope(rz: FloatArray) -> FloatArray:
+    """Rotate a nonnegative RZ component envelope over the full azimuth."""
+    if rz.size == 0:
+        return rz
+    result = np.stack((rz[..., 0], rz[..., 0], rz[..., 1]), axis=-1)
+    result.setflags(write=False)
+    return result
+
+
+def _prepare_stage_primitive_layout(
+    plan: PhysicsPlan,
+) -> tuple[
+    tuple[tuple[str, int, int], ...], tuple[tuple[str, int, int], ...], Int64Array, PhysicsPlan
+]:
+    """Resolve the two actual packs; no field sampler or runtime registry is added."""
+    input_packing: list[tuple[str, int, int]] = []
+    stage_packing: list[tuple[str, int, int]] = []
+    bindings: list[tuple[int, int, int]] = []
+    requirements = []
+    input_offset = stage_offset = 0
+    for item in plan.required_fields:
+        width = len(item.components)
+        vector_xyz = plan.state_dimension == 3 and width == 2
+        stage_width = 3 if vector_xyz else width
+        input_packing.append((item.name, input_offset, width))
+        stage_packing.append((item.name, stage_offset, stage_width))
+        bindings.append((input_offset, stage_offset, width))
+        requirements.append(
+            replace(item, components=("x", "y", "z"), stored_basis="cartesian_xyz")
+            if vector_xyz
+            else item
+        )
+        input_offset += width
+        stage_offset += stage_width
+    if plan.state_dimension == 3 and isinstance(plan.lift, PrescribedRotationalLiftPlan):
+        name = plan.lift.rotation_coefficient_field
+        source_offset = next(offset for field, offset, _ in input_packing if field == name)
+        unit = next(item.unit for item in plan.required_fields if item.name == name)
+        bindings.append((source_offset, stage_offset, AZIMUTHAL_COEFFICIENT_MAP))
+        requirements.append(
+            RequiredField(_MOTION_LIFT_VECTOR, unit, ("x", "y", "z"), "cartesian_xyz")
+        )
+        stage_packing.append((_MOTION_LIFT_VECTOR, stage_offset, 3))
+    table = np.asarray(bindings if plan.state_dimension == 3 else [], dtype=np.int64).reshape(
+        (-1, 3)
+    )
+    table.setflags(write=False)
+    return (
+        tuple(input_packing),
+        tuple(stage_packing),
+        table,
+        replace(plan, required_fields=tuple(requirements)) if plan.state_dimension == 3 else plan,
     )
 
 
@@ -2977,6 +3369,11 @@ def evaluate_continuous_applicability_into(
     for row in range(count):
         particle = particle_index[row]
         vx, vy = velocity_abs_upper_m_s[row, 0], velocity_abs_upper_m_s[row, 1]
+        if velocity_abs_upper_m_s.shape[1] == 3:
+            # RZ speed certificates use a bound on the transverse magnitude,
+            # never a projection of the actual physical stage velocity.
+            vx = np.nextafter(math.hypot(vx, vy) * _LOCAL_BOUND_ROUNDOFF_FACTOR, np.inf)
+            vy = velocity_abs_upper_m_s[row, 2]
         diameter = context.drag_diameter_m[particle]
         drag_app, row_status = _drag_continuous_applicability_row(context.drag, diameter, vx, vy)
         charge_app, charge_status = _charge_continuous_applicability_row(
@@ -3708,7 +4105,7 @@ def _prepare_external_acceleration_bound(
             displaced_volume_m3=displaced_volume_m3,
             gas_density_lower_kg_m3=float(density.lower[0]),
             gas_density_upper_kg_m3=float(density.upper[0]),
-            gravity_m_s2=gravity.gravity_m_s2,
+            gravity_m_s2=_gravity_rz_components(gravity.gravity_m_s2),
         )
         external = np.nextafter(external + contribution, np.inf)
         proven.add("gravity_buoyancy")
@@ -3730,6 +4127,11 @@ def _prepare_external_acceleration_bound(
     if not bool(np.isfinite(external).all()):
         raise PhysicsEvaluationError("force enclosure contains a non-finite bound")
     return external, proven
+
+
+def _gravity_rz_components(vector: tuple[float, ...]) -> tuple[float, float]:
+    """RZ certificate for the explicitly axial Cartesian XYZ gravity profile."""
+    return (0.0, vector[2]) if len(vector) == 3 else (vector[0], vector[1])
 
 
 def _prepare_localizable_external_base(
@@ -3755,7 +4157,7 @@ def _prepare_localizable_external_base(
             displaced_volume_m3=displaced_volume_m3,
             gas_density_lower_kg_m3=float(density.lower[0]),
             gas_density_upper_kg_m3=float(density.upper[0]),
-            gravity_m_s2=gravity.gravity_m_s2,
+            gravity_m_s2=_gravity_rz_components(gravity.gravity_m_s2),
         )
         result = np.nextafter(result + contribution, np.inf)
     if thermophoresis_acceleration_abs_upper_m_s2 is not None:
@@ -3783,10 +4185,46 @@ def _constant_acceleration(
     charge_number: FloatArray,
     ranges: Mapping[str, PrimitiveRange],
 ) -> FloatArray | None:
+    """Prove a truly Cartesian-constant sum before selecting an exact proposal."""
+    if coordinate_system != "cartesian_xy":
+        if plan.state_dimension != 3 or not _constant_axial_rz_inputs(plan, ranges):
+            return None
+    components = _constant_acceleration_components(
+        plan, count, mass_kg, electrostatic_radius_m, displaced_volume_m3, charge_number, ranges
+    )
+    if components is None or plan.state_dimension == 2:
+        return components
+    result = np.zeros((count, 3), dtype=np.float64)
+    result[:, 2] = components[:, 1]
+    return result
+
+
+def _constant_axial_rz_inputs(plan: PhysicsPlan, ranges: Mapping[str, PrimitiveRange]) -> bool:
+    """A constant nonzero radial field rotates, even when its nodal values agree."""
+    vector_names = []
+    if plan.electric is not None:
+        vector_names.append(plan.electric.electric_field)
+    if plan.dielectrophoresis is not None:
+        vector_names.append(plan.dielectrophoresis.gradient_mean_e_squared_field)
+    for name in vector_names:
+        constant = ranges[name].constant
+        if constant is None or constant[0] != 0.0:
+            return False
+    return True
+
+
+def _constant_acceleration_components(
+    plan: PhysicsPlan,
+    count: int,
+    mass_kg: FloatArray,
+    electrostatic_radius_m: FloatArray,
+    displaced_volume_m3: FloatArray,
+    charge_number: FloatArray,
+    ranges: Mapping[str, PrimitiveRange],
+) -> FloatArray | None:
     if (
         plan.evolves_continuous_state
         or not plan.has_force
-        or coordinate_system != "cartesian_xy"
         or not all(
             model.descriptor.certificates.constant_acceleration for model in plan.selected_models
         )
@@ -3842,7 +4280,7 @@ def _constant_acceleration(
             mass_kg=mass_kg,
             displaced_volume_m3=displaced_volume_m3,
             gas_density_kg_m3=np.full(count, float(density[0]), dtype=np.float64),
-            gravity_m_s2=gravity.gravity_m_s2,
+            gravity_m_s2=_gravity_rz_components(gravity.gravity_m_s2),
         )
         proven.add("gravity_buoyancy")
     if any(model.descriptor.category not in proven for model in plan.selected_models):
@@ -3986,6 +4424,10 @@ def _prepare_applicability_proof_codes(
             ),
             "saffman_unbounded_creeping_shear_v1": (stage.lift_inputs.code, _PROOF_LIFT_SAFFMAN),
             "prescribed_rotational_lift_v1": (LIFT_PRESCRIBED_ROTATIONAL, _PROOF_LIFT_PRESCRIBED),
+            PRESCRIBED_ROTATIONAL_LIFT_3D_REVISION: (
+                LIFT_PRESCRIBED_ROTATIONAL,
+                _PROOF_LIFT_PRESCRIBED,
+            ),
         },
     }
     stage_codes = (
@@ -4117,6 +4559,14 @@ def _prepare_physics_stage_bindings(
         -1 if gravity is None else _primitive_binding(sampled_values, gravity.gas_density_field)
     )
     gravity_vector = (0.0, 0.0) if gravity is None else gravity.gravity_m_s2
+    if plan.state_dimension == 3:
+        gravity_vector = (
+            (0.0, 0.0, 0.0)
+            if gravity is None
+            else (gravity.gravity_m_s2[0], gravity.gravity_m_s2[1], gravity.gravity_m_s2[2])
+        )
+    else:
+        gravity_vector = (gravity_vector[0], gravity_vector[1], 0.0)
     prescribed = _prepare_prescribed_stage_bindings(plan, sampled_values)
     primitive_rules = _freeze_primitive_rules(rules)
     bindings = PhysicsStageBindings(
@@ -4148,6 +4598,7 @@ def _prepare_physics_stage_bindings(
         math.inf
         if electric is None or electric.maximum_abs_charge_number is None
         else electric.maximum_abs_charge_number,
+        sampled_values.get(_MOTION_LIFT_VECTOR, -1),
     )
     return (
         bindings,
@@ -4251,11 +4702,9 @@ def _validate_stage_rows_into(
     for row in range(charge_number.size):
         if status[row] != NUMERICAL_STATUS_OK:
             continue
-        valid = (
-            np.isfinite(charge_number[row])
-            and np.isfinite(velocity_m_s[row, 0])
-            and np.isfinite(velocity_m_s[row, 1])
-        )
+        valid = np.isfinite(charge_number[row])
+        for component in range(velocity_m_s.shape[1]):
+            valid = valid and np.isfinite(velocity_m_s[row, component])
         for column in range(primitive_rules.size):
             value = sampled_values[row, column]
             rule = primitive_rules[column]

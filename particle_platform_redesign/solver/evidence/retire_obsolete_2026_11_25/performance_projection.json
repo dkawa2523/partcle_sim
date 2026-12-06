@@ -1,0 +1,119 @@
+{
+  "queries": {
+    "implementation_work_packages": {
+      "label": "Executed public workflows and distinct current small measurements",
+      "rows": [
+        {
+          "package": "Installed input flow",
+          "capability": "自前static/time CSVからcaseを作成",
+          "deliverable": "Mapping5 + source2/recipe2; cache source identity v5",
+          "gate": "空cwd、13 commands/5例題、non-grid knotとanalytic hitを確認"
+        },
+        {
+          "package": "Reusable results",
+          "capability": "元caseなしで同じResultView/cohortを再利用",
+          "deliverable": "result/context5と選択したanalysis/export/view",
+          "gate": "selection・weight・coverageを維持し、元case移動後のconsumerを実行"
+        },
+        {
+          "package": "Scientific checks",
+          "capability": "独立oracleと現在の公開利用を区別して確認",
+          "deliverable": "最終sourceの1,366 core/scenario pass、168 external pass",
+          "gate": "結果hashは実装identity。解析/OU/event/native小型参照は別の科学的根拠"
+        },
+        {
+          "package": "P06 · 開発用",
+          "capability": "proposal/event/outputとtraced allocation",
+          "deliverable": "N32、8 workloadと別trace/calibration",
+          "gate": "既存event/output条件を確認。throughput閾値・独立精度資格へ合算しない"
+        },
+        {
+          "package": "P09 · 開発用",
+          "capability": "load/prepare/runのOS high-water RSS",
+          "deliverable": "N32、fresh/warm×3scopeの6観測",
+          "gate": "run scope2件のsemantic identity一致。process lifetime RSSとowned planを区別"
+        },
+        {
+          "package": "P10 · 開発用",
+          "capability": "field/event/relaxationのcold/warm JIT",
+          "deliverable": "N32、3scenario×2modeの6観測",
+          "gate": "各同一scenarioのsemantic identity一致。C03閉形式は独立検証"
+        },
+        {
+          "package": "P14 · 開発用",
+          "capability": "regular/P1/Q1、static/time、cross/outputのsmoke",
+          "deliverable": "N64、8行・1repeat",
+          "gate": "revisions/repeat/science-key/core一致。全scale release matrixではない"
+        },
+        {
+          "package": "P14-U · 開発用",
+          "capability": "非一様場・surface release・targetとrefinement",
+          "deliverable": "N32、none/sample2行、別XY/RZ refinement・profile",
+          "gate": "output core一致、probe128rows、RZ軸通過・parity。release完了flag=false"
+        },
+        {
+          "package": "B03 · 開発用",
+          "capability": "XY/RZ inertial stochastic resource/path",
+          "deliverable": "N32、4scenario、base1/max3",
+          "gate": "並進pairのcharge一致、軸restart、scratch確認。OU/ensemble資格は別"
+        },
+        {
+          "package": "P19-L · 開発用",
+          "capability": "global/local applicabilityのsafe cohort",
+          "deliverable": "N32、1pair、各mode1repeatと別profile",
+          "gate": "core一致、failure0。意図的に異なる入力、frames/probes要求なし"
+        },
+        {
+          "package": "Process sample · 開発用",
+          "capability": "同じ入力のworker1/2・sample出力",
+          "deliverable": "N32、64macro、各1回",
+          "gate": "full公開payload一致、known target、failure0/child0。scaling主張なし"
+        }
+      ],
+      "source": {
+        "label": "Current installed workflow and eight measurement families",
+        "scope": "Windows local small runs only. Do not sum workloads/scopes/scenarios as statistical samples. Shared host; no speedup/scaling, causal regression, full-scale release matrix or native/physical qualification.",
+        "files": [
+          {
+            "location": "solver/evidence/retire_obsolete_2026_11_25/verification.json",
+            "availability": "bound_local",
+            "sha256": "sha256:2d4356bbad4017d887d27475e7ea8f73380855a633fb156ec2c4d7d2eae6e257",
+            "execution_source": "d8d8bbf9c02939d6e283fe016244bf4b2c16e342 base + source map 946ebf24f1e921b5de0338af99c800ec3bc977c98c5acd2ef056ab383f663a3f",
+            "scope": "Source/commands/gates and scope"
+          },
+          {
+            "location": "solver/evidence/retire_obsolete_2026_11_25/installed_workflow.json",
+            "availability": "bound_local",
+            "sha256": "sha256:fbcf2188ece0a5eabfdafc49189aedf2bc5c0cd256d8dfa2926b4c03b0cd932b",
+            "execution_source": "d8d8bbf9c02939d6e283fe016244bf4b2c16e342 base + source map 946ebf24f1e921b5de0338af99c800ec3bc977c98c5acd2ef056ab383f663a3f",
+            "scope": "Public input-to-result entrypoints and five editable examples"
+          },
+          {
+            "location": "solver/evidence/retire_obsolete_2026_11_25/performance_summary.json",
+            "availability": "bound_local",
+            "sha256": "sha256:7f5d34e3af17dc82f06a3eff76d549d39bcffe9cc78ae83154b589f9dc36f84b",
+            "execution_source": "d8d8bbf9c02939d6e283fe016244bf4b2c16e342 base + source map 946ebf24f1e921b5de0338af99c800ec3bc977c98c5acd2ef056ab383f663a3f",
+            "scope": "Exact argv, conditions, different observation units, references and report hashes"
+          },
+          {
+            "location": "solver/evidence/retire_obsolete_2026_11_25/performance/execution_source.json",
+            "availability": "bound_local",
+            "sha256": "sha256:aa8145c7808269b4cfbf7f24e7f320eb7eac2f01268048905516e554421cabc8",
+            "execution_source": "d8d8bbf9c02939d6e283fe016244bf4b2c16e342 base + source map 946ebf24f1e921b5de0338af99c800ec3bc977c98c5acd2ef056ab383f663a3f",
+            "scope": "Measurement dependency source map and non-dependency fixture-change note"
+          }
+        ],
+        "evidenceFlow": [
+          {
+            "title": "Inputs, execution, references and generated output",
+            "detail": "All eight current runners use the one engine. Exact commands and each independent formula/target or refinement role remain in the summary. Raw output hashes identify generated reports."
+          },
+          {
+            "title": "Current small measured scope",
+            "detail": "N32 families and N64 matrix smoke; one repeat where applicable. Shared host and separate tracing/profile samples. Timing and RSS are descriptive, not equal-accuracy implementation speedup."
+          }
+        ]
+      }
+    }
+  }
+}

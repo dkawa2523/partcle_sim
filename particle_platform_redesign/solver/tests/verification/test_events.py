@@ -18,7 +18,7 @@ from chamber_particles.events import (
     EVENT_QUERY_INVALID_RANGE,
     EVENT_QUERY_OK,
     EVENT_QUERY_ROW_CAPACITY,
-    EXACT_DEPARTURE_FINITE_CONTACT_SET,
+    EXACT_DEPARTURE_CONTACT_SET,
     EXACT_FAILURE_INDETERMINATE_EVENT,
     EXACT_PATH_LINEAR,
     EXACT_PATH_QUADRATIC,
@@ -54,7 +54,7 @@ from chamber_particles.events import (
     prepare_exact_event_batch,
     resolve_event_budget,
 )
-from chamber_particles.geometry import points_inside_volume, prepare_geometry
+from chamber_particles.geometry.runtime import points_inside_volume, prepare_geometry
 from tests.verification.microcases import materialize_microcase
 
 
@@ -708,7 +708,7 @@ def test_finite_radius_corner_departure_omits_all_certified_start_contacts(
             geometry_rtol=1.0e-12,
             roundoff_ulps=64,
             certified_departing_facet_id=np.asarray(
-                [EXACT_DEPARTURE_FINITE_CONTACT_SET, EXACT_DEPARTURE_FINITE_CONTACT_SET],
+                [EXACT_DEPARTURE_CONTACT_SET, EXACT_DEPARTURE_CONTACT_SET],
                 dtype="<i8",
             ),
         ),
@@ -764,7 +764,7 @@ def test_finite_radius_contact_set_departure_preserves_a_later_adjacent_hit(
             geometry_rtol=1.0e-12,
             roundoff_ulps=64,
             certified_departing_facet_id=np.asarray(
-                [EXACT_DEPARTURE_FINITE_CONTACT_SET],
+                [EXACT_DEPARTURE_CONTACT_SET],
                 dtype="<i8",
             ),
         ),

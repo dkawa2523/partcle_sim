@@ -479,7 +479,8 @@ def test_joint_ou_covariance_and_half_conditioning_match_independent_oracles() -
         assert abs(float(production_residual_scaled[0, 1])) <= 1.0e-15 * residual_scale
 
 
-def test_joint_ou_ensemble_matches_mean_and_full_covariance() -> None:
+@pytest.mark.parametrize("dimension", [2, 3])
+def test_joint_ou_ensemble_matches_mean_and_full_covariance(dimension: int) -> None:
     count = 200_000
     particle_id = np.arange(count, dtype=np.uint64)
     normals = _normal_tensor(
@@ -487,13 +488,14 @@ def test_joint_ou_ensemble_matches_mean_and_full_covariance() -> None:
         seed=741,
         macro_interval=9,
         draw_kind=BROWNIAN_ROOT_NORMAL_STREAM,
+        dimension=dimension,
     )
     rate = np.full(count, 2.3)
     thermal = np.full(count, 0.7)
     duration = np.full(count, 0.4)
-    position0 = np.broadcast_to(np.asarray([0.2, -0.4]), (count, 2))
-    velocity0 = np.broadcast_to(np.asarray([0.8, 0.1]), (count, 2))
-    equilibrium = np.broadcast_to(np.asarray([0.3, -0.2]), (count, 2))
+    position0 = np.broadcast_to(np.asarray([0.2, -0.4, 0.7])[:dimension], (count, dimension))
+    velocity0 = np.broadcast_to(np.asarray([0.8, 0.1, -0.6])[:dimension], (count, dimension))
+    equilibrium = np.broadcast_to(np.asarray([0.3, -0.2, 0.4])[:dimension], (count, dimension))
 
     position, velocity = advance_joint_ou(
         position0,
@@ -518,7 +520,7 @@ def test_joint_ou_ensemble_matches_mean_and_full_covariance() -> None:
         [[variance_x[0], covariance_xv[0]], [covariance_xv[0], variance_v[0]]]
     )
 
-    for component in range(2):
+    for component in range(dimension):
         sample = np.column_stack((position[:, component], velocity[:, component]))
         expected_mean = np.asarray([expected_position[component], expected_velocity[component]])
         standard_error = np.sqrt(np.diag(expected_covariance) / count)
@@ -529,12 +531,26 @@ def test_joint_ou_ensemble_matches_mean_and_full_covariance() -> None:
             rtol=1.5e-2,
             atol=2.0e-4,
         )
-    centered_x = position[:, 0] - expected_position[0]
-    centered_y = position[:, 1] - expected_position[1]
-    assert abs(float(np.corrcoef(centered_x, centered_y)[0, 1])) < 1.5e-2
+    sample = np.concatenate((position - expected_position, velocity - expected_velocity), axis=1)
+    full_covariance = np.kron(expected_covariance, np.eye(dimension))
+    variance_product = np.outer(np.diag(full_covariance), np.diag(full_covariance))
+    covariance_standard_error = np.sqrt((variance_product + full_covariance**2) / count)
+    assert np.all(
+        np.abs(np.cov(sample, rowvar=False, bias=True) - full_covariance)
+        <= 6.0 * covariance_standard_error
+    )
+    if dimension == 3:
+        radius = np.hypot(sample[:, 0], sample[:, 1]) / math.sqrt(variance_x[0])
+        for threshold in (0.5, 1.0, 2.0):
+            expected_cdf = -math.expm1(-0.5 * threshold**2)
+            standard_error = math.sqrt(expected_cdf * (1.0 - expected_cdf) / count)
+            assert abs(float(np.mean(radius <= threshold)) - expected_cdf) <= 6.0 * standard_error
 
 
-def test_conditional_half_split_preserves_parent_and_recovers_independent_children() -> None:
+@pytest.mark.parametrize("dimension", [2, 3])
+def test_conditional_half_split_preserves_parent_and_recovers_independent_children(
+    dimension: int,
+) -> None:
     count = 160_000
     particle_id = np.arange(count, dtype=np.uint64)
     root_normals = _normal_tensor(
@@ -542,6 +558,7 @@ def test_conditional_half_split_preserves_parent_and_recovers_independent_childr
         seed=91,
         macro_interval=12,
         draw_kind=BROWNIAN_ROOT_NORMAL_STREAM,
+        dimension=dimension,
     )
     split_normals = _normal_tensor(
         particle_id,
@@ -550,6 +567,7 @@ def test_conditional_half_split_preserves_parent_and_recovers_independent_childr
         draw_kind=BROWNIAN_SPLIT_NORMAL_STREAM,
         tree_level=0,
         tree_index=0,
+        dimension=dimension,
     )
     rate = np.full(count, 2.3)
     thermal = np.full(count, 0.7)
@@ -569,8 +587,8 @@ def test_conditional_half_split_preserves_parent_and_recovers_independent_childr
 
     half_x, half_xv, half_v = joint_ou_covariance(rate[:1], thermal[:1], duration[:1] / 2.0)
     expected = np.asarray([[half_x[0], half_xv[0]], [half_xv[0], half_v[0]]])
-    left_sample = np.column_stack((left.position_m[:, 0], left.velocity_m_s[:, 0]))
-    right_sample = np.column_stack((right.position_m[:, 0], right.velocity_m_s[:, 0]))
+    left_sample = np.column_stack((left.position_m[:, -1], left.velocity_m_s[:, -1]))
+    right_sample = np.column_stack((right.position_m[:, -1], right.velocity_m_s[:, -1]))
     np.testing.assert_allclose(
         np.cov(left_sample, rowvar=False, bias=True),
         expected,
@@ -839,12 +857,19 @@ def test_native_ou_arithmetic_failure_is_row_local_and_reused_status_is_reset() 
     np.testing.assert_array_equal(velocity.view(np.uint64), 0)
 
 
-def test_zero_noise_or_zero_duration_split_rejects_a_nonzero_parent() -> None:
-    parent = JointOuIncrement(np.array([[0.1, 0.0]]), np.zeros((1, 2)))
+@pytest.mark.parametrize("dimension", [2, 3])
+def test_zero_noise_or_zero_duration_split_rejects_a_nonzero_parent(dimension: int) -> None:
+    position = np.zeros((1, dimension))
+    position[0, -1] = 0.1
+    parent = JointOuIncrement(position, np.zeros_like(position))
     for thermal, duration in ((0.0, 0.4), (0.7, 0.0)):
         with pytest.raises(ValueError):
             split_joint_ou_increment_half(
-                parent, np.ones(1), np.array([thermal]), np.array([duration]), np.zeros((1, 2, 2))
+                parent,
+                np.ones(1),
+                np.array([thermal]),
+                np.array([duration]),
+                np.zeros((1, dimension, 2)),
             )
 
 
@@ -857,9 +882,10 @@ def _normal_tensor(
     draw_kind: int,
     tree_level: int = 0,
     tree_index: int = 0,
+    dimension: int = 2,
 ) -> np.ndarray:
-    result = np.empty((particle_id.size, 2, 2), dtype=np.float64)
-    for component in range(2):
+    result = np.empty((particle_id.size, dimension, 2), dtype=np.float64)
+    for component in range(dimension):
         result[:, component] = brownian_normal_pair_batch(
             seed,
             particle_id,

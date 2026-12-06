@@ -19,14 +19,16 @@ from chamber_particles.case_format import (
     Q1QuadLayout,
     RegularLayout,
 )
-from chamber_particles.fields import (
-    FieldLocationError,
+from chamber_particles.fields.binding import (
     NumericFieldContext,
     NumericFieldRangeWorkspace,
     NumericFieldWorkspace,
-    PreparedFieldSet,
     RequiredFieldMetadata,
-    local_prepared_field_ranges_into,
+)
+from chamber_particles.fields.conditioning import FieldLocationError
+from chamber_particles.fields.intervals import local_prepared_field_ranges_into
+from chamber_particles.fields.runtime import (
+    PreparedFieldSet,
     prepare_required_fields,
     sample_prepared_field_gradient_into,
     sample_prepared_fields_into,

@@ -13,7 +13,6 @@ import argparse
 import copy
 import cProfile
 import gc
-import hashlib
 import json
 import math
 import os
@@ -46,11 +45,11 @@ from chamber_particles.case_format import (
     RegularLayout,
     write,
 )
-from tests.performance.p09_memory import (
-    _digest_dataclass,
-    _directory_bytes,
-    _machine_metadata,
-    _process_memory_bytes,
+from tests.performance.process_memory import directory_bytes, machine_metadata, process_memory_bytes
+from tests.performance.result_payload import (
+    RESULT_PAYLOAD_DIGEST_REVISION,
+    core_payload_digest,
+    probe_payload_digest,
 )
 from tests.verification.microcases import build_microcase
 
@@ -152,10 +151,11 @@ def _driver(arguments: argparse.Namespace) -> None:
         )
         _validate_performance_identity(performance)
         report = {
+            "payload_digest_revision": RESULT_PAYLOAD_DIGEST_REVISION,
             "benchmark": "p14u_representative_utility_v1",
             "captured_at_utc": datetime.now(UTC).isoformat(),
             "suite": suite,
-            "machine": _machine_metadata(),
+            "machine": machine_metadata(),
             "conditions": {
                 "execution_mode": "single-thread compiled CPU",
                 "solver_execution_uses_only_public_api": True,
@@ -182,9 +182,11 @@ def _driver(arguments: argparse.Namespace) -> None:
             "performance": performance,
             "decisions": {
                 "surface_source": (
-                    "this Cartesian XY line_length workload validates edge_fraction and "
-                    "uniform sampling on one line source group; it does not validate RZ "
-                    "revolved_area sampling or justify a realized-surface-table format"
+                    "the input producer fixes RealizedSurfaceSource facet IDs and "
+                    "facet_parameter values on one Cartesian XY line facet; uniform rows "
+                    "use deterministic midpoint spacing. The engine restores those positions "
+                    "without sampling. This workload does not verify a random source "
+                    "generator or RZ revolved-area sampling"
                 ),
                 "parallelism": (
                     "this workload measures serial execution; process_workers owns "
@@ -575,7 +577,7 @@ def _worker(specification_path: Path) -> None:
     if specification["operation"] != "timed":
         raise RuntimeError(f"unsupported P14-U worker operation: {specification['operation']}")
 
-    peak_before, current_before, rss_source = _process_memory_bytes()
+    peak_before, current_before, rss_source = process_memory_bytes()
     total_started = time.perf_counter()
     load_started = time.perf_counter()
     case = load_case(Path(specification["case_path"]))
@@ -587,7 +589,7 @@ def _worker(specification_path: Path) -> None:
     result = open_result(Path(specification["output_path"]))
     open_seconds = time.perf_counter() - open_started
     total_seconds = time.perf_counter() - total_started
-    peak_after, current_after, _ = _process_memory_bytes()
+    peak_after, current_after, _ = process_memory_bytes()
     final = result.read_final()
     failures = result.read_failure_events()
     if summary.particle_count != int(specification["particle_count"]):
@@ -632,9 +634,9 @@ def _worker(specification_path: Path) -> None:
         "event_work": manifest["event_refinement"],
         "boundary_interactions": manifest["boundary_interactions"],
         "failure_reason_counts": manifest["failure_reason_counts"],
-        "result_artifact_bytes": _directory_bytes(Path(specification["output_path"])),
-        "core_payload_sha256": _core_payload_digest(result),
-        "probe_payload_sha256": _probe_payload_digest(result),
+        "result_artifact_bytes": directory_bytes(Path(specification["output_path"])),
+        "core_payload_sha256": core_payload_digest(result),
+        "probe_payload_sha256": probe_payload_digest(result),
         "output_utility": utility,
         "algorithm_revisions": {
             key: value for key, value in manifest.items() if key.endswith("_revision")
@@ -676,8 +678,8 @@ def _profile_worker(specification: Mapping[str, Any]) -> None:
         "owner_specific_conclusion_allowed": (
             largest_owner is not None and largest_owner != "runtime_or_dependency"
         ),
-        "core_payload_sha256": _core_payload_digest(result),
-        "probe_payload_sha256": _probe_payload_digest(result),
+        "core_payload_sha256": core_payload_digest(result),
+        "probe_payload_sha256": probe_payload_digest(result),
         "algorithm_revisions": {
             key: value for key, value in manifest.items() if key.endswith("_revision")
         },
@@ -1263,6 +1265,7 @@ def _materialize_rz_case(directory: Path, dt_s: float, memory_limit_mb: int) -> 
         position_m=np.asarray([[0.2, 0.0]], dtype="<f8"),
         velocity_m_s=np.asarray([[-0.8, 0.05]], dtype="<f8"),
         charge_number=np.asarray([0.0], dtype="<f8"),
+        state_basis="cylindrical_rz",
     )
     data = replace(
         drag.data,
@@ -1578,26 +1581,6 @@ def _validate_performance_identity(performance: Mapping[str, Any]) -> None:
     ):
         if json.dumps(profile[key], sort_keys=True) != json.dumps(baseline[key], sort_keys=True):
             raise RuntimeError(f"P14-U separate profile changed {key}")
-
-
-def _core_payload_digest(result: Any) -> str:
-    digest = hashlib.sha256()
-    for name, reader in (
-        ("final", result.read_final),
-        ("release", result.read_release_events),
-        ("boundary", result.read_boundary_events),
-        ("failure", result.read_failure_events),
-        ("series", result.read_lifecycle_series),
-    ):
-        _digest_dataclass(digest, name, reader())
-    return f"sha256:{digest.hexdigest()}"
-
-
-def _probe_payload_digest(result: Any) -> str:
-    digest = hashlib.sha256()
-    for index, probe in enumerate(result.iter_probes()):
-        _digest_dataclass(digest, f"probe-{index}", probe)
-    return f"sha256:{digest.hexdigest()}"
 
 
 def _profile_owners(profile: cProfile.Profile | None) -> dict[str, float] | None:

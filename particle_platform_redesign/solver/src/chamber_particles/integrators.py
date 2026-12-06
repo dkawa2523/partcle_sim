@@ -29,16 +29,14 @@ type PathKind = Literal[
     "cubic_hermite",
 ]
 
-STEP_PROPOSAL_REVISION = "coupled_fixed_step_proposal_v10"
+STEP_PROPOSAL_REVISION = "coupled_fixed_step_proposal_v11"
 RK4_ENCLOSURE_REVISION = "rk4_global_abs_enclosure_v2"
 RK4_DENSE_PATH_REVISION = "rk4_position_hermite_state_extension_v3"
 # Ten numeric arrays in Rk4AdvanceWorkspace; persistent slot scratch is separate
 # from proposal-owned endpoint and dense controls.
 # Ten frozen arrays retained by each full-interval dense enclosure.
-RK4_DENSE_FULL_ENCLOSURE_BYTES_PER_PARTICLE = 225
 # Sample buffers are borrowed until their next use; retained proposals/events
 # keep their own copies. Prefix input and stage scratch must be distinct.
-PROPOSAL_SAMPLE_WORK_BYTES_PER_PARTICLE = 59
 EXPONENTIAL_MIDPOINT_REVISION = "charge_stable_exponential_midpoint_v3"
 EXPONENTIAL_MIDPOINT_ENCLOSURE_REVISION = "exponential_midpoint_local_stage_enclosure_v4"
 # With unit roundoff u=eps/2, 16*eps=32u exceeds the dense expression's gamma_6,
@@ -161,6 +159,34 @@ class Rk4DenseEnclosure:
     relative_position_control_upper_m: FloatArray
     numerical_status: UInt8Array
 
+    @staticmethod
+    def allocation_layout(
+        count: int, state_dimension: int = 2
+    ) -> tuple[tuple[tuple[int, ...], str], ...]:
+        """Declare the retained interval and Bernstein-control storage once."""
+        vector = ((count, state_dimension), "<f8")
+        scalar = ((count,), "<f8")
+        controls = ((count, 4, state_dimension), "<f8")
+        return (
+            vector,
+            vector,
+            vector,
+            vector,
+            scalar,
+            scalar,
+            vector,
+            controls,
+            controls,
+            ((count,), "<u1"),
+        )
+
+    @classmethod
+    def bytes_for(cls, count: int, state_dimension: int = 2) -> int:
+        return sum(
+            math.prod(shape) * np.dtype(dtype).itemsize
+            for shape, dtype in cls.allocation_layout(count, state_dimension)
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class _PositionInterval:
@@ -168,6 +194,19 @@ class _PositionInterval:
 
     lower_m: FloatArray
     upper_m: FloatArray
+
+
+class PositionControlBounds(NamedTuple):
+    """Outward relative Bernstein controls of one immutable position path."""
+
+    origin_m: FloatArray
+    lower_m: FloatArray
+    upper_m: FloatArray
+    numerical_status: UInt8Array
+
+    @staticmethod
+    def bytes_for(count: int, state_dimension: int) -> int:
+        return count * (9 * state_dimension * np.dtype("<f8").itemsize + 1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -301,21 +340,23 @@ class Rk4AdvanceWorkspace(NamedTuple):
     charge_rate_number_s: FloatArray
 
     @staticmethod
-    def allocation_layout(capacity: int) -> tuple[tuple[tuple[int, ...], str], ...]:
+    def allocation_layout(
+        capacity: int, state_dimension: int = 2
+    ) -> tuple[tuple[tuple[int, ...], str], ...]:
         """Declare this finite workspace's concrete shapes and storage types."""
         return (
-            *StageAdvanceWorkspace.allocation_layout(capacity),
-            ((3, capacity, 2), "<f8"),
-            ((4, capacity, 2), "<f8"),
+            *StageAdvanceWorkspace.allocation_layout(capacity, state_dimension),
+            ((3, capacity, state_dimension), "<f8"),
+            ((4, capacity, state_dimension), "<f8"),
             ((4, capacity), "<f8"),
         )
 
     @classmethod
-    def bytes_for(cls, capacity: int) -> int:
+    def bytes_for(cls, capacity: int, state_dimension: int = 2) -> int:
         """Count the same columns used by allocation, without allocating rows."""
         return sum(
             math.prod(shape) * np.dtype(dtype).itemsize
-            for shape, dtype in cls.allocation_layout(capacity)
+            for shape, dtype in cls.allocation_layout(capacity, state_dimension)
         )
 
 
@@ -346,24 +387,26 @@ class StageAdvanceWorkspace(NamedTuple):
     incoming_status: UInt8Array
 
     @staticmethod
-    def allocation_layout(capacity: int) -> tuple[tuple[tuple[int, ...], str], ...]:
+    def allocation_layout(
+        capacity: int, state_dimension: int = 2
+    ) -> tuple[tuple[tuple[int, ...], str], ...]:
         """Declare this finite workspace's concrete shapes and storage types."""
         return (
             ((capacity,), "<i8"),
             ((capacity,), "<i8"),
             ((capacity,), "<f8"),
-            ((capacity, 2), "<f8"),
-            ((capacity, 2), "<f8"),
+            ((capacity, state_dimension), "<f8"),
+            ((capacity, state_dimension), "<f8"),
             ((capacity,), "<f8"),
             ((capacity,), "<u1"),
         )
 
     @classmethod
-    def bytes_for(cls, capacity: int) -> int:
+    def bytes_for(cls, capacity: int, state_dimension: int = 2) -> int:
         """Count the same columns used by allocation, without allocating rows."""
         return sum(
             math.prod(shape) * np.dtype(dtype).itemsize
-            for shape, dtype in cls.allocation_layout(capacity)
+            for shape, dtype in cls.allocation_layout(capacity, state_dimension)
         )
 
 
@@ -382,26 +425,28 @@ class RelaxationAdvanceWorkspace(NamedTuple):
     charge_rate_derivative_s_inv: FloatArray
 
     @staticmethod
-    def allocation_layout(capacity: int) -> tuple[tuple[tuple[int, ...], str], ...]:
+    def allocation_layout(
+        capacity: int, state_dimension: int = 2
+    ) -> tuple[tuple[tuple[int, ...], str], ...]:
         """Declare this finite workspace's concrete shapes and storage types."""
         return (
-            ((capacity, 2), "<f8"),
-            ((capacity, 2), "<f8"),
+            ((capacity, state_dimension), "<f8"),
+            ((capacity, state_dimension), "<f8"),
             ((capacity,), "<f8"),
             ((capacity,), "<f8"),
             ((capacity,), "<f8"),
-            ((capacity, 2), "<f8"),
-            ((capacity, 2), "<f8"),
+            ((capacity, state_dimension), "<f8"),
+            ((capacity, state_dimension), "<f8"),
             ((capacity,), "<f8"),
             ((capacity,), "<f8"),
         )
 
     @classmethod
-    def bytes_for(cls, capacity: int) -> int:
-        """Count the same columns used by allocation, without allocating rows."""
-        return sum(
+    def bytes_for(cls, capacity: int, state_dimension: int = 2) -> int:
+        """Count this workspace and its owned compact stage bank."""
+        return StageAdvanceWorkspace.bytes_for(capacity, state_dimension) + sum(
             math.prod(shape) * np.dtype(dtype).itemsize
-            for shape, dtype in cls.allocation_layout(capacity)
+            for shape, dtype in cls.allocation_layout(capacity, state_dimension)
         )
 
 
@@ -416,12 +461,33 @@ class _StageAdvanceOutputs(NamedTuple):
     numerical_status: UInt8Array
     field_cell_id: Int64Array
 
+    @staticmethod
+    def allocation_layout(
+        count: int, state_dimension: int = 2, *, retain_field_cells: bool = True
+    ) -> tuple[tuple[tuple[int, ...], str], ...]:
+        return (
+            ((count, state_dimension), "<f8"),
+            ((count, state_dimension), "<f8"),
+            ((count,), "<f8"),
+            ((count,), "?"),
+            ((count,), "?"),
+            ((count,), "<u1"),
+            ((count if retain_field_cells else 0,), "<i8"),
+        )
+
 
 class ProposalSampleBuffer(NamedTuple):
     """Exclusive reusable samples, never retained by an accepted proposal."""
 
     particle_index: Int64Array
     state: _StageAdvanceOutputs
+
+    @staticmethod
+    def bytes_for(count: int, state_dimension: int = 2) -> int:
+        return count * np.dtype("<i8").itemsize + sum(
+            math.prod(shape) * np.dtype(dtype).itemsize
+            for shape, dtype in _StageAdvanceOutputs.allocation_layout(count, state_dimension)
+        )
 
 
 class ProposalPrefixWorkspace(NamedTuple):
@@ -436,33 +502,35 @@ class ProposalPrefixWorkspace(NamedTuple):
     acceleration_m_s2: FloatArray
 
     @staticmethod
-    def allocation_layout(capacity: int) -> tuple[tuple[tuple[int, ...], str], ...]:
+    def allocation_layout(
+        capacity: int, state_dimension: int = 2
+    ) -> tuple[tuple[tuple[int, ...], str], ...]:
         """Declare this finite workspace's concrete shapes and storage types."""
         return (
             ((capacity,), "<i8"),
             ((capacity,), "<f8"),
             ((capacity,), "<f8"),
-            ((capacity, 2), "<f8"),
-            ((capacity, 2), "<f8"),
+            ((capacity, state_dimension), "<f8"),
+            ((capacity, state_dimension), "<f8"),
             ((capacity,), "<f8"),
-            ((capacity, 2), "<f8"),
+            ((capacity, state_dimension), "<f8"),
         )
 
     @classmethod
-    def bytes_for(cls, capacity: int) -> int:
+    def bytes_for(cls, capacity: int, state_dimension: int = 2) -> int:
         """Count the same columns used by allocation, without allocating rows."""
         return sum(
             math.prod(shape) * np.dtype(dtype).itemsize
-            for shape, dtype in cls.allocation_layout(capacity)
+            for shape, dtype in cls.allocation_layout(capacity, state_dimension)
         )
 
 
 RK4_ADVANCE_WORK_BYTES_PER_PARTICLE = Rk4AdvanceWorkspace.bytes_for(1)
 STAGE_ADVANCE_WORK_BYTES_PER_PARTICLE = StageAdvanceWorkspace.bytes_for(1)
-RELAXATION_ADVANCE_WORK_BYTES_PER_PARTICLE = StageAdvanceWorkspace.bytes_for(
-    1
-) + RelaxationAdvanceWorkspace.bytes_for(1)
+RELAXATION_ADVANCE_WORK_BYTES_PER_PARTICLE = RelaxationAdvanceWorkspace.bytes_for(1)
 PROPOSAL_PREFIX_WORK_BYTES_PER_PARTICLE = ProposalPrefixWorkspace.bytes_for(1)
+RK4_DENSE_FULL_ENCLOSURE_BYTES_PER_PARTICLE = Rk4DenseEnclosure.bytes_for(1)
+PROPOSAL_SAMPLE_WORK_BYTES_PER_PARTICLE = ProposalSampleBuffer.bytes_for(1)
 
 
 class StepProposalProjection(NamedTuple):
@@ -562,7 +630,7 @@ class StepProposal:
         ):
             raise ValueError("proposal sample is outside a selected row interval")
         sample_time_s = np.full(selected.size, time_s, dtype=np.float64)
-        buffer = allocate_proposal_sample_buffer(selected.size)
+        buffer = allocate_proposal_sample_buffer(selected.size, self.start_position_m.shape[1])
         return self.state_at_times_into(selected, sample_time_s, buffer)
 
     def state_at_times_into(
@@ -582,16 +650,20 @@ class StepProposal:
         times = np.asarray(time_s, dtype=np.float64)
         _validate_dense_sample(selected, times, self.start_time_s, self.target_time_s)
         count = selected.size
-        _validate_proposal_sample_buffer(buffer, count)
+        _validate_proposal_sample_buffer(buffer, count, self.start_position_m.shape[1])
         outputs = _proposal_sample_outputs_view(buffer.state, count)
         projection = self.numeric_projection()
         if self.path_kind in ("cubic_hermite", "rk4_dense"):
             step_proposal_dense_state_into(projection, selected, times, outputs)
         else:
             if prefix_workspace is None:
-                prefix_workspace = allocate_proposal_prefix_workspace(count)
+                prefix_workspace = allocate_proposal_prefix_workspace(
+                    count, self.start_position_m.shape[1]
+                )
             if prefix_workspace.particle_index.size < count:
                 raise ValueError("proposal prefix exceeds its workspace capacity")
+            if prefix_workspace.position_m.shape[1] != self.start_position_m.shape[1]:
+                raise ValueError("proposal prefix workspace does not match the motion width")
             step_proposal_prefix_into(projection, selected, times, prefix_workspace)
             _evaluate_proposal_prefix_into(self, prefix_workspace, count, outputs)
         _proposal_sample_indices_into(self.particle_index, selected, buffer.particle_index)
@@ -661,6 +733,27 @@ class StepProposal:
             duration_s,
             self.end_position_m,
         )
+
+    def cubic_hermite_position_controls(
+        self, local_rows: Int64Array, start_time_s: FloatArray, target_time_s: FloatArray
+    ) -> PositionControlBounds:
+        """Restrict the original compensated Hermite controls, never a child chord."""
+        path = self._cubic_hermite_path
+        if self.path_kind != "cubic_hermite" or path is None:
+            raise ValueError("Hermite position controls require a cubic Hermite proposal")
+        rows = np.asarray(local_rows, dtype=np.int64)
+        starts = np.asarray(start_time_s, dtype=np.float64)
+        targets = np.asarray(target_time_s, dtype=np.float64)
+        _validate_dense_subinterval(rows, starts, targets, self.start_time_s, self.target_time_s)
+        dimension = self.start_position_m.shape[1]
+        result = PositionControlBounds(
+            np.empty((rows.size, dimension), dtype=np.float64),
+            np.empty((rows.size, 4, dimension), dtype=np.float64),
+            np.empty((rows.size, 4, dimension), dtype=np.float64),
+            self.numerical_status[rows].copy(),
+        )
+        _cubic_hermite_control_bounds_into(path, rows, starts, targets, *result)
+        return result
 
     def rk4_dense_subinterval(
         self,
@@ -763,31 +856,43 @@ class StepProposal:
         selected = np.asarray(local_rows, dtype=np.int64)
         sample_time_s = np.asarray(time_s, dtype=np.float64)
         _validate_dense_sample(selected, sample_time_s, self.start_time_s, self.target_time_s)
-        buffer = allocate_proposal_sample_buffer(selected.size)
+        buffer = allocate_proposal_sample_buffer(selected.size, self.start_position_m.shape[1])
         return self.state_at_times_into(selected, sample_time_s, buffer)
 
 
-def allocate_proposal_sample_buffer(capacity: int) -> ProposalSampleBuffer:
+def allocate_proposal_sample_buffer(
+    capacity: int, state_dimension: int = 2
+) -> ProposalSampleBuffer:
     return ProposalSampleBuffer(
-        np.empty(capacity, dtype=np.int64), _allocate_stage_advance_outputs(capacity)
+        np.empty(capacity, dtype=np.int64),
+        _allocate_stage_advance_outputs(capacity, state_dimension=state_dimension),
     )
 
 
-def allocate_proposal_prefix_workspace(capacity: int) -> ProposalPrefixWorkspace:
+def allocate_proposal_prefix_workspace(
+    capacity: int, state_dimension: int = 2
+) -> ProposalPrefixWorkspace:
     return ProposalPrefixWorkspace(
         *(
             np.empty(shape, dtype=dtype)
-            for shape, dtype in ProposalPrefixWorkspace.allocation_layout(capacity)
+            for shape, dtype in ProposalPrefixWorkspace.allocation_layout(capacity, state_dimension)
         )
     )
 
 
-def _validate_proposal_sample_buffer(buffer: ProposalSampleBuffer, count: int) -> None:
+def _validate_proposal_sample_buffer(
+    buffer: ProposalSampleBuffer, count: int, state_dimension: int
+) -> None:
     if buffer.particle_index.size < count:
         raise ValueError("proposal sample exceeds its buffer capacity")
     arrays = (*buffer.state,)
     if any(array.shape[0] < count for array in arrays):
         raise ValueError("proposal sample state exceeds its buffer capacity")
+    if (
+        buffer.state.position_m.shape[1] != state_dimension
+        or buffer.state.velocity_m_s.shape[1] != state_dimension
+    ):
+        raise ValueError("proposal sample buffer does not match the motion width")
 
 
 @njit(cache=True, fastmath=False, parallel=False, nogil=True, error_model="numpy")
@@ -827,7 +932,7 @@ def step_proposal_prefix_into(
         workspace.start_time_s[row] = proposal.start_time_s[source]
         workspace.elapsed_s[row] = time_s[row] - proposal.start_time_s[source]
         workspace.charge_number[row] = proposal.start_charge_number[source]
-        for axis in range(2):
+        for axis in range(workspace.position_m.shape[1]):
             workspace.position_m[row, axis] = proposal.start_position_m[source, axis]
             workspace.velocity_m_s[row, axis] = proposal.start_velocity_m_s[source, axis]
             workspace.acceleration_m_s2[row, axis] = (
@@ -1025,8 +1130,11 @@ def _validate_cubic_hermite_step_inputs(
         start_velocity,
         start_charge,
     )
-    if end_position.shape != (count, 2) or end_velocity.shape != (count, 2):
-        raise ValueError("cubic Hermite endpoint state must have shape [N, 2]")
+    if end_position.shape != (count, start_position.shape[1]) or end_velocity.shape != (
+        count,
+        start_position.shape[1],
+    ):
+        raise ValueError("cubic Hermite endpoint state must have shape [N, D]")
     if end_charge.shape != (count,) or not bool(np.isfinite(end_charge).all()):
         raise ValueError("cubic Hermite endpoint charge must be finite with shape [N]")
     if (
@@ -1109,13 +1217,17 @@ def restrict_cubic_hermite_proposal(
     ):
         raise ValueError("cubic Hermite restriction is outside the proposal interval")
 
-    start_state = _allocate_stage_advance_outputs(count)
-    end_state = _allocate_stage_advance_outputs(count)
+    start_state = _allocate_stage_advance_outputs(
+        count, state_dimension=proposal.start_position_m.shape[1]
+    )
+    end_state = _allocate_stage_advance_outputs(
+        count, state_dimension=proposal.start_position_m.shape[1]
+    )
     enclosure = CurvedPathEnclosure(
-        np.empty((count, 2), dtype=np.float64),
-        np.empty((count, 2), dtype=np.float64),
-        np.empty((count, 2), dtype=np.float64),
-        np.empty((count, 2), dtype=np.float64),
+        np.empty((count, proposal.start_position_m.shape[1]), dtype=np.float64),
+        np.empty((count, proposal.start_position_m.shape[1]), dtype=np.float64),
+        np.empty((count, proposal.start_position_m.shape[1]), dtype=np.float64),
+        np.empty((count, proposal.start_position_m.shape[1]), dtype=np.float64),
         np.empty(count, dtype=np.uint8),
     )
     cubic_hermite_restriction_into(
@@ -1238,7 +1350,7 @@ def _cubic_hermite_motion_into(
         source = rows[row]
         duration = path.target_time_s[source] - path.start_time_s[source]
         parameter = (time_s[row] - path.start_time_s[source]) / duration
-        for axis in range(2):
+        for axis in range(position.shape[1]):
             relative, residual, speeds = _cubic_hermite_root_controls_scalar(
                 path.start_position_m[source, axis],
                 path.end_position_m[source, axis],
@@ -1413,7 +1525,7 @@ def rk4_dense_state_at_into(
         if duration > 0.0:
             parameter = (time_s[row] - path.start_time_s[source]) / duration
         parameter = np.minimum(np.maximum(parameter, 0.0), 1.0)
-        for axis in range(2):
+        for axis in range(position.shape[1]):
             origin = path.position_controls_m[source, 0, axis]
             first, first_residual = _dense_two_diff_scalar(origin, origin)
             second, second_residual = _dense_two_diff_scalar(
@@ -1849,7 +1961,7 @@ def _compiled_rk4_dense_enclosure_into(
         source = rows[row]
         duration = root_target[source] - root_start[source]
         finite = True
-        for component in range(2):
+        for component in range(position_lower.shape[1]):
             axis = _dense_enclose_axis_scalar(
                 (
                     root_position[source, 0, component],
@@ -1897,7 +2009,7 @@ def _compiled_rk4_dense_enclosure_into(
         if (not finite) & (numerical_status[row] == NUMERICAL_STATUS_OK):
             numerical_status[row] = INTEGRATOR_NUMERICAL_FAILURE
         if numerical_status[row] != NUMERICAL_STATUS_OK:
-            for component in range(2):
+            for component in range(position_lower.shape[1]):
                 position_lower[row, component] = root_position[source, 0, component]
                 position_upper[row, component] = root_position[source, 0, component]
                 velocity_lower[row, component] = root_velocity[source, 0, component]
@@ -1921,16 +2033,12 @@ def _enclose_rk4_dense_subinterval(
     target_parameter = _dense_parameter(path, rows, target_time_s)
     count = rows.size
     enclosure = Rk4DenseEnclosure(
-        position_lower_m=np.empty((count, 2), dtype=np.float64),
-        position_upper_m=np.empty((count, 2), dtype=np.float64),
-        velocity_lower_m_s=np.empty((count, 2), dtype=np.float64),
-        velocity_upper_m_s=np.empty((count, 2), dtype=np.float64),
-        charge_lower_number=np.empty(count, dtype=np.float64),
-        charge_upper_number=np.empty(count, dtype=np.float64),
-        position_control_origin_m=np.empty((count, 2), dtype=np.float64),
-        relative_position_control_lower_m=np.empty((count, 4, 2), dtype=np.float64),
-        relative_position_control_upper_m=np.empty((count, 4, 2), dtype=np.float64),
-        numerical_status=np.empty(count, dtype=np.uint8),
+        *(
+            np.empty(shape, dtype=dtype)
+            for shape, dtype in Rk4DenseEnclosure.allocation_layout(
+                count, path.position_controls_m.shape[2]
+            )
+        )
     )
     _compiled_rk4_dense_enclosure_into(
         path.start_time_s,
@@ -2023,7 +2131,14 @@ def _cubic_hermite_enclose_axis_scalar(
     origin: float,
     start: float,
     target: float,
-) -> tuple[float, float, float, float]:
+) -> tuple[
+    float,
+    float,
+    float,
+    float,
+    tuple[float, float, float, float],
+    tuple[float, float, float, float],
+]:
     restricted = _dense_restrict_cubic_scalar(
         position[0], position[1], position[2], position[3], start, target
     )
@@ -2047,7 +2162,68 @@ def _cubic_hermite_enclose_axis_scalar(
     )
     velocity_padding = _dense_outward_padding(velocity_scale, 0.0, False)
     velocity_lower, velocity_upper = _dense_outward_extrema(restricted_velocity, velocity_padding)
-    return position_lower, position_upper, velocity_lower, velocity_upper
+    relative_lower = (
+        next_float64(restricted[0] - position_padding, False),
+        next_float64(restricted[1] - position_padding, False),
+        next_float64(restricted[2] - position_padding, False),
+        next_float64(restricted[3] - position_padding, False),
+    )
+    relative_upper = (
+        next_float64(restricted[0] + position_padding, True),
+        next_float64(restricted[1] + position_padding, True),
+        next_float64(restricted[2] + position_padding, True),
+        next_float64(restricted[3] + position_padding, True),
+    )
+    return (
+        position_lower,
+        position_upper,
+        velocity_lower,
+        velocity_upper,
+        relative_lower,
+        relative_upper,
+    )
+
+
+@njit(cache=True, fastmath=False, parallel=False, nogil=True, error_model="numpy")
+def _cubic_hermite_control_bounds_into(
+    path: _CubicHermitePath,
+    rows: Int64Array,
+    starts: FloatArray,
+    targets: FloatArray,
+    origin: FloatArray,
+    lower: FloatArray,
+    upper: FloatArray,
+    status: UInt8Array,
+) -> None:
+    for row in range(rows.size):
+        source = rows[row]
+        duration = path.target_time_s[source] - path.start_time_s[source]
+        start = (starts[row] - path.start_time_s[source]) / duration
+        target = (targets[row] - path.start_time_s[source]) / duration
+        finite = True
+        for axis in range(origin.shape[1]):
+            controls = _cubic_hermite_root_controls_scalar(
+                path.start_position_m[source, axis],
+                path.end_position_m[source, axis],
+                path.start_velocity_m_s[source, axis],
+                path.end_velocity_m_s[source, axis],
+                duration,
+            )
+            bounds = _cubic_hermite_enclose_axis_scalar(
+                controls[0],
+                controls[1],
+                controls[2],
+                path.start_position_m[source, axis],
+                start,
+                target,
+            )
+            origin[row, axis] = path.start_position_m[source, axis]
+            for control in range(4):
+                lower[row, control, axis] = bounds[4][control]
+                upper[row, control, axis] = bounds[5][control]
+                finite &= np.isfinite(bounds[4][control]) & np.isfinite(bounds[5][control])
+        if not finite and status[row] == NUMERICAL_STATUS_OK:
+            status[row] = INTEGRATOR_NUMERICAL_FAILURE
 
 
 @njit(cache=True, fastmath=False, parallel=False, nogil=True, error_model="numpy")
@@ -2072,7 +2248,7 @@ def cubic_hermite_enclosure_into(
         start = np.minimum(np.maximum(start, 0.0), 1.0)
         target = np.minimum(np.maximum(target, 0.0), 1.0)
         finite = True
-        for axis in range(2):
+        for axis in range(position_lower.shape[1]):
             controls = _cubic_hermite_root_controls_scalar(
                 path.start_position_m[source, axis],
                 path.end_position_m[source, axis],
@@ -2109,7 +2285,7 @@ def cubic_hermite_enclosure_into(
                 position_lower[row : row + 1],
                 velocity_lower[row : row + 1],
             )
-            for axis in range(2):
+            for axis in range(position_lower.shape[1]):
                 position_upper[row, axis] = position_lower[row, axis]
                 velocity_upper[row, axis] = velocity_lower[row, axis]
 
@@ -2122,10 +2298,10 @@ def _enclose_cubic_hermite_subinterval(
 ) -> CurvedPathEnclosure:
     count = rows.size
     result = CurvedPathEnclosure(
-        np.empty((count, 2), dtype=np.float64),
-        np.empty((count, 2), dtype=np.float64),
-        np.empty((count, 2), dtype=np.float64),
-        np.empty((count, 2), dtype=np.float64),
+        np.empty((count, path.start_position_m.shape[1]), dtype=np.float64),
+        np.empty((count, path.start_position_m.shape[1]), dtype=np.float64),
+        np.empty((count, path.start_position_m.shape[1]), dtype=np.float64),
+        np.empty((count, path.start_position_m.shape[1]), dtype=np.float64),
         np.empty(count, dtype=np.uint8),
     )
     cubic_hermite_enclosure_into(
@@ -2217,6 +2393,7 @@ def rk4_step(
         count,
         requires_stage_evaluation,
         constant_acceleration_m_s2,
+        start_position_m.shape[1],
     )
     enclosure = _copy_path_enclosure(
         path_enclosure,
@@ -2819,8 +2996,8 @@ def enclose_exponential_midpoint_path(
     target_upper = np.asarray(target_velocity_abs_upper_m_s, dtype=np.float64)
     if rate_upper.shape != (count,):
         raise ValueError("linear drag rate upper bound must have shape [N]")
-    if target_upper.shape != (count, 2):
-        raise ValueError("exponential vector bounds must have shape [N, 2]")
+    if target_upper.shape != (count, start_position_m.shape[1]):
+        raise ValueError("exponential vector bounds must have shape [N, D]")
     if not bool(
         np.isfinite(rate_upper).all()
         and np.isfinite(target_upper).all()
@@ -2831,8 +3008,8 @@ def enclose_exponential_midpoint_path(
 
     duration_s = target_time_s - start_time_s
     moving = np.flatnonzero(duration_s > 0.0)
-    additive_start_abs = np.zeros((count, 2), dtype=np.float64)
-    additive_midpoint_abs = np.zeros((count, 2), dtype=np.float64)
+    additive_start_abs = np.zeros((count, start_position_m.shape[1]), dtype=np.float64)
+    additive_midpoint_abs = np.zeros((count, start_position_m.shape[1]), dtype=np.float64)
     numerical_status = np.full(count, NUMERICAL_STATUS_OK, dtype=np.uint8)
     if moving.size:
         duration = duration_s[moving, None]
@@ -2903,9 +3080,9 @@ def enclose_exponential_midpoint_path_from_stage_bounds(
     status = np.asarray(numerical_status, dtype=np.uint8).copy()
     if (
         rate_upper.shape != (count,)
-        or target_upper.shape != (count, 2)
-        or additive_start.shape != (count, 2)
-        or additive_midpoint.shape != (count, 2)
+        or target_upper.shape != (count, start_position_m.shape[1])
+        or additive_start.shape != (count, start_position_m.shape[1])
+        or additive_midpoint.shape != (count, start_position_m.shape[1])
         or status.shape != (count,)
     ):
         raise ValueError("exponential stage bounds have an invalid shape")
@@ -3030,8 +3207,10 @@ def curved_chord_deviation_bounds(
     interval = np.asarray(interval_s, dtype=np.float64)
     count = int(interval.size)
     arrays = (start, end, velocity_lower, velocity_upper)
-    if interval.ndim != 1 or any(value.shape != (count, 2) for value in arrays):
-        raise ValueError("curved chord batch inputs must have shape [N, 2] and [N]")
+    if interval.ndim != 1 or any(
+        value.shape != (count, start_position_m.shape[1]) for value in arrays
+    ):
+        raise ValueError("curved chord batch inputs must have shape [N, D] and [N]")
     if not all(bool(np.isfinite(value).all()) for value in arrays):
         raise ValueError("curved chord inputs must be finite")
     if not bool(np.isfinite(interval).all()) or bool((interval <= 0.0).any()):
@@ -3039,7 +3218,7 @@ def curved_chord_deviation_bounds(
     if bool((velocity_lower > velocity_upper).any()):
         raise ValueError("curved chord velocity lower bounds exceed upper bounds")
 
-    deviation = np.empty((count, 2), dtype=np.float64)
+    deviation = np.empty((count, start_position_m.shape[1]), dtype=np.float64)
     valid = _compiled_curved_chord_deviation_bounds(
         start,
         end,
@@ -3113,7 +3292,7 @@ def _compiled_curved_chord_deviation_bounds(
 
     valid = True
     for row in range(interval_s.size):
-        for axis in range(2):
+        for axis in range(start_position_m.shape[1]):
             component_valid, deviation = curved_chord_deviation_component(
                 start_position_m[row, axis],
                 end_position_m[row, axis],
@@ -3140,8 +3319,13 @@ def _validate_enclosure_inputs(
         or target_time_s.shape != (count,)
     ):
         raise ValueError("enclosure indices, start times, and target times must have shape [N]")
-    if position_m.shape != (count, 2) or velocity_m_s.shape != (count, 2):
-        raise ValueError("enclosure position and velocity must have shape [N, 2]")
+    if (
+        position_m.ndim != 2
+        or position_m.shape[0] != count
+        or position_m.shape[1] not in (2, 3)
+        or velocity_m_s.shape != position_m.shape
+    ):
+        raise ValueError("enclosure position and velocity must have shape [N, D]")
     if not bool(
         np.isfinite(start_time_s).all()
         and np.isfinite(target_time_s).all()
@@ -3163,16 +3347,18 @@ def _bounded_acceleration(
     if not bool((numerical_status != NUMERICAL_STATUS_OK).any()):
         value, status = bounder(particle_index, velocity_abs_upper_m_s)
         value = np.asarray(value, dtype=np.float64)
-        _validate_acceleration_bound(value, status, particle_index.size)
+        _validate_acceleration_bound(
+            value, status, particle_index.size, velocity_abs_upper_m_s.shape[1]
+        )
         numerical_status[:] = status
         return _expanded_acceleration_bound(value, numerical_status)
-    result = np.zeros((particle_index.size, 2), dtype=np.float64)
+    result = np.zeros_like(velocity_abs_upper_m_s)
     rows = np.flatnonzero(numerical_status == NUMERICAL_STATUS_OK).astype("<i8", copy=False)
     if not rows.size:
         return result, numerical_status
     value, status = bounder(particle_index[rows], velocity_abs_upper_m_s[rows])
     value = np.asarray(value, dtype=np.float64)
-    _validate_acceleration_bound(value, status, rows.size)
+    _validate_acceleration_bound(value, status, rows.size, velocity_abs_upper_m_s.shape[1])
     _merge_numerical_status(numerical_status, rows, status)
     expanded, local_status = _expanded_acceleration_bound(value, numerical_status[rows].copy())
     _merge_numerical_status(numerical_status, rows, local_status)
@@ -3185,9 +3371,10 @@ def _validate_acceleration_bound(
     value: FloatArray,
     status: UInt8Array,
     count: int,
+    state_dimension: int,
 ) -> None:
-    if value.shape != (count, 2) or status.shape != (count,):
-        raise ValueError("acceleration bounder must return [N, 2] values and [N] status")
+    if value.shape != (count, state_dimension) or status.shape != (count,):
+        raise ValueError("acceleration bounder must return [N, D] values and [N] status")
     if status.dtype != np.uint8:
         raise ValueError("acceleration bounder status must have dtype uint8")
     if not bool(np.isfinite(value).all()) or bool((value < 0.0).any()):
@@ -3356,8 +3543,8 @@ def _copy_path_enclosure(
         result.velocity_lower_m_s,
         result.velocity_upper_m_s,
     )
-    if any(value.shape != (count, 2) for value in arrays):
-        raise ValueError("path enclosure arrays must have shape [N, 2]")
+    if any(value.shape != (count, start_position_m.shape[1]) for value in arrays):
+        raise ValueError("path enclosure arrays must have shape [N, D]")
     _require_finite_enclosure(result)
     if bool((result.position_lower_m > result.position_upper_m).any()) or bool(
         (result.velocity_lower_m_s > result.velocity_upper_m_s).any()
@@ -3561,38 +3748,43 @@ def _advance_with_initial_status(
     )
 
 
-def allocate_stage_advance_workspace(capacity: int) -> StageAdvanceWorkspace:
+def allocate_stage_advance_workspace(
+    capacity: int, state_dimension: int = 2
+) -> StageAdvanceWorkspace:
     """Allocate one compact input bank, reusable across native stages."""
     return StageAdvanceWorkspace(
         *(
             np.empty(shape, dtype=dtype)
-            for shape, dtype in StageAdvanceWorkspace.allocation_layout(capacity)
+            for shape, dtype in StageAdvanceWorkspace.allocation_layout(capacity, state_dimension)
         )
     )
 
 
-def allocate_relaxation_advance_workspace(capacity: int) -> RelaxationAdvanceWorkspace:
+def allocate_relaxation_advance_workspace(
+    capacity: int, state_dimension: int = 2
+) -> RelaxationAdvanceWorkspace:
     """Allocate the compact bank, predictor state and reusable coefficients."""
     return RelaxationAdvanceWorkspace(
-        allocate_stage_advance_workspace(capacity),
+        allocate_stage_advance_workspace(capacity, state_dimension),
         *(
             np.empty(shape, dtype=dtype)
-            for shape, dtype in RelaxationAdvanceWorkspace.allocation_layout(capacity)
+            for shape, dtype in RelaxationAdvanceWorkspace.allocation_layout(
+                capacity, state_dimension
+            )
         ),
     )
 
 
 def _allocate_stage_advance_outputs(
-    count: int, *, retain_field_cells: bool = True
+    count: int, *, retain_field_cells: bool = True, state_dimension: int = 2
 ) -> _StageAdvanceOutputs:
     return _StageAdvanceOutputs(
-        np.empty((count, 2), dtype=np.float64),
-        np.empty((count, 2), dtype=np.float64),
-        np.empty(count, dtype=np.float64),
-        np.empty(count, dtype=np.bool_),
-        np.empty(count, dtype=np.bool_),
-        np.empty(count, dtype=np.uint8),
-        np.empty(count if retain_field_cells else 0, dtype=np.int64),
+        *(
+            np.empty(shape, dtype=dtype)
+            for shape, dtype in _StageAdvanceOutputs.allocation_layout(
+                count, state_dimension, retain_field_cells=retain_field_cells
+            )
+        )
     )
 
 
@@ -3616,7 +3808,7 @@ def _evaluate_python_relaxation_stage(
 ) -> tuple:
     del stage_workspace, incoming_status
     stage = context.evaluator(particle_index, time_s, position_m, velocity_m_s, charge_number)
-    _validate_relaxation_stage(stage, particle_index.size)
+    _validate_relaxation_stage(stage, particle_index.size, position_m.shape[1])
     cells = stage.field_cell_id
     context.has_field_cell = cells is not None
     if cells is None:
@@ -3640,7 +3832,7 @@ def _copy_stage_state_into(
 ) -> None:
     for row in range(charge.size):
         outputs.charge_number[row] = charge[row]
-        for axis in range(2):
+        for axis in range(position.shape[1]):
             outputs.position_m[row, axis] = position[row, axis]
             outputs.velocity_m_s[row, axis] = velocity[row, axis]
 
@@ -3682,7 +3874,7 @@ def _pack_stage_advance_into(
         )
         workspace.charge_number[count] = charge[row]
         workspace.incoming_status[count] = NUMERICAL_STATUS_OK
-        for axis in range(2):
+        for axis in range(position.shape[1]):
             workspace.position_m[count, axis] = position[row, axis]
             workspace.velocity_m_s[count, axis] = velocity[row, axis]
         count += 1
@@ -3718,7 +3910,7 @@ def _collect_relaxation_coefficients_into(
         workspace.rate_s_inv[row] = values[0][local]
         workspace.charge_rate_number_s[row] = values[3][local]
         workspace.charge_rate_derivative_s_inv[row] = values[4][local]
-        for axis in range(2):
+        for axis in range(workspace.target_velocity_m_s.shape[1]):
             workspace.target_velocity_m_s[row, axis] = values[1][local, axis]
             workspace.additive_acceleration_m_s2[row, axis] = values[2][local, axis]
 
@@ -3811,16 +4003,15 @@ def _relaxation_motion_into(
         failed = status[row] != NUMERICAL_STATUS_OK
         skip = skip_zero and workspace.elapsed_s[row] == 0.0
         finite = _rk4_state_is_finite(
-            result_position[row, 0],
-            result_position[row, 1],
-            result_velocity[row, 0],
-            result_velocity[row, 1],
+            result_position,
+            result_velocity,
             charge[row],
+            row,
         )
         if not failed and not skip and not finite:
             status[row] = INTEGRATOR_NUMERICAL_FAILURE
         if failed or skip or not finite:
-            for axis in range(2):
+            for axis in range(position.shape[1]):
                 result_position[row, axis] = position[row, axis]
                 result_velocity[row, axis] = velocity[row, axis]
 
@@ -3834,7 +4025,7 @@ def _initialize_relaxation_workspace_into(
         workspace.rate_s_inv[row] = 0.0
         workspace.charge_rate_number_s[row] = 0.0
         workspace.charge_rate_derivative_s_inv[row] = 0.0
-        for axis in range(2):
+        for axis in range(workspace.target_velocity_m_s.shape[1]):
             workspace.target_velocity_m_s[row, axis] = 0.0
             workspace.additive_acceleration_m_s2[row, axis] = 0.0
 
@@ -3977,11 +4168,13 @@ def _run_relaxation_advance(
     owner = getattr(evaluator, "__self__", evaluator)
     workspace = getattr(owner, "native_relaxation_workspace", None)
     if workspace is None:
-        workspace = allocate_relaxation_advance_workspace(count)
+        workspace = allocate_relaxation_advance_workspace(count, position_m.shape[1])
     if workspace.stage.active_rows.size < count:
         raise ValueError("relaxation advance exceeds its workspace capacity")
     if outputs is None:
-        outputs = _allocate_stage_advance_outputs(count, retain_field_cells=not predictor_only)
+        outputs = _allocate_stage_advance_outputs(
+            count, retain_field_cells=not predictor_only, state_dimension=position_m.shape[1]
+        )
     stage_evaluator = getattr(owner, "native_relaxation_stage_evaluator", None)
     if stage_evaluator is None:
         adapter = _PythonRelaxationAdapter(evaluator)
@@ -4102,14 +4295,15 @@ def _compiled_linear_advance_into(
 ) -> None:
     _initialize_stage_advance_into(position, velocity, charge, outputs)
     for row in range(charge.size):
-        x = position[row, 0] + elapsed[row] * velocity[row, 0]
-        y = position[row, 1] + elapsed[row] * velocity[row, 1]
-        if np.isfinite(x) and np.isfinite(y):
-            if elapsed[row] != 0.0:
-                outputs.position_m[row, 0] = x
-                outputs.position_m[row, 1] = y
-        else:
-            outputs.numerical_status[row] = INTEGRATOR_NUMERICAL_FAILURE
+        for axis in range(position.shape[1]):
+            value = position[row, axis] + elapsed[row] * velocity[row, axis]
+            if np.isfinite(value):
+                if elapsed[row] != 0.0:
+                    outputs.position_m[row, axis] = value
+            else:
+                outputs.numerical_status[row] = INTEGRATOR_NUMERICAL_FAILURE
+        if outputs.numerical_status[row] != NUMERICAL_STATUS_OK:
+            outputs.position_m[row] = position[row]
 
 
 @njit(cache=True, fastmath=False, parallel=False, nogil=True, error_model="numpy")
@@ -4124,7 +4318,7 @@ def _initialize_quadratic_advance_into(
     _initialize_stage_advance_into(position, velocity, charge, outputs)
     for row in range(charge.size):
         finite = True
-        for axis in range(2):
+        for axis in range(position.shape[1]):
             x, v, a, step = (
                 position[row, axis],
                 velocity[row, axis],
@@ -4142,7 +4336,7 @@ def _initialize_quadratic_advance_into(
         if not finite:
             outputs.numerical_status[row] = INTEGRATOR_NUMERICAL_FAILURE
         if not finite or elapsed[row] == 0.0:
-            for axis in range(2):
+            for axis in range(position.shape[1]):
                 outputs.position_m[row, axis] = position[row, axis]
                 outputs.velocity_m_s[row, axis] = velocity[row, axis]
 
@@ -4178,7 +4372,7 @@ def _prepare_quadratic_stage_into(
         for local in range(count):
             row = workspace.active_rows[local]
             half_step = 0.5 * step[row]
-            for axis in range(2):
+            for axis in range(position.shape[1]):
                 workspace.position_m[local, axis] = _quadratic_position_scalar(
                     position[row, axis], velocity[row, axis], acceleration[row, axis], half_step
                 )
@@ -4248,7 +4442,9 @@ def _advance_linear(
     charge_number: FloatArray,
     elapsed_s: FloatArray,
 ) -> _AdvanceResult:
-    outputs = _allocate_stage_advance_outputs(charge_number.size, retain_field_cells=False)
+    outputs = _allocate_stage_advance_outputs(
+        charge_number.size, retain_field_cells=False, state_dimension=position_m.shape[1]
+    )
     _compiled_linear_advance_into(position_m, velocity_m_s, charge_number, elapsed_s, outputs)
     return _AdvanceResult(
         outputs.position_m,
@@ -4276,11 +4472,11 @@ def _advance_quadratic(
     count = particle_index.size
     workspace = getattr(evaluator, "native_stage_advance_workspace", None)
     if workspace is None:
-        workspace = allocate_stage_advance_workspace(count)
+        workspace = allocate_stage_advance_workspace(count, position_m.shape[1])
     if workspace.active_rows.size < count:
         raise ValueError("quadratic advance exceeds its workspace capacity")
     if outputs is None:
-        outputs = _allocate_stage_advance_outputs(count)
+        outputs = _allocate_stage_advance_outputs(count, state_dimension=position_m.shape[1])
     stage_evaluator = getattr(evaluator, "native_stage_evaluator", None)
     if stage_evaluator is None:
         adapter = _PythonStageAdapter(evaluator)
@@ -4340,7 +4536,7 @@ def _quadratic_position_into(
     result: FloatArray,
 ) -> None:
     for row in range(elapsed.size):
-        for axis in range(2):
+        for axis in range(position.shape[1]):
             result[row, axis] = _quadratic_position_scalar(
                 position[row, axis], velocity[row, axis], acceleration[row, axis], elapsed[row]
             )
@@ -4370,7 +4566,7 @@ def _enclose_quadratic_position(
 
     lower_m = np.minimum(start_position_m, end_position_m)
     upper_m = np.maximum(start_position_m, end_position_m)
-    for axis in range(2):
+    for axis in range(start_position_m.shape[1]):
         axis_acceleration = acceleration_m_s2[:, axis]
         turn_time_s = np.full(axis_acceleration.shape, np.inf, dtype=np.float64)
         with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
@@ -4453,12 +4649,12 @@ def _degenerate_rk4_dense_controls(
     )
 
 
-def allocate_rk4_advance_workspace(capacity: int) -> Rk4AdvanceWorkspace:
+def allocate_rk4_advance_workspace(capacity: int, state_dimension: int = 2) -> Rk4AdvanceWorkspace:
     """Allocate scratch once for one exclusive bounded advance slot."""
     return Rk4AdvanceWorkspace(
         *(
             np.empty(shape, dtype=dtype)
-            for shape, dtype in Rk4AdvanceWorkspace.allocation_layout(capacity)
+            for shape, dtype in Rk4AdvanceWorkspace.allocation_layout(capacity, state_dimension)
         )
     )
 
@@ -4483,7 +4679,7 @@ def _evaluate_python_dynamics_stage(
 ) -> tuple[FloatArray, FloatArray, BoolArray, BoolArray, UInt8Array, Int64Array]:
     del stage_workspace, incoming_status
     stage = context.evaluator(particle_index, time_s, position_m, velocity_m_s, charge_number)
-    _validate_stage(stage, particle_index.size)
+    _validate_stage(stage, particle_index.size, position_m.shape[1])
     cells = stage.field_cell_id
     context.has_field_cell = cells is not None
     if cells is None:
@@ -4515,15 +4711,12 @@ def _rk4_endpoint_component(
 
 @njit(cache=True, fastmath=False, parallel=False, nogil=True, error_model="numpy")
 def _rk4_state_is_finite(
-    position_0: float, position_1: float, velocity_0: float, velocity_1: float, charge: float
+    position: FloatArray, velocity: FloatArray, charge: float, row: int
 ) -> bool:
-    return bool(
-        np.isfinite(position_0)
-        & np.isfinite(position_1)
-        & np.isfinite(velocity_0)
-        & np.isfinite(velocity_1)
-        & np.isfinite(charge)
-    )
+    finite = np.isfinite(charge)
+    for axis in range(position.shape[1]):
+        finite &= np.isfinite(position[row, axis]) & np.isfinite(velocity[row, axis])
+    return bool(finite)
 
 
 @njit(cache=True, fastmath=False, parallel=False, nogil=True, error_model="numpy")
@@ -4540,7 +4733,7 @@ def _initialize_rk4_advance_into(
         outputs.applicability_inside[row] = True
         outputs.field_cell_id[row] = -1
         outputs.charge_number[row] = charge_number[row]
-        for axis in range(2):
+        for axis in range(position_m.shape[1]):
             outputs.position_m[row, axis] = position_m[row, axis]
             outputs.velocity_m_s[row, axis] = velocity_m_s[row, axis]
             for control in range(2):
@@ -4550,7 +4743,7 @@ def _initialize_rk4_advance_into(
             outputs.charge_inner_number[row, control] = charge_number[row]
         for stage in range(4):
             workspace.charge_rate_number_s[stage, row] = 0.0
-            for axis in range(2):
+            for axis in range(position_m.shape[1]):
                 workspace.acceleration_m_s2[stage, row, axis] = 0.0
 
 
@@ -4585,7 +4778,7 @@ def _prepare_rk4_stage_into(
         charge = source_charge[row]
         fraction = 0.5 if stage == 1 or stage == 2 else 1.0
         elapsed = fraction * step_s[row]
-        for axis in range(2):
+        for axis in range(position_m.shape[1]):
             position = source_position[row, axis]
             velocity = source_velocity[row, axis]
             if 0 < stage < 4:
@@ -4604,16 +4797,15 @@ def _prepare_rk4_stage_into(
             )
         workspace.charge_number[count] = charge
         if not _rk4_state_is_finite(
-            workspace.position_m[count, 0],
-            workspace.position_m[count, 1],
-            workspace.velocity_m_s[count, 0],
-            workspace.velocity_m_s[count, 1],
+            workspace.position_m,
+            workspace.velocity_m_s,
             charge,
+            count,
         ):
             outputs.numerical_status[row] = INTEGRATOR_NUMERICAL_FAILURE
             continue
         if 0 < stage < 4:
-            for axis in range(2):
+            for axis in range(position_m.shape[1]):
                 workspace.stage_velocity_m_s[stage - 1, row, axis] = workspace.velocity_m_s[
                     count, axis
                 ]
@@ -4635,19 +4827,18 @@ def _collect_rk4_stage_into(
 ) -> None:
     acceleration, charge_rate, support, applicable, status, cells = values
     for selected in range(count):
-        if not bool(
-            np.isfinite(acceleration[selected, 0])
-            & np.isfinite(acceleration[selected, 1])
-            & np.isfinite(charge_rate[selected])
-        ):
+        finite = np.isfinite(charge_rate[selected])
+        for axis in range(acceleration.shape[1]):
+            finite &= np.isfinite(acceleration[selected, axis])
+        if not finite:
             raise ValueError("stage evaluator returned a non-finite derivative")
         row = workspace.active_rows[selected]
         outputs.numerical_status[row] = status[selected]
         outputs.support_inside[row] &= support[selected]
         outputs.applicability_inside[row] &= applicable[selected]
         if stage < 4:
-            workspace.acceleration_m_s2[stage, row, 0] = acceleration[selected, 0]
-            workspace.acceleration_m_s2[stage, row, 1] = acceleration[selected, 1]
+            for axis in range(acceleration.shape[1]):
+                workspace.acceleration_m_s2[stage, row, axis] = acceleration[selected, axis]
             workspace.charge_rate_number_s[stage, row] = charge_rate[selected]
         else:
             outputs.field_cell_id[row] = cells[selected]
@@ -4666,7 +4857,7 @@ def _rk4_dense_vector_pair_row_into(
 ) -> None:
     one_third_step = step / 3.0
     finite = True
-    for axis in range(2):
+    for axis in range(start.shape[1]):
         first = start[row, axis] + one_third_step * first_rate[row, axis]
         second = end[row, axis] - one_third_step * fourth_rate[row, axis]
         inner[row, 0, axis] = first
@@ -4675,7 +4866,7 @@ def _rk4_dense_vector_pair_row_into(
     if not finite and status[row] == NUMERICAL_STATUS_OK:
         status[row] = INTEGRATOR_NUMERICAL_FAILURE
     if status[row] != NUMERICAL_STATUS_OK:
-        for axis in range(2):
+        for axis in range(start.shape[1]):
             inner[row, 0, axis] = start[row, axis]
             inner[row, 1, axis] = end[row, axis]
 
@@ -4717,7 +4908,7 @@ def _finish_rk4_advance_into(
             continue
         if outputs.numerical_status[row] == NUMERICAL_STATUS_OK:
             weight = step_s[row] / 6.0
-            for axis in range(2):
+            for axis in range(position_m.shape[1]):
                 workspace.position_m[row, axis] = _rk4_endpoint_component(
                     position_m[row, axis],
                     velocity_m_s[row, axis],
@@ -4743,13 +4934,12 @@ def _finish_rk4_advance_into(
                 weight,
             )
             if _rk4_state_is_finite(
-                workspace.position_m[row, 0],
-                workspace.position_m[row, 1],
-                workspace.velocity_m_s[row, 0],
-                workspace.velocity_m_s[row, 1],
+                workspace.position_m,
+                workspace.velocity_m_s,
                 charge,
+                row,
             ):
-                for axis in range(2):
+                for axis in range(position_m.shape[1]):
                     outputs.position_m[row, axis] = workspace.position_m[row, axis]
                     outputs.velocity_m_s[row, axis] = workspace.velocity_m_s[row, axis]
                 outputs.charge_number[row] = charge
@@ -4851,7 +5041,7 @@ def _advance_rk4(
     count = particle_index.size
     workspace = getattr(evaluator, "native_rk4_workspace", None)
     if workspace is None:
-        workspace = allocate_rk4_advance_workspace(count)
+        workspace = allocate_rk4_advance_workspace(count, position_m.shape[1])
     if workspace.active_rows.size < count:
         raise ValueError("RK4 advance exceeds its workspace capacity")
     outputs = _Rk4AdvanceOutputs(
@@ -4862,9 +5052,9 @@ def _advance_rk4(
         np.empty(count, dtype=np.bool_),
         np.empty(count, dtype=np.uint8),
         np.empty(count, dtype=np.int64),
-        np.empty((count, 2, 2), dtype=np.float64),
-        np.empty((count, 2, 2), dtype=np.float64),
-        np.empty((count, 2), dtype=np.float64),
+        np.empty((count, 2, position_m.shape[1]), dtype=np.float64),
+        np.empty((count, 2, position_m.shape[1]), dtype=np.float64),
+        np.empty((count, position_m.shape[1]), dtype=np.float64),
     )
     stage_evaluator = getattr(evaluator, "native_stage_evaluator", None)
     has_field_cell = True
@@ -4985,7 +5175,7 @@ def _compiled_exponential_update_into(
                 velocity_memory = attenuation / rate
                 target_memory = step - velocity_memory
                 acceleration_memory = target_memory / rate
-        for axis in range(2):
+        for axis in range(start_position_m.shape[1]):
             start_velocity = start_velocity_m_s[row, axis]
             target_velocity = target_velocity_m_s[row, axis]
             acceleration = additive_acceleration_m_s2[row, axis]
@@ -5014,20 +5204,21 @@ def _validate_constant_acceleration(
     count: int,
     requires_stage_evaluation: bool,
     value: FloatArray | None,
+    state_dimension: int = 2,
 ) -> FloatArray | None:
     if value is None:
         return None
     acceleration = np.asarray(value, dtype=np.float64)
     if not requires_stage_evaluation:
         raise ValueError("constant acceleration requires stage-evaluated motion")
-    if acceleration.shape != (count, 2) or not bool(np.isfinite(acceleration).all()):
-        raise ValueError("constant acceleration must be a finite array with shape [N, 2]")
+    if acceleration.shape != (count, state_dimension) or not bool(np.isfinite(acceleration).all()):
+        raise ValueError("constant acceleration must be a finite array with shape [N, D]")
     return acceleration.copy()
 
 
-def _validate_stage(stage: DynamicsEvaluation, count: int) -> None:
+def _validate_stage(stage: DynamicsEvaluation, count: int, state_dimension: int = 2) -> None:
     if (
-        stage.acceleration_m_s2.shape != (count, 2)
+        stage.acceleration_m_s2.shape != (count, state_dimension)
         or stage.charge_rate_number_s.shape != (count,)
         or stage.support_inside.shape != (count,)
         or stage.applicability_inside.shape != (count,)
@@ -5043,11 +5234,13 @@ def _validate_stage(stage: DynamicsEvaluation, count: int) -> None:
         raise ValueError("stage evaluator returned a non-finite derivative")
 
 
-def _validate_relaxation_stage(stage: RelaxationEvaluation, count: int) -> None:
+def _validate_relaxation_stage(
+    stage: RelaxationEvaluation, count: int, state_dimension: int = 2
+) -> None:
     shapes = (
         (stage.linear_drag_rate_s_inv.shape, (count,)),
-        (stage.target_velocity_m_s.shape, (count, 2)),
-        (stage.additive_acceleration_m_s2.shape, (count, 2)),
+        (stage.target_velocity_m_s.shape, (count, state_dimension)),
+        (stage.additive_acceleration_m_s2.shape, (count, state_dimension)),
         (stage.charge_rate_number_s.shape, (count,)),
         (stage.charge_rate_derivative_s_inv.shape, (count,)),
         (stage.support_inside.shape, (count,)),
@@ -5092,8 +5285,13 @@ def _validate_inputs(
         or charge_number.shape != (count,)
     ):
         raise ValueError("proposal scalar columns do not match particle_index")
-    if position_m.shape != (count, 2) or velocity_m_s.shape != (count, 2):
-        raise ValueError("proposal position and velocity must have shape [N, 2]")
+    if (
+        position_m.ndim != 2
+        or position_m.shape[0] != count
+        or position_m.shape[1] not in (2, 3)
+        or velocity_m_s.shape != position_m.shape
+    ):
+        raise ValueError("proposal position and velocity must have shape [N, D]")
     if not bool(
         np.isfinite(start_time_s).all()
         and np.isfinite(target_time_s).all()

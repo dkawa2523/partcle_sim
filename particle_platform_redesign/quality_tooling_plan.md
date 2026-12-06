@@ -36,7 +36,7 @@ MIは参考値です。薄いhelper、blanket ignore、baseline、empty facade�
 | 入力・公開client | 自分のCSV/源→create/check/runと結果再利用、不正入力・実I/O中断、exact ID、完成物の公開。元caseなしのanalysis/export/viewも確認 |
 | 物理・積分・field/event | 独立式/極限/保存則、support/適用域、連成rate/Jacobian、解析/製造解、OU共分散、時間・場・event/pathの独立resolution |
 | state・出力・並列 | 固定ID/RNG、accepted commit、prefix/late error、slab/workers/output/resume identity、bounded容量、途中死と実I/O障害 |
-| 外部V&V | native asset不要のproducer/正規化/比較試験。live生成・保存値比較・数値資格・実験validationを分離 |
+| 外部V&V | 追跡済み小型native参照とsynthetic/独立式によるproducer・正規化・比較試験。COMSOL license・model_dataset・新規native solveは不要。live生成・保存値比較・数値資格・実験validationを分離 |
 | 性能・配布 | 科学条件を保持したcold/warm/end-to-end、owned planとRSS、clean wheel bytes・resource・metadata、空cwdでの通常一巡 |
 
 `verification / scenarios / performance`の三層で、数学的性質、公開利用、測定を分けます。
@@ -47,6 +47,8 @@ MIは参考値です。薄いhelper、blanket ignore、baseline、empty facade�
 ## 実行コマンド
 
 以下は`solver/`から実行します。文書・技能・snapshotのみの変更には既存の軽い入口を使います。
+`--scope documents`はlocal参照とskill metadata、`--scope report`はquery/binding/current freshness、
+既定`all`は両方です。scopeを限定した成功を全体gateの成功にしません。
 
 ```console
 uv run --locked python scripts/check_documentation.py

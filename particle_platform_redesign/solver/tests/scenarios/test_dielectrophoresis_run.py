@@ -131,6 +131,7 @@ def _dep_case(
         particle_id=original_source.particle_id[:1],
         release_time_s=np.asarray([0.0]),
         position_m=(_INITIAL_LOCAL_POSITION_M + shift)[None, :],
+        state_basis="cylindrical_rz" if coordinate_system == "axisymmetric_rz" else "cartesian_xy",
         velocity_m_s=_INITIAL_VELOCITY_M_S[None, :],
         charge_number=np.asarray([0.0]),
         mass_kg=np.asarray([_PARTICLE_MASS_KG]),

@@ -12,9 +12,11 @@ import可能なmain moduleとmain guardを持つ。
 
 | owner | 責務 |
 |---|---|
-| 親engine | prepare、macro時計、release、活動粒子整理、single writer、checkpoint |
+| 親engine | 共通prepareの呼出し、macro時計、release、活動粒子整理、single writer、checkpoint |
+| preparation | check/run共通の入力・model・support・資源準備 |
+| dynamics | 同stageのfield・座標・physics評価と区間proofの合成 |
 | execution | spawn worker、排他的slab配分、共有transport、bounded IPC/ACK |
-| transport | serial/process共通のstage、proposal、hit prefix、wall law、残時間処理 |
+| transport | serial/process共通のslab、proposal、hit prefix、wall law、残時間処理 |
 | worker | 担当particle rowのstate/hint更新、bounded private scratch |
 | output reader | 保存batch順と区別した公開canonical event順 |
 
@@ -40,6 +42,8 @@ prepared transportをsealする。非空replayはrun所有の一shared rootと�
 
 容量式、slab fit、安全marginとphase peakは[`cpu.py`](../src/chamber_particles/cpu.py)が所有し、
 各runのmemory planに保存する。Brownian scratchは最大到達adaptive depthで計画する。
+stateの幅はmotionから解決し、RZ queryが二成分でもXYZ resident/proposal/tree/eventは三成分で計画する。
+RZ入力primitiveとXYZ stage primitiveの幅も区別し、nested workspaceを含む実配列のownership検査で照合する。
 この予算はPython、LLVM/JIT、native libraryを含むOS process memoryのhard capではない。
 
 - owned-array planはsolver配列の保守的容量である。
@@ -55,14 +59,16 @@ prepared transportをsealする。非空replayはrun所有の一shared rootと�
 release presetの10k/100k/1Mと、選択行だけの実行は区別する。
 `tests.performance.process_workers`は同じ生成入力でworker数を変えて公開APIを実行し、
 none/sample出力を選ぶ。sampleは既存P14-UのID・時刻policyを使う。
+OS memory・host情報は`tests.performance.process_memory`、公開resultのidentityは
+`tests.performance.result_payload`が所有する。core、全frame/probeを含むfull、probe-only、
+安定manifestも含むsemanticの比較範囲を区別し、旧reportのdigestを新しいencodingへ書き換えない。
 入力作成・warmup、実測、独立したtarget/outcome検査、science比較を分離し、生成入力を残す。
 
 計測は`load_case + simulate + open_result`で、spawn、import、compile/cache、IPC、writer、
 shutdownを含む。process計測ではmanifestのpayload roster全byteの独立SHA-256読取、
 outcome検査・読取、science hashing・読取、明示的`verify_contents()`を個別に記録し、
 `public_end_to_end`の外へ置く。独立した入力準備も計時外である。
-`open_result`自身の検証は公開API区間に含まれる。result4/5のopen・integrity policyの違いを、
-kernel演算だけのspeedupへ読み替えない。
+`open_result`自身の検証は公開API区間に含まれる。公開API全体の時間をkernel演算だけの時間として扱わない。
 一つのserial warmupはpersistent disk cacheを温めるが、後続`simulate`のworker起動費は除外しない。
 source/input hash、条件、全sample、全emitted scienceを記録する。
 
@@ -99,3 +105,8 @@ harnessだけを修正した後の全matrix再実行や、別sourceの資格を�
 whole-team memoryを区別する。過去の
 [resolved semantics記録](../evidence/resolved_semantics_2026_11_23/README.md)も元sourceの証拠に限定し、
 現在の用途保証へ自動転用しない。
+
+計測・identity共通処理の整理後に実行した8 familiesの小型確認は
+[2026-11-25 performance記録](../evidence/retire_obsolete_2026_11_25/performance_summary.json)に条件と比較scopeを残す。
+processは32粒子・64 macro・sample出力・workers 1/2でfull公開payloadとtarget・cleanupを確認した。
+この共有hostでの小型実行はworker scalingや全scale releaseの認定ではない。

@@ -121,6 +121,22 @@ def _simulation_operation(arguments: argparse.Namespace) -> object:
 
 
 def _input_operation(arguments: argparse.Namespace) -> object:
+    if arguments.input_command in ("source-generate", "source-expand"):
+        from .source_builder.generation import (
+            expand_from_configuration,
+            generate_from_configuration,
+        )
+
+        operation = (
+            generate_from_configuration
+            if arguments.input_command == "source-generate"
+            else expand_from_configuration
+        )
+        return {
+            "operation": "inputs " + arguments.input_command,
+            "status": "created",
+            "report": operation(arguments.configuration, arguments.output),
+        }
     if arguments.input_command == "import-csv":
         from .csv_import.workflow import adapt_from_configuration
 
@@ -163,12 +179,23 @@ def _result_operation(arguments: argparse.Namespace) -> object:
             **selection,
             coordinate0_bin_edges_m=_number_selection(arguments.coordinate0_bin_edges_m),
             terminal_time_bin_edges_s=_number_selection(arguments.terminal_time_bin_edges_s),
+            radial_bin_edges_m=_number_selection(arguments.radial_bin_edges_m),
+            azimuth_bin_edges_rad=_number_selection(arguments.azimuth_bin_edges_rad),
+            axial_bin_edges_m=_number_selection(arguments.axial_bin_edges_m),
+            surface_boundary_ids=_integer_selection(arguments.surface_boundary_ids),
+            flux_window_s=_time_window(arguments.flux_window_s),
         )
         if arguments.output is not None:
             _write_derived_json(arguments.result, arguments.output, summary)
         return summary
     if arguments.command == "export":
-        return export_result(arguments.result, arguments.output, **selection)
+        return export_result(
+            arguments.result,
+            arguments.output,
+            **selection,
+            surface_angular_sectors=arguments.surface_angular_sectors,
+            max_surface_triangles=arguments.max_surface_triangles,
+        )
     from .visualization import render_result
 
     return render_result(
@@ -180,6 +207,9 @@ def _result_operation(arguments: argparse.Namespace) -> object:
         max_event_points=arguments.max_event_points,
         max_particle_points=arguments.max_particle_points,
         max_trajectory_points=arguments.max_trajectory_points,
+        surface_angular_sectors=arguments.surface_angular_sectors,
+        max_surface_triangles=arguments.max_surface_triangles,
+        revolution_angles_rad=_number_selection(arguments.revolution_angles_rad),
     )
 
 
@@ -190,6 +220,15 @@ def _integer_selection(value: str | None) -> tuple[int, ...] | None:
     if not values or any(item < 0 for item in values) or len(set(values)) != len(values):
         raise ValueError("ID selections must contain unique nonnegative comma-separated integers")
     return values
+
+
+def _time_window(value: str | None) -> tuple[float, float] | None:
+    values = _number_selection(value)
+    if values is None:
+        return None
+    if len(values) != 2:
+        raise ValueError("flux window requires exactly two times: start,end")
+    return values[0], values[1]
 
 
 def _number_selection(value: str | None) -> tuple[float, ...] | None:
@@ -312,9 +351,13 @@ def _preparation_arguments(
         "inputs", parents=[common], help="import or generate canonical fields"
     )
     sub = inputs.add_subparsers(dest="input_command", required=True)
-    for name in ("import-csv", "cache"):
+    for name in ("import-csv", "cache", "source-generate", "source-expand"):
         operation = sub.add_parser(name, parents=[common])
-        _builder_arguments(operation)
+        if name in ("source-generate", "source-expand"):
+            operation.add_argument("configuration", type=Path)
+            operation.add_argument("-o", "--output", type=Path, required=True)
+        else:
+            _builder_arguments(operation)
         if name == "cache":
             operation.add_argument("--source-time-diagnostic", action="store_true")
     electric = sub.add_parser(
@@ -377,6 +420,30 @@ def _result_arguments(
         if name == "analyze":
             parser.add_argument("--coordinate0-bin-edges-m", help="comma-separated SI bin edges")
             parser.add_argument("--terminal-time-bin-edges-s", help="comma-separated SI bin edges")
+            parser.add_argument(
+                "--radial-bin-edges-m",
+                help="XYZ result: comma-separated radial bin edges in metres",
+            )
+            parser.add_argument(
+                "--azimuth-bin-edges-rad", help="XYZ result: angular sector edges in [0,2*pi]"
+            )
+            parser.add_argument(
+                "--axial-bin-edges-m", help="XYZ result: comma-separated axial bin edges in metres"
+            )
+            parser.add_argument(
+                "--surface-boundary-ids", help="boundary IDs for terminal capture area density"
+            )
+            parser.add_argument(
+                "--flux-window-s",
+                help="start,end in seconds; physical flux requires declared particle-count weights",
+            )
+        elif name == "export":
+            parser.add_argument(
+                "--surface-angular-sectors",
+                type=int,
+                help="export revolved RZ surface with explicit angular resolution",
+            )
+            parser.add_argument("--max-surface-triangles", type=int, default=100000)
         elif name == "view":
             parser.add_argument(
                 "--focus-particle-id", type=int, help="selected particle shown in trajectory detail"
@@ -385,3 +452,9 @@ def _result_arguments(
             parser.add_argument("--max-event-points", type=int, default=5000)
             parser.add_argument("--max-particle-points", type=int, default=5000)
             parser.add_argument("--max-trajectory-points", type=int, default=5000)
+            parser.add_argument(
+                "--revolution-angles-rad",
+                help="saved RZ display only: explicit comma-separated static angles; no 3D integration",
+            )
+            parser.add_argument("--surface-angular-sectors", type=int, default=24)
+            parser.add_argument("--max-surface-triangles", type=int, default=100000)

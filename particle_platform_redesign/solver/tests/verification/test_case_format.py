@@ -114,13 +114,13 @@ def test_round_trip_uses_logical_hash_and_no_clobber(tmp_path: Path) -> None:
     loaded, read_info = read_with_info(target)
     reordered = replace(bundle, layouts=tuple(reversed(bundle.layouts)))
 
-    assert info.schema_version == 3
+    assert info.schema_version == 4
     assert read_info == info
     assert info.content_hash == content_hash(bundle) == content_hash(loaded)
     assert content_hash(reordered) == info.content_hash
     assert (
         info.content_hash
-        == "sha256:0c235398d034c65275efc8c927f69fd2086f0ea0dbc4b078b8457d914d86f6b3"
+        == "sha256:222971d23978f27a22af683ecfca2ff33795e88a7adf10cbb40daa3ff2ae7ca3"
     )
     assert loaded.provenance_json == json.dumps(
         json.loads(bundle.provenance_json),
@@ -136,10 +136,60 @@ def test_round_trip_uses_logical_hash_and_no_clobber(tmp_path: Path) -> None:
     assert not loaded.sources[0].mass_kg.flags.writeable
     np.testing.assert_array_equal(loaded.sources[0].contact_radius_m, [2.5e-8, 0.0])
     assert not loaded.sources[0].contact_radius_m.flags.writeable
+    assert loaded.sources[0].state_basis == "cartesian_xy"
+    assert loaded.sources[0].weight_meaning == "model"
 
     with pytest.raises(FileExistsError):
         write(target, bundle)
     assert content_hash(read(target)) == info.content_hash
+
+
+def test_xyz_source_basis_and_surface_azimuth_round_trip(tmp_path: Path) -> None:
+    bundle = _bundle()
+    table = replace(
+        bundle.sources[0],
+        state_basis="cartesian_xyz",
+        position_m=_f8([[0.1, -0.2, 0.3], [-0.4, 0.5, 0.6]]),
+        velocity_m_s=_f8([[1, 2, 3], [-4, -5, 6]]),
+    )
+    xyz = replace(bundle, coordinate_system="axisymmetric_rz", fields=(), sources=(table,))
+    target = tmp_path / "xyz.h5"
+    info = write(target, xyz)
+    actual = read(target)
+    assert actual.sources[0].state_basis == "cartesian_xyz"
+    np.testing.assert_array_equal(actual.sources[0].position_m, table.position_m)
+    np.testing.assert_array_equal(actual.sources[0].velocity_m_s, table.velocity_m_s)
+    assert not actual.sources[0].position_m.flags.writeable
+    assert info.content_hash == content_hash(actual)
+    assert content_hash(xyz) != content_hash(
+        replace(xyz, sources=(replace(table, weight_meaning="physical_particle_count"),))
+    )
+    with h5py.File(target) as handle:
+        assert handle["sources/particles/state_basis"].asstr()[()] == "cartesian_xyz"
+
+    common = {
+        name: getattr(table, name) for name in table.__dataclass_fields__ if name != "position_m"
+    }
+    surface = RealizedSurfaceSource(
+        **common,
+        facet_id=_i8([0, 1]),
+        facet_parameter=_f8([0.25, 0.75]),
+        azimuth_rad=_f8([0.1, 2.0]),
+    )
+    surface_bundle = replace(xyz, sources=(surface,))
+    surface_path = tmp_path / "xyz_surface.h5"
+    write(surface_path, surface_bundle)
+    loaded = read(surface_path).sources[0]
+    assert isinstance(loaded, RealizedSurfaceSource)
+    np.testing.assert_array_equal(loaded.azimuth_rad, [0.1, 2.0])
+    assert not loaded.azimuth_rad.flags.writeable
+    assert content_hash(surface_bundle) != content_hash(
+        replace(surface_bundle, sources=(replace(surface, azimuth_rad=_f8([0.1, 2.1])),))
+    )
+    with pytest.raises(ValueError, match="azimuth_rad"):
+        content_hash(replace(xyz, sources=(replace(surface, azimuth_rad=None),)))
+    with pytest.raises(ValueError, match="shape"):
+        content_hash(replace(xyz, sources=(replace(table, state_basis=None),)))
 
 
 def test_realized_surface_source_round_trip_is_distinct_from_internal_table(

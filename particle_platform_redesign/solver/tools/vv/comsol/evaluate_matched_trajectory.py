@@ -26,16 +26,18 @@ from chamber_particles import load_case, open_result
 from chamber_particles.time_grid import MACRO_GRID_REVISION, MacroGrid
 from tools.vv.comsol.meaning_preflight import InventoryError, require_supported_comparison
 
-TOOL_REVISION: Final = "deterministic_pre_event_trajectory_v5"
+TOOL_REVISION: Final = "deterministic_pre_event_trajectory_v6"
 _MODES: Final = {"cartesian_xy": ("x", "y"), "axisymmetric_rz_meridional": ("r", "z")}
 _LEVELS: Final = ("coarse", "medium", "fine")
 _QUANTITIES: Final = {"position": (0, 2, "m"), "velocity": (2, 4, "m/s"), "charge": (4, 5, "e")}
 # Reviewed execution semantics, not an inference from whichever core is imported.
+# v11/v25 add XYZ controls/events; this tool still accepts only the declared
+# 2-DOF deterministic paths, whose zero-counter inference is unchanged.
 _FIXED_ROOT_REVISIONS: Final = {
     "engine_algorithm_revision": "particle_engine_v64",
     "compiled_cpu_tile_revision": "compiled_cpu_tile_v31",
-    "step_proposal_revision": "coupled_fixed_step_proposal_v10",
-    "event_algorithm_revision": "line_quadratic_curved_capsule_periodic_first_hit_v23",
+    "step_proposal_revision": "coupled_fixed_step_proposal_v11",
+    "event_algorithm_revision": "line_quadratic_curved_revolved_first_hit_v25",
 }
 _FIXED_ROOT_PATHS: Final = {
     ("rk4_fixed", "linear_exact"): {},

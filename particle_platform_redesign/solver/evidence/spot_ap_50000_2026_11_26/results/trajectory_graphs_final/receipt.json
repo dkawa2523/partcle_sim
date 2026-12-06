@@ -1,0 +1,219 @@
+{
+  "revision": "spot_ap_saved_trajectory_figures_v1",
+  "renderer_sha256": "bea4e23f07a949e46697cd69f1ce34683767f61cda930cb783d93bcd9e076abb",
+  "matplotlib": "3.10.7",
+  "numpy": "2.5.3",
+  "sample_selection": "64 evenly spaced stable IDs, selected before viewing outcomes",
+  "particle_ids": [
+    1,
+    794,
+    1588,
+    2381,
+    3175,
+    3969,
+    4762,
+    5556,
+    6350,
+    7143,
+    7937,
+    8730,
+    9524,
+    10318,
+    11111,
+    11905,
+    12699,
+    13492,
+    14286,
+    15080,
+    15873,
+    16667,
+    17460,
+    18254,
+    19048,
+    19841,
+    20635,
+    21429,
+    22222,
+    23016,
+    23810,
+    24603,
+    25397,
+    26190,
+    26984,
+    27778,
+    28571,
+    29365,
+    30159,
+    30952,
+    31746,
+    32540,
+    33333,
+    34127,
+    34920,
+    35714,
+    36508,
+    37301,
+    38095,
+    38889,
+    39682,
+    40476,
+    41270,
+    42063,
+    42857,
+    43650,
+    44444,
+    45238,
+    46031,
+    46825,
+    47619,
+    48412,
+    49206,
+    50000
+  ],
+  "unit": "mm",
+  "axis_limits_mm": {
+    "rz": [
+      [
+        -4,
+        254
+      ],
+      [
+        -3,
+        133
+      ]
+    ],
+    "xyz": [
+      [
+        -255,
+        255
+      ],
+      [
+        -255,
+        255
+      ],
+      [
+        -3,
+        133
+      ]
+    ]
+  },
+  "xyz_line_time_color_us": [
+    0,
+    500
+  ],
+  "simulation_rerun": false,
+  "path_rule": "Consecutive finite ACTIVE saved positions only; every recorded event interval is cut; exact terminal/reflection events are standalone markers. No interpolation or unsaved axis-fold inference.",
+  "limits": [
+    "Curved Brownian motion between saved positions is unobserved",
+    "RZ axis folds have no per-particle event ledger; projected chords are illustrative",
+    "Individual stochastic paths are not an agreement metric"
+  ],
+  "sources": {
+    "A_rz": {
+      "result": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\main\\rz\\h0p5us_d2\\result",
+      "manifest_sha256": "72de961b2750f7efffc1f65beaf5daf260d273210e3273160ca77df8493ea8aa",
+      "canonical_data_content_hash": "sha256:27636bf327766726e90d0e5565265353bd2673de2c06ee519ecd964e6044aa0a",
+      "state_basis": "cylindrical_rz",
+      "particle_count": 50000,
+      "observations": 121,
+      "time_window_s": [
+        0.0,
+        0.03
+      ],
+      "all_initial_positions_finite": true,
+      "all_terminal_event_positions_finite": true,
+      "event_count": 91958,
+      "recorded_event_intervals_cut": 88882,
+      "active_observation_rows": 982454,
+      "all_path_pieces": 83694
+    },
+    "A_xyz": {
+      "result": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseA\\main\\xyz\\h0p5us_d2\\result",
+      "manifest_sha256": "c3c96566f815512a9222780316c25533ccb7b62ac55c428725c73020c1044fea",
+      "canonical_data_content_hash": "sha256:f58ba0008e3e2036af539fac2553181f308d9c5b64e6cec742482e3a69904bf6",
+      "state_basis": "cartesian_xyz",
+      "particle_count": 50000,
+      "observations": 121,
+      "time_window_s": [
+        0.0,
+        0.03
+      ],
+      "all_initial_positions_finite": true,
+      "all_terminal_event_positions_finite": true,
+      "event_count": 90334,
+      "recorded_event_intervals_cut": 87114,
+      "active_observation_rows": 921345,
+      "all_path_pieces": 82245
+    },
+    "P_rz": {
+      "result": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\main\\rz\\h0p5us_d2\\result",
+      "manifest_sha256": "e54b219e6280d3b3fcf3b1b69062f28ffb1f39323ae6e73ca2d62114f17366f9",
+      "canonical_data_content_hash": "sha256:dc1e1422116389fe2bc263e550edab69ea6ef6c9c60a0dec9cc5cbecdbee1e0a",
+      "state_basis": "cylindrical_rz",
+      "particle_count": 50000,
+      "observations": 121,
+      "time_window_s": [
+        0.0,
+        0.03
+      ],
+      "all_initial_positions_finite": true,
+      "all_terminal_event_positions_finite": true,
+      "event_count": 92100,
+      "recorded_event_intervals_cut": 88723,
+      "active_observation_rows": 973464,
+      "all_path_pieces": 83318
+    },
+    "P_xyz": {
+      "result": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\spot_ap_50000_20261126\\cases\\caseP\\main\\xyz\\h0p5us_d2\\result",
+      "manifest_sha256": "d66b72242e380c3f1a55b8665833d4a5ef59ecf02548c439327c03f011ae0633",
+      "canonical_data_content_hash": "sha256:9671c469fb8fe4772248a579de78e65db3e2dfb773858440f6727bf2be7f1804",
+      "state_basis": "cartesian_xyz",
+      "particle_count": 50000,
+      "observations": 121,
+      "time_window_s": [
+        0.0,
+        0.03
+      ],
+      "all_initial_positions_finite": true,
+      "all_terminal_event_positions_finite": true,
+      "event_count": 90582,
+      "recorded_event_intervals_cut": 87018,
+      "active_observation_rows": 912896,
+      "all_path_pieces": 81926
+    }
+  },
+  "figures": {
+    "trajectories_xyz_sample64.png": "7bd598440f8dfb76cd24316b4918513b23d1f583db4484f54f1996d157bb7ccb",
+    "trajectories_rz_sample64.png": "11d452ee31b7156416d409d5c16abb8cf4b595776cd84f3f16296c647940c117",
+    "trajectories_rz_all50000.png": "cea0e2c2cdf31bb8bfb62578742a857cbca8536c53ce610e41872c2d8c15a0aa"
+  },
+  "qa": {
+    "render_exit_code": 0,
+    "root_actual_pngs_viewed": [
+      "trajectories_xyz_sample64.png",
+      "trajectories_rz_sample64.png",
+      "trajectories_rz_all50000.png"
+    ],
+    "independent_reviewer": "trajectory_graph_review",
+    "independent_all_three_pngs_viewed": true,
+    "required_findings_remaining": 0,
+    "svg_xml_parsed": true,
+    "index_links_verified": true,
+    "ruff_check": "passed",
+    "ruff_format_check": "passed",
+    "production_and_project_lock77_files_unchanged": true,
+    "interactive_browser_qa": false
+  },
+  "attempts": [
+    {
+      "directory": "../trajectory_graphs",
+      "status": "partial_not_delivered",
+      "reason": "Initial PNG saved; SVG export failed on missing dot in suffix; corrected before fresh final render."
+    },
+    {
+      "directory": ".",
+      "status": "complete",
+      "exit_code": 0
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "queries": {
+    "quality_findings": {
+      "label": "Executed current-route cleanup checks and pending external action",
+      "rows": [
+        {
+          "severity": "passed",
+          "finding": "Core/scenarios: 1,366 passed / 1 skipped",
+          "disposition": "691.83 s、最終source。既存の不正budget拒否warning1件。別実行でhostのopen-handle置換拒否によるskipと確認。"
+        },
+        {
+          "severity": "passed",
+          "finding": "External COMSOL/collision tools: 168 passed",
+          "disposition": "74.79 s。追跡済み小型native XY参照とsynthetic/独立式を使用。COMSOL license/model_dataset/新規native solve不要。native parityではない。"
+        },
+        {
+          "severity": "passed",
+          "finding": "Lock、Ruff210 files、type、import、CCが成功",
+          "disposition": "型error0、役割契約6 kept、全関数CC < 16。依存禁止関係の重複1組を除き固有121組を維持。"
+        },
+        {
+          "severity": "passed",
+          "finding": "新wheelの70 Python filesがsource/installed bytesと一致",
+          "disposition": "四API・console/module・2 workers・finite/point contact・時間場を確認。空cwdで13 commands/5例題、自前static/time CSV、元caseなしconsumerも成功。"
+        },
+        {
+          "severity": "resolved",
+          "finding": "旧partial field hash・旧cache report keyと重複測定処理を撤去",
+          "disposition": "実layout/座標/clockを含むfield identityへ統一しproducer v5。計測・record identityを共通ownerへ移し、旧名専用fixtureを現在のstrict-input検査へ整理。"
+        },
+        {
+          "severity": "passed",
+          "finding": "公開record包含・次read前の解放と8測定経路を確認",
+          "disposition": "関連14 casesと整理後strict input18 casesが成功。独立reviewの残存重複も修正済み。core/full/probe/semanticの対象とencoding revisionを記録。"
+        },
+        {
+          "severity": "pending",
+          "finding": "旧生成物・終了済み移行処理28対象は手動削除待ち",
+          "disposition": "530 files / 30,490,146 B。自動承認が単一fileも blocked by policy で拒否、agent削除0。利用者は未実行と回答。手動後の現存・保持hash確認が必要。"
+        }
+      ],
+      "source": {
+        "label": "Current cleanup execution, independent review and explicit manual-removal state",
+        "scope": "Current XY/RZ/static/linear-time input-to-result foundation. Source map, exact commands and stage notes are in verification.json. No new native/3D/full-scale qualification; 28 filesystem targets remain until the external manual action.",
+        "files": [
+          {
+            "location": "solver/evidence/retire_obsolete_2026_11_25/verification.json",
+            "availability": "bound_local",
+            "sha256": "sha256:2d4356bbad4017d887d27475e7ea8f73380855a633fb156ec2c4d7d2eae6e257",
+            "execution_source": "d8d8bbf9c02939d6e283fe016244bf4b2c16e342 base + source map 946ebf24f1e921b5de0338af99c800ec3bc977c98c5acd2ef056ab383f663a3f",
+            "scope": "201-source map, actual local commands/results, limits and reviews"
+          },
+          {
+            "location": "solver/evidence/retire_obsolete_2026_11_25/installed_wheel.json",
+            "availability": "bound_local",
+            "sha256": "sha256:91f0f631330eebb60b9f4d48b104734d24fe2f6e53244e3526d1d79adfd1799f",
+            "execution_source": "d8d8bbf9c02939d6e283fe016244bf4b2c16e342 base + source map 946ebf24f1e921b5de0338af99c800ec3bc977c98c5acd2ef056ab383f663a3f",
+            "scope": "New installed wheel identity and public/process/analytic smoke"
+          },
+          {
+            "location": "solver/evidence/retire_obsolete_2026_11_25/installed_workflow.json",
+            "availability": "bound_local",
+            "sha256": "sha256:fbcf2188ece0a5eabfdafc49189aedf2bc5c0cd256d8dfa2926b4c03b0cd932b",
+            "execution_source": "d8d8bbf9c02939d6e283fe016244bf4b2c16e342 base + source map 946ebf24f1e921b5de0338af99c800ec3bc977c98c5acd2ef056ab383f663a3f",
+            "scope": "Empty-cwd runtime-only 13-command/5-example workflow"
+          },
+          {
+            "location": "solver/evidence/retire_obsolete_2026_11_25/performance_summary.json",
+            "availability": "bound_local",
+            "sha256": "sha256:7f5d34e3af17dc82f06a3eff76d549d39bcffe9cc78ae83154b589f9dc36f84b",
+            "execution_source": "d8d8bbf9c02939d6e283fe016244bf4b2c16e342 base + source map 946ebf24f1e921b5de0338af99c800ec3bc977c98c5acd2ef056ab383f663a3f",
+            "scope": "Eight distinct small measurement families and their raw reports"
+          },
+          {
+            "location": "solver/evidence/retire_obsolete_2026_11_25/deletions.json",
+            "availability": "bound_local",
+            "sha256": "sha256:3a5be133aac813e0fe3aa17e9728ed08b332016e1bfbf0fa4db434b2d0e0ef0c",
+            "execution_source": "d8d8bbf9c02939d6e283fe016244bf4b2c16e342 base + source map 946ebf24f1e921b5de0338af99c800ec3bc977c98c5acd2ef056ab383f663a3f",
+            "scope": "Original hashes/roles, safety review, automatic review rejection and targets still present"
+          }
+        ],
+        "evidenceFlow": [
+          {
+            "title": "Executed source and comparison meaning",
+            "detail": "Current numerical owners retain their start bytes; cache identity and measurement ownership changed. Independent formulas, analytic/OU/event checks, public workflow and implementation identity have separate roles."
+          },
+          {
+            "title": "External action still required",
+            "detail": "No old target has been deleted. Approved manual LiteralPath commands are recorded; completion requires absence and retained-input hash checks."
+          }
+        ]
+      }
+    }
+  }
+}

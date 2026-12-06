@@ -137,6 +137,54 @@ def test_ev_and_per_row_oriented_basis() -> None:
     np.testing.assert_array_equal(result, [[0, 2], [1, 0]])
 
 
+def test_xyz_source_csv_uses_explicit_basis_independent_of_rz_geometry(tmp_path: Path) -> None:
+    data = replace(_bundle(), coordinate_system="axisymmetric_rz")
+    config = _config()
+    config.update(
+        state_basis="cartesian_xyz",
+        components=["x", "y", "z"],
+        velocity_columns=["vx", "vy", "vz"],
+        basis_to_case=np.eye(3).tolist(),
+    )
+    config["columns"]["position_m"] = ["x", "y", "z"]
+    path = tmp_path / "xyz.csv"
+    _csv(
+        path, [{"id": 4, "t": 1000, "x": 10, "y": -20, "z": 30, "vx": 300, "vy": -400, "vz": 1200}]
+    )
+    source = read_csv_source(path, data, config)
+    assert source.state_basis == "cartesian_xyz"
+    np.testing.assert_array_equal(source.position_m, [[0.1, -0.2, 0.3]])
+    np.testing.assert_array_equal(source.velocity_m_s, [[3, -4, 12]])
+    np.testing.assert_array_equal(source.mass_kg, [2])
+
+    config["kind"] = "surface"
+    del config["columns"]["position_m"]
+    del config["units"]["position_m"]
+    config["columns"].update(facet_id="facet", facet_parameter="lambda", azimuth_rad="theta")
+    config["units"]["azimuth_rad"] = "deg"
+    _csv(
+        path,
+        [
+            {
+                "id": 4,
+                "t": 1000,
+                "facet": 0,
+                "lambda": 0.25,
+                "theta": 90,
+                "vx": 300,
+                "vy": -400,
+                "vz": 1200,
+            }
+        ],
+    )
+    surface = read_csv_source(path, data, config)
+    np.testing.assert_array_equal(surface.azimuth_rad, [np.pi / 2])
+    np.testing.assert_array_equal(surface.velocity_m_s, [[3, -4, 12]])
+    del config["columns"]["azimuth_rad"]
+    with pytest.raises(ValueError, match="location"):
+        read_csv_source(path, data, config)
+
+
 @pytest.mark.parametrize(
     "coordinate,components,values",
     [

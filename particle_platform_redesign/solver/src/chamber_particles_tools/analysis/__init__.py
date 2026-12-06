@@ -11,16 +11,18 @@ from dataclasses import dataclass
 from os import PathLike
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 
 from chamber_particles.lifecycle import ACTIVE, NAMES, PENDING, STUCK, TERMINAL
 from chamber_particles.output import BoundaryEvents, FinalParticles, ResultContext, ResultView
 
+from ..revolved_surface import revolve_surface
 from ..selection import ResultInput, result_labels, select_result
+from .spatial import cylindrical_coordinates, spatial_summary
 
-ANALYSIS_REVISION = "result_population_interaction_terminal_v4"
+ANALYSIS_REVISION = "result_population_spatial_interaction_terminal_v5"
 
 
 @dataclass(slots=True)
@@ -50,6 +52,11 @@ def summarize_result(
     particle_ids_file: str | PathLike[str] | None = None,
     coordinate0_bin_edges_m: tuple[float, ...] | None = None,
     terminal_time_bin_edges_s: tuple[float, ...] | None = None,
+    radial_bin_edges_m: tuple[float, ...] | None = None,
+    azimuth_bin_edges_rad: tuple[float, ...] | None = None,
+    axial_bin_edges_m: tuple[float, ...] | None = None,
+    surface_boundary_ids: tuple[int, ...] | None = None,
+    flux_window_s: tuple[float, float] | None = None,
 ) -> dict[str, object]:
     """Summarize exact cohorts in O(particles + batch rows + saved times) memory.
 
@@ -70,13 +77,31 @@ def summarize_result(
         cohort.selected,
     )
     events, interactions = _scan_events(result, cohort.selected_ids, event_batch_rows)
+    active_curve = _active_curve(result, final, selected, events)
+    expected_active_counts = {
+        float(row["time_s"]): int(row["active_particles"])
+        for row in cast(list[dict[str, Any]], active_curve.get("expected_active_rows") or [])
+    }
     report: dict[str, object] = {
         "analysis_revision": ANALYSIS_REVISION,
         "parameters": {
             "event_batch_rows": event_batch_rows,
             **cohort.selection_document(),
-            "coordinate0_bin_edges_m": coordinate0_bin_edges_m,
-            "terminal_time_bin_edges_s": terminal_time_bin_edges_s,
+            "coordinate0_bin_edges_m": None
+            if coordinate0_bin_edges_m is None
+            else list(coordinate0_bin_edges_m),
+            "terminal_time_bin_edges_s": None
+            if terminal_time_bin_edges_s is None
+            else list(terminal_time_bin_edges_s),
+            "radial_bin_edges_m": None if radial_bin_edges_m is None else list(radial_bin_edges_m),
+            "azimuth_bin_edges_rad": None
+            if azimuth_bin_edges_rad is None
+            else list(azimuth_bin_edges_rad),
+            "axial_bin_edges_m": None if axial_bin_edges_m is None else list(axial_bin_edges_m),
+            "surface_boundary_ids": None
+            if surface_boundary_ids is None
+            else list(surface_boundary_ids),
+            "flux_window_s": None if flux_window_s is None else list(flux_window_s),
         },
         "source_result": result.source_identity(),
         "labels": result_labels(context),
@@ -84,7 +109,7 @@ def summarize_result(
             "selected_particles": int(selected.sum()),
             "model_weight": float(final.model_weight[selected].sum()),
             "count_unit": "computational_particles",
-            "weight_meaning": "input model_weight; no inferred physical rate",
+            "weight_meaning": "declared per source; no inferred physical rate",
         },
         "fate": _fate_rows(final.lifecycle[selected], final.model_weight[selected]),
         "sources": _source_rows(final, selected, context),
@@ -100,14 +125,25 @@ def summarize_result(
                 )
             ),
         },
-        "active_curve": _active_curve(result, final, selected, events),
+        "active_curve": active_curve,
         "histograms": _histograms(
             final,
             selected,
             events,
             coordinate0_bin_edges_m,
             terminal_time_bin_edges_s,
-            "r" if context.coordinate_system == "axisymmetric_rz" else "x",
+            context.state_components[0],
+        ),
+        "spatial_distribution": spatial_summary(
+            cohort,
+            events.terminal_boundary_id,
+            events.terminal_time_s,
+            radial_bin_edges_m=radial_bin_edges_m,
+            azimuth_bin_edges_rad=azimuth_bin_edges_rad,
+            axial_bin_edges_m=axial_bin_edges_m,
+            surface_boundary_ids=surface_boundary_ids,
+            flux_window_s=flux_window_s,
+            expected_active_counts=expected_active_counts,
         ),
         "meanings": {
             "boundary_interactions": "all recorded wall/topology interactions including repeats",
@@ -222,6 +258,7 @@ def _source_rows(
                 "name": name,
                 "table": source.table,
                 "kind": source.kind,
+                "weight_meaning": source.weight_meaning,
                 "particles": int(mask.sum()),
                 "model_weight": float(final.model_weight[mask].sum()),
                 "fate": _fate_rows(final.lifecycle[mask], final.model_weight[mask]),
@@ -298,7 +335,16 @@ def _active_curve(
             }
         )
     if rows:
-        return {"available": True, "source": "saved trajectory frames", "rows": rows}
+        expected = _ledger_active_curve(
+            result, final, selected, events, np.asarray([row["time_s"] for row in rows])
+        )
+        return {
+            "available": True,
+            "source": "saved trajectory frames",
+            "rows": rows,
+            "expected_active_rows": expected["rows"] if expected["available"] else None,
+            "coverage_meaning": "expected active population comes from complete release/terminal ledgers; stored frame rows can be a subset",
+        }
     series = result.read_lifecycle_series()
     derived = _ledger_active_curve(result, final, selected, events, series.time_s)
     if derived["available"]:
@@ -429,6 +475,8 @@ def export_result(
     source_names: tuple[str, ...] | None = None,
     particle_ids_file: str | PathLike[str] | None = None,
     event_batch_rows: int = 4096,
+    surface_angular_sectors: int | None = None,
+    max_surface_triangles: int = 100_000,
 ) -> dict[str, object]:
     """Stream selected rows to CSV while preserving context and result identity."""
     cohort = select_result(
@@ -448,7 +496,12 @@ def export_result(
     with TemporaryDirectory(prefix=".result-export-", dir=destination.parent) as temporary:
         staging = Path(temporary) / "export"
         staging.mkdir()
-        counts = _export_tables(result, final, ids, staging, event_batch_rows)
+        counts = _export_tables(result, final, ids, staging, event_batch_rows, cohort.context)
+        if surface_angular_sectors is not None:
+            mesh = revolve_surface(cohort.context, surface_angular_sectors, max_surface_triangles)
+            (staging / "surface_mesh.json").write_text(
+                json.dumps(mesh, allow_nan=False), encoding="utf-8"
+            )
         shutil.copyfile(result.path / "context.h5", staging / "context.h5")
         files = {file.name: _file_hash(file) for file in staging.iterdir()}
         if files["context.h5"] != result.manifest_document()["context"]["file_sha256"]:
@@ -464,7 +517,13 @@ def export_result(
             "labels": result_labels(cohort.context),
             "rows": counts,
             "units": "SI",
+            "state_basis": cohort.context.state_basis,
+            "state_components": list(cohort.context.state_components),
+            "derived_cylindrical_meaning": "r/theta/z/vr/vtheta/vz derived from XYZ; theta/vr/vtheta blank on axis; angular momentum remains defined"
+            if cohort.context.state_basis == "cartesian_xyz"
+            else None,
             "boundary_meaning": "recorded interactions, including repeats; not first arrivals",
+            "surface_angular_sectors": surface_angular_sectors,
             "row_order": "frames/probes by time; boundary interaction storage order with explicit physical event identity",
             "files": files,
         }
@@ -570,7 +629,12 @@ def _failure_rows(result: ResultView, ids: np.ndarray) -> Iterable[tuple[Any, ..
 
 
 def _export_tables(
-    result: ResultView, final: FinalParticles, ids: np.ndarray, destination: Path, batch_rows: int
+    result: ResultView,
+    final: FinalParticles,
+    ids: np.ndarray,
+    destination: Path,
+    batch_rows: int,
+    context: ResultContext,
 ) -> dict[str, int]:
     rows, _ = _selected_event_rows(final.particle_id, ids)
     final_rows = (
@@ -594,17 +658,17 @@ def _export_tables(
         )
         for row in rows
     )
-    velocity_header = tuple(f"velocity{i}_m_s" for i in range(final.velocity_m_s.shape[1]))
+    position_header = tuple(f"{name}_m" for name in context.state_components)
+    velocity_header = tuple(f"velocity_{name}_m_s" for name in context.state_components)
     state_header = (
         "time_s",
         "particle_id",
-        "coordinate0_m",
-        "coordinate1_m",
+        *position_header,
         *velocity_header,
         "charge_number",
         "lifecycle",
     )
-    return {
+    exported = {
         "release_events": _csv_rows(
             destination / "release_events.csv",
             ("time_s", "particle_id", "event_ordinal", "source_id"),
@@ -621,8 +685,7 @@ def _export_tables(
                 "particle_id",
                 "source_id",
                 "time_s",
-                "coordinate0_m",
-                "coordinate1_m",
+                *position_header,
                 *velocity_header,
                 "charge_number",
                 "lifecycle",
@@ -653,21 +716,16 @@ def _export_tables(
                 "interaction_kind",
                 "boundary_id",
                 "outcome",
-                "coordinate0_m",
-                "coordinate1_m",
+                *position_header,
                 "model_weight",
                 "material_id",
                 "primary_facet_id",
                 "destination_facet_id",
                 "contact_radius_m",
-                "position_post0_m",
-                "position_post1_m",
-                "normal0",
-                "normal1",
-                "velocity_pre0_m_s",
-                "velocity_pre1_m_s",
-                "velocity_post0_m_s",
-                "velocity_post1_m_s",
+                *(f"position_post_{name}_m" for name in context.state_components),
+                *(f"normal_{name}" for name in context.state_components),
+                *(f"velocity_pre_{name}_m_s" for name in context.state_components),
+                *(f"velocity_post_{name}_m_s" for name in context.state_components),
                 "charge_number_pre",
                 "charge_number_post",
                 "law_id",
@@ -678,6 +736,61 @@ def _export_tables(
             ),
             _boundary_rows(result, ids, batch_rows),
         ),
+    }
+    if context.state_basis == "cartesian_xyz":
+        exported.update(_export_cylindrical(result, final, ids, destination))
+    return exported
+
+
+def _cylindrical_rows(
+    frames: Iterable[Any], final: FinalParticles, ids: np.ndarray
+) -> Iterable[tuple[Any, ...]]:
+    for frame in frames:
+        rows, _ = _selected_event_rows(frame.particle_id, ids)
+        values, defined = cylindrical_coordinates(frame.position_m[rows], frame.velocity_m_s[rows])
+        final_rows = np.searchsorted(final.particle_id, frame.particle_id[rows])
+        for offset, row in enumerate(rows):
+            state = values[offset]
+            angular_momentum = final.mass_kg[final_rows[offset]] * (
+                frame.position_m[row, 0] * frame.velocity_m_s[row, 1]
+                - frame.position_m[row, 1] * frame.velocity_m_s[row, 0]
+            )
+            time = frame.time_s if np.ndim(frame.time_s) == 0 else frame.time_s[row]
+            yield (
+                float(time),
+                int(frame.particle_id[row]),
+                *(float(value) if np.isfinite(value) else None for value in state),
+                float(angular_momentum),
+                int(defined[offset]),
+                float(frame.charge_number[row]),
+                int(frame.lifecycle[row]),
+            )
+
+
+def _export_cylindrical(
+    result: ResultView, final: FinalParticles, ids: np.ndarray, destination: Path
+) -> dict[str, int]:
+    header = (
+        "time_s",
+        "particle_id",
+        "r_m",
+        "theta_rad",
+        "z_m",
+        "velocity_r_m_s",
+        "velocity_theta_m_s",
+        "velocity_z_m_s",
+        "angular_momentum_z_kg_m2_s",
+        "angular_basis_defined",
+        "charge_number",
+        "lifecycle",
+    )
+    return {
+        name: _csv_rows(destination / f"{name}.csv", header, _cylindrical_rows(frames, final, ids))
+        for name, frames in (
+            ("final_cylindrical", (final,)),
+            ("frames_cylindrical", result.iter_frames()),
+            ("probes_cylindrical", result.iter_probes()),
+        )
     }
 
 

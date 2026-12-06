@@ -1,0 +1,6570 @@
+{
+  "tool_revision": "saved_rz_population_description_v2",
+  "tool": {
+    "path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\tools\\vv\\comsol\\evaluate_saved_population.py",
+    "sha256": "fa539a460d74ed879c44875ddd91aa719a0864165eba3571548984a5fe3ad003"
+  },
+  "report_kind": "descriptive_saved_population_comparison",
+  "qualified_solver_parity": "NOT_TESTED",
+  "physical_validation": "NOT_CERTIFIED",
+  "interpretation": {
+    "weights": "computational particle counts; physical flux/weight not inferred",
+    "native_disappeared": "unknown cause; not equated to candidate escaped",
+    "terminal_time": "capture/terminal stop, never first wall arrival",
+    "clock": "exact common stored times only; no interpolation or output-step inference",
+    "native_order": "ascending time groups; IDs within each group may be unordered; two passes of one opened input",
+    "omitted_candidate_rows": "only lifecycle is recovered after a recorded terminal/failure event, or before release; kinematics remain missing",
+    "random_paths": "same IDs/seeds do not establish coupled Brownian paths",
+    "allowance": "none; raw descriptive differences, no fitted threshold or agreement verdict",
+    "survivors": "speed/charge quantiles condition on each participant's own active cohort",
+    "lifetime": "release to known terminal stop, censored at window edges; unknown stops/failures leave the mean untested"
+  },
+  "reference": {
+    "registered_particle_count": 287,
+    "observation_count": 121,
+    "window_s": [
+      0.0,
+      0.03
+    ],
+    "coverage": {
+      "expected_rows": 34727,
+      "observed_rows": 34727,
+      "missing_rows": 0,
+      "lifecycle_known_rows": 34727,
+      "lifecycle_unknown_rows": 0,
+      "nonfinite_state_rows": 3129,
+      "nonfinite_observed_state_rows": 3129,
+      "nonfinite_active_state_rows": 0
+    },
+    "final_counts": {
+      "pending": 0,
+      "active": 0,
+      "frozen": 0,
+      "stuck": 254,
+      "disappeared_unknown": 33
+    },
+    "final_fractions": {
+      "pending": 0.0,
+      "active": 0.0,
+      "frozen": 0.0,
+      "stuck": 0.8850174216027874,
+      "disappeared_unknown": 0.11498257839721254
+    },
+    "saved_active_fraction_integral_s": 0.00018745644599303134,
+    "restricted_mean_active_lifetime_s": 0.00018738328244202266,
+    "terminal_stop_time_s_by_outcome": {
+      "frozen": {
+        "finite_count": 0,
+        "p10": null,
+        "p50": null,
+        "p90": null
+      },
+      "stuck": {
+        "finite_count": 254,
+        "p10": 1.595017176024261e-05,
+        "p50": 0.00014231120543079174,
+        "p90": 0.0003739829342488674
+      },
+      "disappeared_unknown": {
+        "finite_count": 33,
+        "p10": 0.00011164410926823127,
+        "p50": 0.00022682909558835253,
+        "p90": 0.000445457509672985
+      }
+    },
+    "capture_terminal_time_s": {
+      "finite_count": 254,
+      "p10": 1.595017176024261e-05,
+      "p50": 0.00014231120543079174,
+      "p90": 0.0003739829342488674
+    },
+    "capture_terminal_observation_brackets_s": {
+      "lower": {
+        "finite_count": 254,
+        "p10": 9.999999999999999e-06,
+        "p50": 0.00014,
+        "p90": 0.00037
+      },
+      "upper": {
+        "finite_count": 254,
+        "p10": 1.9999999999999998e-05,
+        "p50": 0.00015,
+        "p90": 0.00037999999999999997
+      }
+    },
+    "series": [
+      {
+        "time_s": 0.0,
+        "status_counts": {
+          "pending": 0,
+          "active": 287,
+          "frozen": 0,
+          "stuck": 0,
+          "disappeared_unknown": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 287,
+          "p10": 0.018026516867736597,
+          "p50": 0.05047367148010426,
+          "p90": 0.09536541576964165
+        },
+        "active_charge_number": {
+          "finite_count": 287,
+          "p10": -1.0,
+          "p50": -1.0,
+          "p90": -1.0
+        }
+      },
+      {
+        "time_s": 9.999999999999999e-06,
+        "status_counts": {
+          "pending": 0,
+          "active": 279,
+          "frozen": 0,
+          "stuck": 8,
+          "disappeared_unknown": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 279,
+          "p10": 111.47923689121345,
+          "p50": 287.82467602591583,
+          "p90": 539.3144032606768
+        },
+        "active_charge_number": {
+          "finite_count": 279,
+          "p10": -1.112061115583094,
+          "p50": -1.0498140331385195,
+          "p90": -1.0341211402096329
+        }
+      },
+      {
+        "time_s": 1.9999999999999998e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 247,
+          "frozen": 0,
+          "stuck": 40,
+          "disappeared_unknown": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 247,
+          "p10": 145.88272906423023,
+          "p50": 387.67799697654107,
+          "p90": 711.3795513485026
+        },
+        "active_charge_number": {
+          "finite_count": 247,
+          "p10": -1.3706450648180617,
+          "p50": -1.1072194481857631,
+          "p90": -1.0672072508540735
+        }
+      },
+      {
+        "time_s": 2.9999999999999997e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 220,
+          "frozen": 0,
+          "stuck": 67,
+          "disappeared_unknown": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 220,
+          "p10": 167.92834487255385,
+          "p50": 493.7458253830604,
+          "p90": 864.1401269854417
+        },
+        "active_charge_number": {
+          "finite_count": 220,
+          "p10": -2.017659355459048,
+          "p50": -1.2030501159717346,
+          "p90": -1.1130034553374553
+        }
+      },
+      {
+        "time_s": 3.9999999999999996e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 210,
+          "frozen": 0,
+          "stuck": 77,
+          "disappeared_unknown": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 210,
+          "p10": 215.045014120102,
+          "p50": 562.1776452779602,
+          "p90": 1014.4575309743266
+        },
+        "active_charge_number": {
+          "finite_count": 210,
+          "p10": -3.1359626137101726,
+          "p50": -1.579387234643375,
+          "p90": -1.1703547146942013
+        }
+      },
+      {
+        "time_s": 4.9999999999999996e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 207,
+          "frozen": 0,
+          "stuck": 80,
+          "disappeared_unknown": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 207,
+          "p10": 219.03354857765316,
+          "p50": 594.3611571048987,
+          "p90": 1097.914370946451
+        },
+        "active_charge_number": {
+          "finite_count": 207,
+          "p10": -4.892457621304621,
+          "p50": -2.2544758798226776,
+          "p90": -1.2318037164569533
+        }
+      },
+      {
+        "time_s": 5.9999999999999995e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 202,
+          "frozen": 0,
+          "stuck": 85,
+          "disappeared_unknown": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 202,
+          "p10": 273.20230698640796,
+          "p50": 666.7940101038969,
+          "p90": 1151.0727061186103
+        },
+        "active_charge_number": {
+          "finite_count": 202,
+          "p10": -6.936838123419145,
+          "p50": -3.130306069689116,
+          "p90": -1.3278962764272835
+        }
+      },
+      {
+        "time_s": 7e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 195,
+          "frozen": 0,
+          "stuck": 92,
+          "disappeared_unknown": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 195,
+          "p10": 273.72484302633256,
+          "p50": 722.83928739907,
+          "p90": 1344.5215752057488
+        },
+        "active_charge_number": {
+          "finite_count": 195,
+          "p10": -9.05348705901642,
+          "p50": -4.609325583352143,
+          "p90": -1.5983344048954162
+        }
+      },
+      {
+        "time_s": 7.999999999999999e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 192,
+          "frozen": 0,
+          "stuck": 94,
+          "disappeared_unknown": 1
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 192,
+          "p10": 288.8152864224292,
+          "p50": 724.4973255945082,
+          "p90": 1419.069665873024
+        },
+        "active_charge_number": {
+          "finite_count": 192,
+          "p10": -11.003260861596585,
+          "p50": -5.9979066174481055,
+          "p90": -2.0217089941757824
+        }
+      },
+      {
+        "time_s": 8.999999999999999e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 187,
+          "frozen": 0,
+          "stuck": 98,
+          "disappeared_unknown": 2
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 187,
+          "p10": 218.86138486732352,
+          "p50": 763.3990856122447,
+          "p90": 1377.6889502419174
+        },
+        "active_charge_number": {
+          "finite_count": 187,
+          "p10": -12.809876212149968,
+          "p50": -7.715851266279049,
+          "p90": -2.4474539282801206
+        }
+      },
+      {
+        "time_s": 9.999999999999999e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 184,
+          "frozen": 0,
+          "stuck": 100,
+          "disappeared_unknown": 3
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 184,
+          "p10": 289.67383697424896,
+          "p50": 737.5076919491495,
+          "p90": 1554.8494442619144
+        },
+        "active_charge_number": {
+          "finite_count": 184,
+          "p10": -14.293276787948185,
+          "p50": -9.354021723470689,
+          "p90": -3.107304738230429
+        }
+      },
+      {
+        "time_s": 0.00010999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 178,
+          "frozen": 0,
+          "stuck": 105,
+          "disappeared_unknown": 4
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 178,
+          "p10": 331.444725765107,
+          "p50": 749.8101108882873,
+          "p90": 1634.0809267724069
+        },
+        "active_charge_number": {
+          "finite_count": 178,
+          "p10": -15.776308398809222,
+          "p50": -10.322085542677947,
+          "p90": -3.7775065037632922
+        }
+      },
+      {
+        "time_s": 0.00011999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 171,
+          "frozen": 0,
+          "stuck": 112,
+          "disappeared_unknown": 4
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 171,
+          "p10": 331.98204524298495,
+          "p50": 831.6143762378323,
+          "p90": 1675.1701893567704
+        },
+        "active_charge_number": {
+          "finite_count": 171,
+          "p10": -16.849306499582454,
+          "p50": -11.407440852660066,
+          "p90": -3.9449977651376433
+        }
+      },
+      {
+        "time_s": 0.00013,
+        "status_counts": {
+          "pending": 0,
+          "active": 164,
+          "frozen": 0,
+          "stuck": 118,
+          "disappeared_unknown": 5
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 164,
+          "p10": 341.9949474707729,
+          "p50": 873.4032896778517,
+          "p90": 1589.8760309851764
+        },
+        "active_charge_number": {
+          "finite_count": 164,
+          "p10": -17.67625165241577,
+          "p50": -12.413705263480402,
+          "p90": -4.853093248785505
+        }
+      },
+      {
+        "time_s": 0.00014,
+        "status_counts": {
+          "pending": 0,
+          "active": 157,
+          "frozen": 0,
+          "stuck": 124,
+          "disappeared_unknown": 6
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 157,
+          "p10": 341.45610215829765,
+          "p50": 874.4823877885585,
+          "p90": 1694.2833392654732
+        },
+        "active_charge_number": {
+          "finite_count": 157,
+          "p10": -18.830082545959645,
+          "p50": -13.407160893345507,
+          "p90": -5.3178575011966
+        }
+      },
+      {
+        "time_s": 0.00015,
+        "status_counts": {
+          "pending": 0,
+          "active": 145,
+          "frozen": 0,
+          "stuck": 134,
+          "disappeared_unknown": 8
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 145,
+          "p10": 316.4427759943291,
+          "p50": 876.5087264290433,
+          "p90": 1783.6037178438173
+        },
+        "active_charge_number": {
+          "finite_count": 145,
+          "p10": -19.749484052281755,
+          "p50": -14.531977177204263,
+          "p90": -5.77427155649818
+        }
+      },
+      {
+        "time_s": 0.00015999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 139,
+          "frozen": 0,
+          "stuck": 140,
+          "disappeared_unknown": 8
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 139,
+          "p10": 321.7273163100813,
+          "p50": 838.2602197829318,
+          "p90": 1702.850112673558
+        },
+        "active_charge_number": {
+          "finite_count": 139,
+          "p10": -20.319785408137474,
+          "p50": -15.470029272802428,
+          "p90": -6.454662458915615
+        }
+      },
+      {
+        "time_s": 0.00016999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 129,
+          "frozen": 0,
+          "stuck": 149,
+          "disappeared_unknown": 9
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 129,
+          "p10": 265.8448398509779,
+          "p50": 899.9326766303874,
+          "p90": 1864.2093853584656
+        },
+        "active_charge_number": {
+          "finite_count": 129,
+          "p10": -20.89274711734898,
+          "p50": -16.065049348271728,
+          "p90": -7.652362711613303
+        }
+      },
+      {
+        "time_s": 0.00017999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 122,
+          "frozen": 0,
+          "stuck": 154,
+          "disappeared_unknown": 11
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 122,
+          "p10": 343.0778994946671,
+          "p50": 936.884018683349,
+          "p90": 1775.3944386900082
+        },
+        "active_charge_number": {
+          "finite_count": 122,
+          "p10": -21.484923288411913,
+          "p50": -16.608164315963993,
+          "p90": -8.163963572451898
+        }
+      },
+      {
+        "time_s": 0.00018999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 116,
+          "frozen": 0,
+          "stuck": 160,
+          "disappeared_unknown": 11
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 116,
+          "p10": 368.926824985845,
+          "p50": 963.4130878140065,
+          "p90": 1890.2713804752523
+        },
+        "active_charge_number": {
+          "finite_count": 116,
+          "p10": -21.71007094332278,
+          "p50": -16.764138909673353,
+          "p90": -8.485328747641645
+        }
+      },
+      {
+        "time_s": 0.00019999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 108,
+          "frozen": 0,
+          "stuck": 165,
+          "disappeared_unknown": 14
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 108,
+          "p10": 433.2804301904596,
+          "p50": 1036.678807472717,
+          "p90": 1859.0636358927547
+        },
+        "active_charge_number": {
+          "finite_count": 108,
+          "p10": -22.187939352437063,
+          "p50": -17.514184312863186,
+          "p90": -8.893535605354835
+        }
+      },
+      {
+        "time_s": 0.00020999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 100,
+          "frozen": 0,
+          "stuck": 171,
+          "disappeared_unknown": 16
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 100,
+          "p10": 483.72835845198506,
+          "p50": 960.3770652981618,
+          "p90": 2125.0211664780513
+        },
+        "active_charge_number": {
+          "finite_count": 100,
+          "p10": -22.76895315499126,
+          "p50": -18.25658566198988,
+          "p90": -9.458190813187358
+        }
+      },
+      {
+        "time_s": 0.00021999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 99,
+          "frozen": 0,
+          "stuck": 172,
+          "disappeared_unknown": 16
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 99,
+          "p10": 541.8092669732393,
+          "p50": 1055.518674911415,
+          "p90": 2054.5405023138405
+        },
+        "active_charge_number": {
+          "finite_count": 99,
+          "p10": -23.51196135200103,
+          "p50": -18.914460918404412,
+          "p90": -9.855557622868428
+        }
+      },
+      {
+        "time_s": 0.00022999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 92,
+          "frozen": 0,
+          "stuck": 176,
+          "disappeared_unknown": 19
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 92,
+          "p10": 411.2729426008032,
+          "p50": 1037.1220924436595,
+          "p90": 1825.028454819699
+        },
+        "active_charge_number": {
+          "finite_count": 92,
+          "p10": -24.025400643541857,
+          "p50": -19.45887993591216,
+          "p90": -10.85265888104235
+        }
+      },
+      {
+        "time_s": 0.00023999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 87,
+          "frozen": 0,
+          "stuck": 181,
+          "disappeared_unknown": 19
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 87,
+          "p10": 374.129459896888,
+          "p50": 1130.5915663957412,
+          "p90": 1842.2932668148742
+        },
+        "active_charge_number": {
+          "finite_count": 87,
+          "p10": -23.97206227815821,
+          "p50": -19.528578791243735,
+          "p90": -11.416536680815407
+        }
+      },
+      {
+        "time_s": 0.00025,
+        "status_counts": {
+          "pending": 0,
+          "active": 83,
+          "frozen": 0,
+          "stuck": 184,
+          "disappeared_unknown": 20
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 83,
+          "p10": 317.66189558968534,
+          "p50": 1231.0407353430255,
+          "p90": 2050.4124769957257
+        },
+        "active_charge_number": {
+          "finite_count": 83,
+          "p10": -24.07825741468897,
+          "p50": -19.998884127098258,
+          "p90": -12.003751393091799
+        }
+      },
+      {
+        "time_s": 0.00026,
+        "status_counts": {
+          "pending": 0,
+          "active": 79,
+          "frozen": 0,
+          "stuck": 188,
+          "disappeared_unknown": 20
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 79,
+          "p10": 440.488144688813,
+          "p50": 1193.3840570965788,
+          "p90": 2024.2371241295027
+        },
+        "active_charge_number": {
+          "finite_count": 79,
+          "p10": -24.603517385583825,
+          "p50": -20.527723964683652,
+          "p90": -11.990612444416097
+        }
+      },
+      {
+        "time_s": 0.00026999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 72,
+          "frozen": 0,
+          "stuck": 194,
+          "disappeared_unknown": 21
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 72,
+          "p10": 384.3441320771455,
+          "p50": 1070.5695901724425,
+          "p90": 1855.4010804727754
+        },
+        "active_charge_number": {
+          "finite_count": 72,
+          "p10": -24.972293115168537,
+          "p50": -20.735029819893988,
+          "p90": -12.533639736280746
+        }
+      },
+      {
+        "time_s": 0.00028,
+        "status_counts": {
+          "pending": 0,
+          "active": 70,
+          "frozen": 0,
+          "stuck": 195,
+          "disappeared_unknown": 22
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 70,
+          "p10": 337.50387391444036,
+          "p50": 1074.8094694183687,
+          "p90": 1960.860646200521
+        },
+        "active_charge_number": {
+          "finite_count": 70,
+          "p10": -25.436157042184135,
+          "p50": -20.91224144927444,
+          "p90": -13.842936741637876
+        }
+      },
+      {
+        "time_s": 0.00029,
+        "status_counts": {
+          "pending": 0,
+          "active": 65,
+          "frozen": 0,
+          "stuck": 200,
+          "disappeared_unknown": 22
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 65,
+          "p10": 451.9471323465472,
+          "p50": 1191.3077532331451,
+          "p90": 2207.6543277989354
+        },
+        "active_charge_number": {
+          "finite_count": 65,
+          "p10": -25.84982096697599,
+          "p50": -21.528848113579983,
+          "p90": -14.935825293028973
+        }
+      },
+      {
+        "time_s": 0.0003,
+        "status_counts": {
+          "pending": 0,
+          "active": 63,
+          "frozen": 0,
+          "stuck": 202,
+          "disappeared_unknown": 22
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 63,
+          "p10": 385.71888606400665,
+          "p50": 1305.0929558021726,
+          "p90": 2120.552771103932
+        },
+        "active_charge_number": {
+          "finite_count": 63,
+          "p10": -25.606100327421096,
+          "p50": -21.708949922178164,
+          "p90": -15.281404928900022
+        }
+      },
+      {
+        "time_s": 0.00030999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 59,
+          "frozen": 0,
+          "stuck": 206,
+          "disappeared_unknown": 22
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 59,
+          "p10": 453.5551331369831,
+          "p50": 1258.7373577999913,
+          "p90": 2074.8313004363245
+        },
+        "active_charge_number": {
+          "finite_count": 59,
+          "p10": -25.825699363117298,
+          "p50": -22.279326543066194,
+          "p90": -15.942544535074346
+        }
+      },
+      {
+        "time_s": 0.00031999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 55,
+          "frozen": 0,
+          "stuck": 209,
+          "disappeared_unknown": 23
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 55,
+          "p10": 453.52783075970956,
+          "p50": 1137.6790713107964,
+          "p90": 2041.8127251129574
+        },
+        "active_charge_number": {
+          "finite_count": 55,
+          "p10": -25.986733412105284,
+          "p50": -22.416137432303575,
+          "p90": -16.453266847674687
+        }
+      },
+      {
+        "time_s": 0.00033,
+        "status_counts": {
+          "pending": 0,
+          "active": 52,
+          "frozen": 0,
+          "stuck": 211,
+          "disappeared_unknown": 24
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 52,
+          "p10": 397.97406210007586,
+          "p50": 1186.434667819295,
+          "p90": 2374.5657147152733
+        },
+        "active_charge_number": {
+          "finite_count": 52,
+          "p10": -26.19253597514798,
+          "p50": -22.66318262507145,
+          "p90": -17.083423411263887
+        }
+      },
+      {
+        "time_s": 0.00033999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 49,
+          "frozen": 0,
+          "stuck": 213,
+          "disappeared_unknown": 25
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 49,
+          "p10": 377.7321054105776,
+          "p50": 1149.8703297803927,
+          "p90": 2244.63816379643
+        },
+        "active_charge_number": {
+          "finite_count": 49,
+          "p10": -26.222647643336753,
+          "p50": -23.09351006069061,
+          "p90": -17.53178659882743
+        }
+      },
+      {
+        "time_s": 0.00034999999999999994,
+        "status_counts": {
+          "pending": 0,
+          "active": 47,
+          "frozen": 0,
+          "stuck": 215,
+          "disappeared_unknown": 25
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 47,
+          "p10": 551.7766807139996,
+          "p50": 1291.928686943891,
+          "p90": 2366.711473547505
+        },
+        "active_charge_number": {
+          "finite_count": 47,
+          "p10": -26.422029724824,
+          "p50": -23.39941138410098,
+          "p90": -18.36598562350826
+        }
+      },
+      {
+        "time_s": 0.00035999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 41,
+          "frozen": 0,
+          "stuck": 220,
+          "disappeared_unknown": 26
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 41,
+          "p10": 640.2178615135384,
+          "p50": 1183.2970489059792,
+          "p90": 2404.3197325078486
+        },
+        "active_charge_number": {
+          "finite_count": 41,
+          "p10": -26.34275962477632,
+          "p50": -23.687524627854245,
+          "p90": -19.217950024803603
+        }
+      },
+      {
+        "time_s": 0.00037,
+        "status_counts": {
+          "pending": 0,
+          "active": 34,
+          "frozen": 0,
+          "stuck": 227,
+          "disappeared_unknown": 26
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 34,
+          "p10": 542.5263646030745,
+          "p50": 1127.746017567948,
+          "p90": 2381.734192728857
+        },
+        "active_charge_number": {
+          "finite_count": 34,
+          "p10": -26.003865474813438,
+          "p50": -23.314823957907024,
+          "p90": -20.203911120467925
+        }
+      },
+      {
+        "time_s": 0.00037999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 32,
+          "frozen": 0,
+          "stuck": 229,
+          "disappeared_unknown": 26
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 32,
+          "p10": 622.1484672817473,
+          "p50": 1084.0969808634318,
+          "p90": 2436.573355878778
+        },
+        "active_charge_number": {
+          "finite_count": 32,
+          "p10": -26.06711178689766,
+          "p50": -23.73642891821001,
+          "p90": -21.251773414612924
+        }
+      },
+      {
+        "time_s": 0.00038999999999999994,
+        "status_counts": {
+          "pending": 0,
+          "active": 31,
+          "frozen": 0,
+          "stuck": 230,
+          "disappeared_unknown": 26
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 31,
+          "p10": 521.4799392773201,
+          "p50": 1065.173259568114,
+          "p90": 2637.2713292117787
+        },
+        "active_charge_number": {
+          "finite_count": 31,
+          "p10": -26.087317495874927,
+          "p50": -23.99181690728402,
+          "p90": -21.644783257773845
+        }
+      },
+      {
+        "time_s": 0.00039999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 27,
+          "frozen": 0,
+          "stuck": 232,
+          "disappeared_unknown": 28
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 27,
+          "p10": 548.5120873350261,
+          "p50": 893.1529556412967,
+          "p90": 2225.466246923661
+        },
+        "active_charge_number": {
+          "finite_count": 27,
+          "p10": -26.035362728289304,
+          "p50": -24.14434922282749,
+          "p90": -22.15599933744581
+        }
+      },
+      {
+        "time_s": 0.00041,
+        "status_counts": {
+          "pending": 0,
+          "active": 26,
+          "frozen": 0,
+          "stuck": 233,
+          "disappeared_unknown": 28
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 26,
+          "p10": 467.91229903748734,
+          "p50": 1000.5500824563117,
+          "p90": 2423.398686463277
+        },
+        "active_charge_number": {
+          "finite_count": 26,
+          "p10": -26.27884559244572,
+          "p50": -24.420773108781077,
+          "p90": -22.554633691560618
+        }
+      },
+      {
+        "time_s": 0.00041999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 24,
+          "frozen": 0,
+          "stuck": 235,
+          "disappeared_unknown": 28
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 24,
+          "p10": 520.4294159154031,
+          "p50": 876.0241791075716,
+          "p90": 2197.1967991226593
+        },
+        "active_charge_number": {
+          "finite_count": 24,
+          "p10": -26.548150149197212,
+          "p50": -24.314967532151925,
+          "p90": -22.639882375711373
+        }
+      },
+      {
+        "time_s": 0.00042999999999999994,
+        "status_counts": {
+          "pending": 0,
+          "active": 22,
+          "frozen": 0,
+          "stuck": 236,
+          "disappeared_unknown": 29
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 22,
+          "p10": 389.96656610173625,
+          "p50": 980.114509817106,
+          "p90": 2539.693976159341
+        },
+        "active_charge_number": {
+          "finite_count": 22,
+          "p10": -26.83171515732206,
+          "p50": -23.89082104893675,
+          "p90": -22.716637180664602
+        }
+      },
+      {
+        "time_s": 0.00043999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 20,
+          "frozen": 0,
+          "stuck": 238,
+          "disappeared_unknown": 29
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 20,
+          "p10": 370.8780537953856,
+          "p50": 1004.0887139868466,
+          "p90": 2260.528576375344
+        },
+        "active_charge_number": {
+          "finite_count": 20,
+          "p10": -27.08386818802377,
+          "p50": -23.898961099377075,
+          "p90": -22.670863523372965
+        }
+      },
+      {
+        "time_s": 0.00045,
+        "status_counts": {
+          "pending": 0,
+          "active": 18,
+          "frozen": 0,
+          "stuck": 239,
+          "disappeared_unknown": 30
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 18,
+          "p10": 534.8241100587562,
+          "p50": 1074.8564434994178,
+          "p90": 2004.457451669195
+        },
+        "active_charge_number": {
+          "finite_count": 18,
+          "p10": -27.199916333405437,
+          "p50": -24.29505814040485,
+          "p90": -22.53281648421462
+        }
+      },
+      {
+        "time_s": 0.00045999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 17,
+          "frozen": 0,
+          "stuck": 240,
+          "disappeared_unknown": 30
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 17,
+          "p10": 608.8051635000639,
+          "p50": 882.3880293586326,
+          "p90": 1460.3029744731293
+        },
+        "active_charge_number": {
+          "finite_count": 17,
+          "p10": -27.00749451119259,
+          "p50": -24.639911429131747,
+          "p90": -22.483042270772366
+        }
+      },
+      {
+        "time_s": 0.00046999999999999993,
+        "status_counts": {
+          "pending": 0,
+          "active": 17,
+          "frozen": 0,
+          "stuck": 240,
+          "disappeared_unknown": 30
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 17,
+          "p10": 647.8622751855897,
+          "p50": 1015.2882529698479,
+          "p90": 1616.9544287850686
+        },
+        "active_charge_number": {
+          "finite_count": 17,
+          "p10": -27.259672237157293,
+          "p50": -24.19122625237797,
+          "p90": -22.5845984583434
+        }
+      },
+      {
+        "time_s": 0.00047999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 16,
+          "frozen": 0,
+          "stuck": 241,
+          "disappeared_unknown": 30
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 16,
+          "p10": 766.4504961722678,
+          "p50": 1305.464027556935,
+          "p90": 1704.360711866631
+        },
+        "active_charge_number": {
+          "finite_count": 16,
+          "p10": -27.63418942282822,
+          "p50": -24.19061442563823,
+          "p90": -22.70693614604229
+        }
+      },
+      {
+        "time_s": 0.00049,
+        "status_counts": {
+          "pending": 0,
+          "active": 15,
+          "frozen": 0,
+          "stuck": 242,
+          "disappeared_unknown": 30
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 15,
+          "p10": 750.7158946952085,
+          "p50": 1282.8620180608677,
+          "p90": 1894.9090845386231
+        },
+        "active_charge_number": {
+          "finite_count": 15,
+          "p10": -28.05539368977294,
+          "p50": -24.444871001363005,
+          "p90": -23.412454657356875
+        }
+      },
+      {
+        "time_s": 0.0005,
+        "status_counts": {
+          "pending": 0,
+          "active": 15,
+          "frozen": 0,
+          "stuck": 242,
+          "disappeared_unknown": 30
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 15,
+          "p10": 729.4854296392069,
+          "p50": 1410.0008948418183,
+          "p90": 1977.5890067160062
+        },
+        "active_charge_number": {
+          "finite_count": 15,
+          "p10": -28.432095966990488,
+          "p50": -24.393919101555973,
+          "p90": -23.137656643584407
+        }
+      },
+      {
+        "time_s": 0.0006,
+        "status_counts": {
+          "pending": 0,
+          "active": 8,
+          "frozen": 0,
+          "stuck": 249,
+          "disappeared_unknown": 30
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 8,
+          "p10": 517.7312921607113,
+          "p50": 1261.7751008410996,
+          "p90": 2335.633229492818
+        },
+        "active_charge_number": {
+          "finite_count": 8,
+          "p10": -26.14344985784983,
+          "p50": -25.71583672918249,
+          "p90": -23.81167987944477
+        }
+      },
+      {
+        "time_s": 0.0006999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 6,
+          "frozen": 0,
+          "stuck": 250,
+          "disappeared_unknown": 31
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 6,
+          "p10": 1081.610676957084,
+          "p50": 1487.904687478499,
+          "p90": 1909.9464190979043
+        },
+        "active_charge_number": {
+          "finite_count": 6,
+          "p10": -27.606444426419394,
+          "p50": -26.205235895981737,
+          "p90": -25.02343760496297
+        }
+      },
+      {
+        "time_s": 0.0007999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 2,
+          "frozen": 0,
+          "stuck": 253,
+          "disappeared_unknown": 32
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 2,
+          "p10": 1800.9495180341044,
+          "p50": 2133.613864581609,
+          "p90": 2466.2782111291144
+        },
+        "active_charge_number": {
+          "finite_count": 2,
+          "p10": -27.138503659299356,
+          "p50": -27.056192762212845,
+          "p90": -26.973881865126334
+        }
+      },
+      {
+        "time_s": 0.0009,
+        "status_counts": {
+          "pending": 0,
+          "active": 1,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 32
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 1,
+          "p10": 554.4133519369632,
+          "p50": 554.4133519369632,
+          "p90": 554.4133519369632
+        },
+        "active_charge_number": {
+          "finite_count": 1,
+          "p10": -27.501212237363088,
+          "p50": -27.501212237363088,
+          "p90": -27.501212237363088
+        }
+      },
+      {
+        "time_s": 0.001,
+        "status_counts": {
+          "pending": 0,
+          "active": 1,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 32
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 1,
+          "p10": 1282.3020988942117,
+          "p50": 1282.3020988942117,
+          "p90": 1282.3020988942117
+        },
+        "active_charge_number": {
+          "finite_count": 1,
+          "p10": -28.813797482212227,
+          "p50": -28.813797482212227,
+          "p90": -28.813797482212227
+        }
+      },
+      {
+        "time_s": 0.0010999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 1,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 32
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 1,
+          "p10": 2462.468150534138,
+          "p50": 2462.468150534138,
+          "p90": 2462.468150534138
+        },
+        "active_charge_number": {
+          "finite_count": 1,
+          "p10": -29.786613319746138,
+          "p50": -29.786613319746138,
+          "p90": -29.786613319746138
+        }
+      },
+      {
+        "time_s": 0.0012,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0013,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0013999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0015,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0015999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0016999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0018,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0018999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0019999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0021,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0021999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0023,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0024,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0024999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0026,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0026999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0027999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0029,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0029999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0030999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0031999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0032999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0033999999999999994,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0034999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0035999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0036999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0037999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0038999999999999994,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.004,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0040999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0042,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0043,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.004399999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0045,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0046,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.004699999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0048,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0049,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.004999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.006,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.007,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.008,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.009000000000000001,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.01,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.011,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.012,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.013000000000000001,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.014,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.015000000000000001,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.016,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.017,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.018000000000000002,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.019000000000000003,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.02,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.020999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.022,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.023,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.024,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.025,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.026000000000000002,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.027000000000000003,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.027999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.028999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.03,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "frozen": 0,
+          "stuck": 254,
+          "disappeared_unknown": 33
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      }
+    ],
+    "evidence": {
+      "trajectory": {
+        "path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\case_ap_vigus_repair_20261122\\native\\caseP_particles_long.csv",
+        "sha256": "ed447d9f2ca0d4a8919e40d0fa186e331159404c393cb5ccba8cafd622ded45d"
+      },
+      "stop_time_meaning": "declared terminal stop"
+    }
+  },
+  "candidate": {
+    "registered_particle_count": 287,
+    "observation_count": 121,
+    "window_s": [
+      0.0,
+      0.03
+    ],
+    "coverage": {
+      "expected_rows": 34727,
+      "observed_rows": 31338,
+      "missing_rows": 3389,
+      "lifecycle_known_rows": 34727,
+      "lifecycle_unknown_rows": 0,
+      "nonfinite_state_rows": 3389,
+      "nonfinite_observed_state_rows": 0,
+      "nonfinite_active_state_rows": 0
+    },
+    "final_counts": {
+      "pending": 0,
+      "active": 0,
+      "stuck": 252,
+      "escaped": 35,
+      "failed": 0,
+      "held": 0
+    },
+    "final_fractions": {
+      "pending": 0.0,
+      "active": 0.0,
+      "stuck": 0.8780487804878049,
+      "escaped": 0.12195121951219512,
+      "failed": 0.0,
+      "held": 0.0
+    },
+    "saved_active_fraction_integral_s": 0.00021297909407665502,
+    "restricted_mean_active_lifetime_s": 0.00021277481867851037,
+    "terminal_stop_time_s_by_outcome": {
+      "stuck": {
+        "finite_count": 252,
+        "p10": 1.7666568933837463e-05,
+        "p50": 0.00015214650693735793,
+        "p90": 0.0004520894292617003
+      },
+      "escaped": {
+        "finite_count": 35,
+        "p10": 7.418435469456642e-05,
+        "p50": 0.000162339439473678,
+        "p90": 0.000530162861107036
+      },
+      "held": {
+        "finite_count": 0,
+        "p10": null,
+        "p50": null,
+        "p90": null
+      }
+    },
+    "capture_terminal_time_s": {
+      "finite_count": 252,
+      "p10": 1.7666568933837463e-05,
+      "p50": 0.00015214650693735793,
+      "p90": 0.0004520894292617003
+    },
+    "capture_terminal_observation_brackets_s": {
+      "lower": {
+        "finite_count": 252,
+        "p10": 1.7666568933837463e-05,
+        "p50": 0.00015214650693735793,
+        "p90": 0.0004520894292617003
+      },
+      "upper": {
+        "finite_count": 252,
+        "p10": 1.7666568933837463e-05,
+        "p50": 0.00015214650693735793,
+        "p90": 0.0004520894292617003
+      }
+    },
+    "series": [
+      {
+        "time_s": 0.0,
+        "status_counts": {
+          "pending": 0,
+          "active": 287,
+          "stuck": 0,
+          "escaped": 0,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 287,
+          "p10": 0.018026516867736597,
+          "p50": 0.05047367148010426,
+          "p90": 0.09536541576964165
+        },
+        "active_charge_number": {
+          "finite_count": 287,
+          "p10": -1.0,
+          "p50": -1.0,
+          "p90": -1.0
+        }
+      },
+      {
+        "time_s": 9.999999999999999e-06,
+        "status_counts": {
+          "pending": 0,
+          "active": 280,
+          "stuck": 7,
+          "escaped": 0,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 280,
+          "p10": 103.97562428950059,
+          "p50": 284.07566409463783,
+          "p90": 504.865540429044
+        },
+        "active_charge_number": {
+          "finite_count": 280,
+          "p10": -1.1193033235948815,
+          "p50": -1.0497929881203332,
+          "p90": -1.0357343715499485
+        }
+      },
+      {
+        "time_s": 1.9999999999999998e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 254,
+          "stuck": 33,
+          "escaped": 0,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 254,
+          "p10": 158.39962159461018,
+          "p50": 406.4477332425296,
+          "p90": 726.9254230863502
+        },
+        "active_charge_number": {
+          "finite_count": 254,
+          "p10": -1.4054060729547568,
+          "p50": -1.1103724491968854,
+          "p90": -1.0782755771951336
+        }
+      },
+      {
+        "time_s": 2.9999999999999997e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 242,
+          "stuck": 45,
+          "escaped": 0,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 242,
+          "p10": 206.54990763565561,
+          "p50": 511.60363058644873,
+          "p90": 939.0914280487005
+        },
+        "active_charge_number": {
+          "finite_count": 242,
+          "p10": -2.184167258834277,
+          "p50": -1.2073152794430637,
+          "p90": -1.1242617612116523
+        }
+      },
+      {
+        "time_s": 3.9999999999999996e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 228,
+          "stuck": 59,
+          "escaped": 0,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 0,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 228,
+          "p10": 206.67754634199034,
+          "p50": 551.6677910046346,
+          "p90": 1001.598037197103
+        },
+        "active_charge_number": {
+          "finite_count": 228,
+          "p10": -3.5552929712165775,
+          "p50": -1.576997809426314,
+          "p90": -1.1776786319556196
+        }
+      },
+      {
+        "time_s": 4.9999999999999996e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 222,
+          "stuck": 64,
+          "escaped": 1,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 1,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 222,
+          "p10": 264.834050575965,
+          "p50": 656.2247453304429,
+          "p90": 1172.052143819483
+        },
+        "active_charge_number": {
+          "finite_count": 222,
+          "p10": -5.162697436503754,
+          "p50": -2.3684139781213602,
+          "p90": -1.246570770514659
+        }
+      },
+      {
+        "time_s": 5.9999999999999995e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 216,
+          "stuck": 68,
+          "escaped": 3,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 3,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 216,
+          "p10": 308.9993631885327,
+          "p50": 705.3168769231993,
+          "p90": 1355.1744022554658
+        },
+        "active_charge_number": {
+          "finite_count": 216,
+          "p10": -7.197896624974413,
+          "p50": -3.4117285214057467,
+          "p90": -1.358162679960802
+        }
+      },
+      {
+        "time_s": 7e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 214,
+          "stuck": 70,
+          "escaped": 3,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 3,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 214,
+          "p10": 310.1159776836484,
+          "p50": 770.9797720664076,
+          "p90": 1408.586367256713
+        },
+        "active_charge_number": {
+          "finite_count": 214,
+          "p10": -9.270652710931353,
+          "p50": -4.541348578417941,
+          "p90": -1.5835346635271326
+        }
+      },
+      {
+        "time_s": 7.999999999999999e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 208,
+          "stuck": 74,
+          "escaped": 5,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 5,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 208,
+          "p10": 287.30338333777536,
+          "p50": 752.0565850125785,
+          "p90": 1521.769953898202
+        },
+        "active_charge_number": {
+          "finite_count": 208,
+          "p10": -11.263902442391844,
+          "p50": -5.914541465810041,
+          "p90": -1.9430799920953123
+        }
+      },
+      {
+        "time_s": 8.999999999999999e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 207,
+          "stuck": 75,
+          "escaped": 5,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 5,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 207,
+          "p10": 334.94107962049475,
+          "p50": 873.9670840613077,
+          "p90": 1642.5329895431653
+        },
+        "active_charge_number": {
+          "finite_count": 207,
+          "p10": -12.875439520181425,
+          "p50": -7.319962748170993,
+          "p90": -2.617101876089697
+        }
+      },
+      {
+        "time_s": 9.999999999999999e-05,
+        "status_counts": {
+          "pending": 0,
+          "active": 199,
+          "stuck": 81,
+          "escaped": 7,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 7,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 199,
+          "p10": 311.7926752919131,
+          "p50": 927.0496764948385,
+          "p90": 1679.5591027957855
+        },
+        "active_charge_number": {
+          "finite_count": 199,
+          "p10": -14.25998668132662,
+          "p50": -8.327107268439367,
+          "p90": -3.3867100566641084
+        }
+      },
+      {
+        "time_s": 0.00010999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 189,
+          "stuck": 89,
+          "escaped": 9,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 9,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 189,
+          "p10": 393.1535973982301,
+          "p50": 897.5743398612452,
+          "p90": 1748.1535968016863
+        },
+        "active_charge_number": {
+          "finite_count": 189,
+          "p10": -15.519716489690156,
+          "p50": -9.575619049898823,
+          "p90": -4.439697171924216
+        }
+      },
+      {
+        "time_s": 0.00011999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 180,
+          "stuck": 97,
+          "escaped": 10,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 10,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 180,
+          "p10": 346.9949030270513,
+          "p50": 847.591640115221,
+          "p90": 1917.3611120857925
+        },
+        "active_charge_number": {
+          "finite_count": 180,
+          "p10": -16.626056363387924,
+          "p50": -10.748938703727928,
+          "p90": -4.581535983819428
+        }
+      },
+      {
+        "time_s": 0.00013,
+        "status_counts": {
+          "pending": 0,
+          "active": 166,
+          "stuck": 108,
+          "escaped": 13,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 13,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 166,
+          "p10": 349.2325435129975,
+          "p50": 870.3116393011627,
+          "p90": 1785.1719664440625
+        },
+        "active_charge_number": {
+          "finite_count": 166,
+          "p10": -17.67446059830288,
+          "p50": -11.519465787108851,
+          "p90": -4.787204031851822
+        }
+      },
+      {
+        "time_s": 0.00014,
+        "status_counts": {
+          "pending": 0,
+          "active": 157,
+          "stuck": 117,
+          "escaped": 13,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 13,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 157,
+          "p10": 307.6143782863802,
+          "p50": 932.0429660128184,
+          "p90": 1775.7720040113134
+        },
+        "active_charge_number": {
+          "finite_count": 157,
+          "p10": -18.49600350532525,
+          "p50": -12.523108897148633,
+          "p90": -5.162517732457804
+        }
+      },
+      {
+        "time_s": 0.00015,
+        "status_counts": {
+          "pending": 0,
+          "active": 148,
+          "stuck": 125,
+          "escaped": 14,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 14,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 148,
+          "p10": 328.42848757558613,
+          "p50": 901.2428876148899,
+          "p90": 1810.8879837229968
+        },
+        "active_charge_number": {
+          "finite_count": 148,
+          "p10": -19.361238835298884,
+          "p50": -13.714044570309877,
+          "p90": -6.388096691595996
+        }
+      },
+      {
+        "time_s": 0.00015999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 139,
+          "stuck": 131,
+          "escaped": 17,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 17,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 139,
+          "p10": 344.5628896366414,
+          "p50": 882.9689763901443,
+          "p90": 1883.7785253276807
+        },
+        "active_charge_number": {
+          "finite_count": 139,
+          "p10": -20.134856135771358,
+          "p50": -14.845828194833866,
+          "p90": -6.844277848300806
+        }
+      },
+      {
+        "time_s": 0.00016999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 128,
+          "stuck": 140,
+          "escaped": 19,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 19,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 128,
+          "p10": 401.1345102644225,
+          "p50": 901.2918293803334,
+          "p90": 1847.8860060435982
+        },
+        "active_charge_number": {
+          "finite_count": 128,
+          "p10": -21.021008256022466,
+          "p50": -15.354404857467403,
+          "p90": -8.274747861404446
+        }
+      },
+      {
+        "time_s": 0.00017999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 125,
+          "stuck": 143,
+          "escaped": 19,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 19,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 125,
+          "p10": 376.7272106956701,
+          "p50": 928.2790843479896,
+          "p90": 1985.2174055264834
+        },
+        "active_charge_number": {
+          "finite_count": 125,
+          "p10": -21.682870134063254,
+          "p50": -15.71605846441358,
+          "p90": -8.805036849151183
+        }
+      },
+      {
+        "time_s": 0.00018999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 116,
+          "stuck": 152,
+          "escaped": 19,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 19,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 116,
+          "p10": 409.95369034914916,
+          "p50": 895.6321143045413,
+          "p90": 1896.4049294150013
+        },
+        "active_charge_number": {
+          "finite_count": 116,
+          "p10": -22.033862711204314,
+          "p50": -16.521797606440863,
+          "p90": -9.060596412493611
+        }
+      },
+      {
+        "time_s": 0.00019999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 109,
+          "stuck": 159,
+          "escaped": 19,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 19,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 109,
+          "p10": 392.59411701512573,
+          "p50": 838.5225573744659,
+          "p90": 1869.2924730754853
+        },
+        "active_charge_number": {
+          "finite_count": 109,
+          "p10": -22.412028578595404,
+          "p50": -17.31046407868296,
+          "p90": -9.719739625003566
+        }
+      },
+      {
+        "time_s": 0.00020999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 104,
+          "stuck": 164,
+          "escaped": 19,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 19,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 104,
+          "p10": 298.5265443777037,
+          "p50": 832.397534660895,
+          "p90": 1848.7505204090185
+        },
+        "active_charge_number": {
+          "finite_count": 104,
+          "p10": -22.784985412183605,
+          "p50": -17.838466112534675,
+          "p90": -9.94806589219491
+        }
+      },
+      {
+        "time_s": 0.00021999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 102,
+          "stuck": 166,
+          "escaped": 19,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 19,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 102,
+          "p10": 332.1864519650893,
+          "p50": 906.8024859420465,
+          "p90": 1951.9981630177872
+        },
+        "active_charge_number": {
+          "finite_count": 102,
+          "p10": -22.881882572844855,
+          "p50": -18.008756650882102,
+          "p90": -9.905740979752382
+        }
+      },
+      {
+        "time_s": 0.00022999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 99,
+          "stuck": 168,
+          "escaped": 20,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 20,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 99,
+          "p10": 374.0798272881829,
+          "p50": 871.0495928197282,
+          "p90": 2072.6529443145578
+        },
+        "active_charge_number": {
+          "finite_count": 99,
+          "p10": -23.437481937699527,
+          "p50": -18.453877893362478,
+          "p90": -10.459837462850372
+        }
+      },
+      {
+        "time_s": 0.00023999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 94,
+          "stuck": 172,
+          "escaped": 21,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 21,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 94,
+          "p10": 348.22254362765227,
+          "p50": 1004.5641601334339,
+          "p90": 2094.127382567897
+        },
+        "active_charge_number": {
+          "finite_count": 94,
+          "p10": -24.198931307984243,
+          "p50": -19.034156547053207,
+          "p90": -11.136806491261803
+        }
+      },
+      {
+        "time_s": 0.00025,
+        "status_counts": {
+          "pending": 0,
+          "active": 88,
+          "stuck": 177,
+          "escaped": 22,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 22,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 88,
+          "p10": 327.8238942966056,
+          "p50": 867.0113718598117,
+          "p90": 1981.0246614869945
+        },
+        "active_charge_number": {
+          "finite_count": 88,
+          "p10": -24.72487370150219,
+          "p50": -19.508970021989406,
+          "p90": -11.3032797091355
+        }
+      },
+      {
+        "time_s": 0.00026,
+        "status_counts": {
+          "pending": 0,
+          "active": 83,
+          "stuck": 182,
+          "escaped": 22,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 22,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 83,
+          "p10": 337.42883914197427,
+          "p50": 1012.7593841796654,
+          "p90": 2042.9102250128026
+        },
+        "active_charge_number": {
+          "finite_count": 83,
+          "p10": -24.810800476839034,
+          "p50": -20.168706947762626,
+          "p90": -11.311322672739516
+        }
+      },
+      {
+        "time_s": 0.00026999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 82,
+          "stuck": 183,
+          "escaped": 22,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 22,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 82,
+          "p10": 401.4758875937844,
+          "p50": 1039.722572534925,
+          "p90": 2119.7265076503154
+        },
+        "active_charge_number": {
+          "finite_count": 82,
+          "p10": -25.040023692871426,
+          "p50": -20.60450403961235,
+          "p90": -12.333939932636367
+        }
+      },
+      {
+        "time_s": 0.00028,
+        "status_counts": {
+          "pending": 0,
+          "active": 78,
+          "stuck": 185,
+          "escaped": 24,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 24,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 78,
+          "p10": 416.3351409168941,
+          "p50": 999.1653602835083,
+          "p90": 2310.573670016323
+        },
+        "active_charge_number": {
+          "finite_count": 78,
+          "p10": -25.51887806983733,
+          "p50": -21.216647438218473,
+          "p90": -12.120597629370495
+        }
+      },
+      {
+        "time_s": 0.00029,
+        "status_counts": {
+          "pending": 0,
+          "active": 74,
+          "stuck": 189,
+          "escaped": 24,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 24,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 74,
+          "p10": 322.41544924120245,
+          "p50": 945.2046982473693,
+          "p90": 2142.9228820667972
+        },
+        "active_charge_number": {
+          "finite_count": 74,
+          "p10": -25.29532493365605,
+          "p50": -21.40433475798048,
+          "p90": -12.073605752385896
+        }
+      },
+      {
+        "time_s": 0.0003,
+        "status_counts": {
+          "pending": 0,
+          "active": 74,
+          "stuck": 189,
+          "escaped": 24,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 24,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 74,
+          "p10": 421.7052226297575,
+          "p50": 988.3693382552115,
+          "p90": 2099.9883672551814
+        },
+        "active_charge_number": {
+          "finite_count": 74,
+          "p10": -25.417150353877947,
+          "p50": -21.736882680939473,
+          "p90": -12.477802315591294
+        }
+      },
+      {
+        "time_s": 0.00030999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 72,
+          "stuck": 191,
+          "escaped": 24,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 24,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 72,
+          "p10": 400.50509732319995,
+          "p50": 1037.20834218598,
+          "p90": 2266.834795705107
+        },
+        "active_charge_number": {
+          "finite_count": 72,
+          "p10": -25.389661848214278,
+          "p50": -22.043360203566355,
+          "p90": -12.902805345311695
+        }
+      },
+      {
+        "time_s": 0.00031999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 68,
+          "stuck": 194,
+          "escaped": 25,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 25,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 68,
+          "p10": 367.43581566436256,
+          "p50": 1088.435643548074,
+          "p90": 2038.34818542755
+        },
+        "active_charge_number": {
+          "finite_count": 68,
+          "p10": -25.54921785342849,
+          "p50": -22.2677916638508,
+          "p90": -13.369729770006614
+        }
+      },
+      {
+        "time_s": 0.00033,
+        "status_counts": {
+          "pending": 0,
+          "active": 64,
+          "stuck": 198,
+          "escaped": 25,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 25,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 64,
+          "p10": 415.24220843043133,
+          "p50": 1043.1724217193828,
+          "p90": 1880.2436235678736
+        },
+        "active_charge_number": {
+          "finite_count": 64,
+          "p10": -25.413504516757413,
+          "p50": -22.268561524408106,
+          "p90": -13.832628122773531
+        }
+      },
+      {
+        "time_s": 0.00033999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 61,
+          "stuck": 201,
+          "escaped": 25,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 25,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 61,
+          "p10": 503.84465119371816,
+          "p50": 1030.2691714023874,
+          "p90": 2072.6898020865056
+        },
+        "active_charge_number": {
+          "finite_count": 61,
+          "p10": -25.48988306140812,
+          "p50": -22.28794154504401,
+          "p90": -14.728039661002413
+        }
+      },
+      {
+        "time_s": 0.00034999999999999994,
+        "status_counts": {
+          "pending": 0,
+          "active": 58,
+          "stuck": 203,
+          "escaped": 26,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 26,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 58,
+          "p10": 468.43420302336654,
+          "p50": 983.9026697441342,
+          "p90": 2045.7498504638515
+        },
+        "active_charge_number": {
+          "finite_count": 58,
+          "p10": -25.839132923513358,
+          "p50": -22.50848835162695,
+          "p90": -15.451642879091048
+        }
+      },
+      {
+        "time_s": 0.00035999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 55,
+          "stuck": 205,
+          "escaped": 27,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 27,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 55,
+          "p10": 481.03019142615926,
+          "p50": 1052.7320409425013,
+          "p90": 1906.2586224083554
+        },
+        "active_charge_number": {
+          "finite_count": 55,
+          "p10": -26.208264147282033,
+          "p50": -22.904018657617964,
+          "p90": -16.45817104739987
+        }
+      },
+      {
+        "time_s": 0.00037,
+        "status_counts": {
+          "pending": 0,
+          "active": 53,
+          "stuck": 207,
+          "escaped": 27,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 27,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 53,
+          "p10": 405.91255621568286,
+          "p50": 1231.0576502841393,
+          "p90": 2071.57662260415
+        },
+        "active_charge_number": {
+          "finite_count": 53,
+          "p10": -26.568752863820155,
+          "p50": -23.02281911342129,
+          "p90": -16.492897936000684
+        }
+      },
+      {
+        "time_s": 0.00037999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 48,
+          "stuck": 211,
+          "escaped": 28,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 28,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 48,
+          "p10": 520.5173097868877,
+          "p50": 1100.3170737642627,
+          "p90": 1908.9557350563468
+        },
+        "active_charge_number": {
+          "finite_count": 48,
+          "p10": -26.8444905800702,
+          "p50": -23.365337784908444,
+          "p90": -17.950071406123048
+        }
+      },
+      {
+        "time_s": 0.00038999999999999994,
+        "status_counts": {
+          "pending": 0,
+          "active": 44,
+          "stuck": 215,
+          "escaped": 28,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 28,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 44,
+          "p10": 506.5109030243518,
+          "p50": 999.6583105328364,
+          "p90": 1935.9010119710715
+        },
+        "active_charge_number": {
+          "finite_count": 44,
+          "p10": -26.852973863076606,
+          "p50": -23.766198014319635,
+          "p90": -19.4288378213729
+        }
+      },
+      {
+        "time_s": 0.00039999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 39,
+          "stuck": 220,
+          "escaped": 28,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 28,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 39,
+          "p10": 441.6621785279685,
+          "p50": 1013.4558099974063,
+          "p90": 2094.4562894889414
+        },
+        "active_charge_number": {
+          "finite_count": 39,
+          "p10": -26.851756505095878,
+          "p50": -24.190982924315833,
+          "p90": -20.179861470296494
+        }
+      },
+      {
+        "time_s": 0.00041,
+        "status_counts": {
+          "pending": 0,
+          "active": 38,
+          "stuck": 221,
+          "escaped": 28,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 28,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 38,
+          "p10": 397.5577408415153,
+          "p50": 1094.6421247153735,
+          "p90": 2020.7198803036065
+        },
+        "active_charge_number": {
+          "finite_count": 38,
+          "p10": -26.9433007800256,
+          "p50": -24.422327562588983,
+          "p90": -20.785999003803614
+        }
+      },
+      {
+        "time_s": 0.00041999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 38,
+          "stuck": 221,
+          "escaped": 28,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 28,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 38,
+          "p10": 459.6438645006712,
+          "p50": 1051.927391165456,
+          "p90": 1982.2163089480623
+        },
+        "active_charge_number": {
+          "finite_count": 38,
+          "p10": -27.020178807089476,
+          "p50": -24.559954460132683,
+          "p90": -21.111668922513264
+        }
+      },
+      {
+        "time_s": 0.00042999999999999994,
+        "status_counts": {
+          "pending": 0,
+          "active": 36,
+          "stuck": 222,
+          "escaped": 29,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 29,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 36,
+          "p10": 545.6758839854544,
+          "p50": 1088.9228317178513,
+          "p90": 1976.7430934576298
+        },
+        "active_charge_number": {
+          "finite_count": 36,
+          "p10": -26.951586560433356,
+          "p50": -24.4862627126733,
+          "p90": -20.988866191873456
+        }
+      },
+      {
+        "time_s": 0.00043999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 34,
+          "stuck": 224,
+          "escaped": 29,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 29,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 34,
+          "p10": 407.98643499787846,
+          "p50": 1098.5587107285896,
+          "p90": 1972.6266048457226
+        },
+        "active_charge_number": {
+          "finite_count": 34,
+          "p10": -27.384436007658277,
+          "p50": -24.492155741821648,
+          "p90": -20.845897721282146
+        }
+      },
+      {
+        "time_s": 0.00045,
+        "status_counts": {
+          "pending": 0,
+          "active": 32,
+          "stuck": 226,
+          "escaped": 29,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 29,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 32,
+          "p10": 592.9759762345568,
+          "p50": 1146.6204053496976,
+          "p90": 1969.7530046196223
+        },
+        "active_charge_number": {
+          "finite_count": 32,
+          "p10": -27.592995484946847,
+          "p50": -24.59791135278742,
+          "p90": -21.82490880816269
+        }
+      },
+      {
+        "time_s": 0.00045999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 31,
+          "stuck": 227,
+          "escaped": 29,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 29,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 31,
+          "p10": 501.9940494207428,
+          "p50": 1220.8862522379534,
+          "p90": 1896.5378772016566
+        },
+        "active_charge_number": {
+          "finite_count": 31,
+          "p10": -27.619582161929923,
+          "p50": -24.61246827091351,
+          "p90": -21.863713555500897
+        }
+      },
+      {
+        "time_s": 0.00046999999999999993,
+        "status_counts": {
+          "pending": 0,
+          "active": 27,
+          "stuck": 230,
+          "escaped": 30,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 30,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 27,
+          "p10": 594.4044461023259,
+          "p50": 1100.555671038854,
+          "p90": 1927.2734085635225
+        },
+        "active_charge_number": {
+          "finite_count": 27,
+          "p10": -27.60194444930364,
+          "p50": -24.696750759866568,
+          "p90": -21.757212916527074
+        }
+      },
+      {
+        "time_s": 0.00047999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 27,
+          "stuck": 230,
+          "escaped": 30,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 30,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 27,
+          "p10": 582.4475184432571,
+          "p50": 1241.1426780333684,
+          "p90": 2195.278010440336
+        },
+        "active_charge_number": {
+          "finite_count": 27,
+          "p10": -27.494702862402,
+          "p50": -24.715215550671505,
+          "p90": -21.81654443705618
+        }
+      },
+      {
+        "time_s": 0.00049,
+        "status_counts": {
+          "pending": 0,
+          "active": 26,
+          "stuck": 231,
+          "escaped": 30,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 30,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 26,
+          "p10": 646.6907094766858,
+          "p50": 1121.533594963788,
+          "p90": 1936.036858120249
+        },
+        "active_charge_number": {
+          "finite_count": 26,
+          "p10": -27.55144475108601,
+          "p50": -25.08635665139242,
+          "p90": -21.800331927241444
+        }
+      },
+      {
+        "time_s": 0.0005,
+        "status_counts": {
+          "pending": 0,
+          "active": 26,
+          "stuck": 231,
+          "escaped": 30,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 30,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 26,
+          "p10": 738.4912490909703,
+          "p50": 1103.5630603296172,
+          "p90": 2056.9255394073443
+        },
+        "active_charge_number": {
+          "finite_count": 26,
+          "p10": -27.582886222431753,
+          "p50": -25.469496989385846,
+          "p90": -21.840932539534386
+        }
+      },
+      {
+        "time_s": 0.0006,
+        "status_counts": {
+          "pending": 0,
+          "active": 14,
+          "stuck": 240,
+          "escaped": 33,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 33,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 14,
+          "p10": 772.4546723794739,
+          "p50": 1001.7700193260655,
+          "p90": 1588.3910705959613
+        },
+        "active_charge_number": {
+          "finite_count": 14,
+          "p10": -27.25480563919846,
+          "p50": -25.419762898571292,
+          "p90": -24.086467215448973
+        }
+      },
+      {
+        "time_s": 0.0006999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 9,
+          "stuck": 245,
+          "escaped": 33,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 33,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 9,
+          "p10": 132.81832631834416,
+          "p50": 1390.0211597110151,
+          "p90": 2495.212025415212
+        },
+        "active_charge_number": {
+          "finite_count": 9,
+          "p10": -27.60818706436107,
+          "p50": -26.11487165528174,
+          "p90": -24.768772526667636
+        }
+      },
+      {
+        "time_s": 0.0007999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 7,
+          "stuck": 247,
+          "escaped": 33,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 33,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 7,
+          "p10": 963.3933515670923,
+          "p50": 1607.7713978577576,
+          "p90": 2556.0981181108464
+        },
+        "active_charge_number": {
+          "finite_count": 7,
+          "p10": -28.812013788335673,
+          "p50": -26.795037506384162,
+          "p90": -25.150868554095066
+        }
+      },
+      {
+        "time_s": 0.0009,
+        "status_counts": {
+          "pending": 0,
+          "active": 4,
+          "stuck": 249,
+          "escaped": 34,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 34,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 4,
+          "p10": 530.1045412850397,
+          "p50": 857.7226687159783,
+          "p90": 1287.8350790523402
+        },
+        "active_charge_number": {
+          "finite_count": 4,
+          "p10": -30.745548700749083,
+          "p50": -29.57846353068765,
+          "p90": -27.66019476786147
+        }
+      },
+      {
+        "time_s": 0.001,
+        "status_counts": {
+          "pending": 0,
+          "active": 2,
+          "stuck": 251,
+          "escaped": 34,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 34,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 2,
+          "p10": 1098.2863149323211,
+          "p50": 1301.4845330932853,
+          "p90": 1504.6827512542495
+        },
+        "active_charge_number": {
+          "finite_count": 2,
+          "p10": -27.929795514094028,
+          "p50": -27.48699349865418,
+          "p90": -27.044191483214334
+        }
+      },
+      {
+        "time_s": 0.0010999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 1,
+          "stuck": 252,
+          "escaped": 34,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 34,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 1,
+          "p10": 1234.312808152312,
+          "p50": 1234.312808152312,
+          "p90": 1234.312808152312
+        },
+        "active_charge_number": {
+          "finite_count": 1,
+          "p10": -28.14798973693708,
+          "p50": -28.14798973693708,
+          "p90": -28.14798973693708
+        }
+      },
+      {
+        "time_s": 0.0012,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0013,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0013999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0015,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0015999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0016999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0018,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0018999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0019999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0021,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0021999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0023,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0024,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0024999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0026,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0026999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0027999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0029,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0029999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0030999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0031999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0032999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0033999999999999994,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0034999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0035999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0036999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0037999999999999996,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0038999999999999994,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.004,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0040999999999999995,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0042,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0043,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.004399999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0045,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0046,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.004699999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0048,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.0049,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.004999999999999999,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.006,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.007,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.008,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.009000000000000001,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.01,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.011,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.012,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.013000000000000001,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.014,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.015000000000000001,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.016,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.017,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.018000000000000002,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.019000000000000003,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.02,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.020999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.022,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.023,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.024,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.025,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.026000000000000002,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.027000000000000003,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.027999999999999997,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.028999999999999998,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      },
+      {
+        "time_s": 0.03,
+        "status_counts": {
+          "pending": 0,
+          "active": 0,
+          "stuck": 252,
+          "escaped": 35,
+          "failed": 0,
+          "held": 0
+        },
+        "unobserved_state_row_count": 35,
+        "unknown_lifecycle_count": 0,
+        "active_speed_m_s": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        },
+        "active_charge_number": {
+          "finite_count": 0,
+          "p10": null,
+          "p50": null,
+          "p90": null
+        }
+      }
+    ],
+    "evidence": {
+      "result": {
+        "manifest_sha256": "sha256:70ab23f80fed6f6e669ee53c82057f21bacee6b8aa2b313425b1280494e1e708",
+        "case_name": "caseP_10nm_refined_rz_baseline",
+        "case_file_hash": "sha256:21af7c4418db40903c7a1f078116488b098aad1d4a733ed1438491b8ee4ca161",
+        "data_content_hash": "sha256:a963eb9d06380f6a5c26ebd8ef23a4f0ac54503d07f83215d6b6dc394fc2b112",
+        "result_schema_version": 6,
+        "result_algorithm_revision": "committed_content_segmented_result_v9",
+        "context": {
+          "content_hash": "sha256:7dd27d36f7d43087d23b9b26f48dfd6403d0d357ef1b31522a7d36cc09707e4c",
+          "file_sha256": "sha256:b6942f4cfb7790c8b33fc53d3e11937baa023ce3f49d05c3f92b37301d827698",
+          "path": "context.h5",
+          "state_dimension": 2
+        },
+        "content_files": {
+          "context.h5": "sha256:b6942f4cfb7790c8b33fc53d3e11937baa023ce3f49d05c3f92b37301d827698",
+          "final.h5": "sha256:0ad1ed83de57ce4ce8aea4ac9b22e3191ce2271d4a1b68cbd05de72cb6454ced",
+          "segments/epoch-000000.h5": "sha256:d41b38267eca101ec580d35cb0105509c843cf07c0383c89c1dd566aa487fe76"
+        }
+      },
+      "run_manifest": {
+        "path": "C:\\Users\\user\\Desktop\\partcle_sim-sim_rev4\\particle_platform_redesign\\solver\\.artifacts\\rz_xyz_goal_2026_11_26\\ap\\current\\caseP\\baseline_result\\run.json",
+        "sha256": "5ab867d50249f46a2b89a63985c3cc10970768cf3e8148890ec7da25cacb91f1"
+      },
+      "case_file_hash": "sha256:21af7c4418db40903c7a1f078116488b098aad1d4a733ed1438491b8ee4ca161",
+      "data_content_hash": "sha256:a963eb9d06380f6a5c26ebd8ef23a4f0ac54503d07f83215d6b6dc394fc2b112",
+      "failure_reason_counts": {
+        "field_support": 0,
+        "indeterminate_applicability_certificate": 0,
+        "indeterminate_boundary_policy": 0,
+        "indeterminate_event": 0,
+        "indeterminate_surface_departure": 0,
+        "integrator_accuracy": 0,
+        "model_applicability": 0,
+        "nonfinite_physics": 0,
+        "numerical_event_budget": 0
+      },
+      "stop_time_meaning": "terminal boundary event; failures are separate"
+    }
+  },
+  "comparison": {
+    "common_exact_observation_times_s": [
+      0.0,
+      9.999999999999999e-06,
+      1.9999999999999998e-05,
+      2.9999999999999997e-05,
+      3.9999999999999996e-05,
+      4.9999999999999996e-05,
+      5.9999999999999995e-05,
+      7e-05,
+      7.999999999999999e-05,
+      8.999999999999999e-05,
+      9.999999999999999e-05,
+      0.00010999999999999999,
+      0.00011999999999999999,
+      0.00013,
+      0.00014,
+      0.00015,
+      0.00015999999999999999,
+      0.00016999999999999999,
+      0.00017999999999999998,
+      0.00018999999999999998,
+      0.00019999999999999998,
+      0.00020999999999999998,
+      0.00021999999999999998,
+      0.00022999999999999998,
+      0.00023999999999999998,
+      0.00025,
+      0.00026,
+      0.00026999999999999995,
+      0.00028,
+      0.00029,
+      0.0003,
+      0.00030999999999999995,
+      0.00031999999999999997,
+      0.00033,
+      0.00033999999999999997,
+      0.00034999999999999994,
+      0.00035999999999999997,
+      0.00037,
+      0.00037999999999999997,
+      0.00038999999999999994,
+      0.00039999999999999996,
+      0.00041,
+      0.00041999999999999996,
+      0.00042999999999999994,
+      0.00043999999999999996,
+      0.00045,
+      0.00045999999999999996,
+      0.00046999999999999993,
+      0.00047999999999999996,
+      0.00049,
+      0.0005,
+      0.0006,
+      0.0006999999999999999,
+      0.0007999999999999999,
+      0.0009,
+      0.001,
+      0.0010999999999999998,
+      0.0012,
+      0.0013,
+      0.0013999999999999998,
+      0.0015,
+      0.0015999999999999999,
+      0.0016999999999999997,
+      0.0018,
+      0.0018999999999999998,
+      0.0019999999999999996,
+      0.0021,
+      0.0021999999999999997,
+      0.0023,
+      0.0024,
+      0.0024999999999999996,
+      0.0026,
+      0.0026999999999999997,
+      0.0027999999999999995,
+      0.0029,
+      0.0029999999999999996,
+      0.0030999999999999995,
+      0.0031999999999999997,
+      0.0032999999999999995,
+      0.0033999999999999994,
+      0.0034999999999999996,
+      0.0035999999999999995,
+      0.0036999999999999997,
+      0.0037999999999999996,
+      0.0038999999999999994,
+      0.004,
+      0.0040999999999999995,
+      0.0042,
+      0.0043,
+      0.004399999999999999,
+      0.0045,
+      0.0046,
+      0.004699999999999999,
+      0.0048,
+      0.0049,
+      0.004999999999999999,
+      0.006,
+      0.007,
+      0.008,
+      0.009000000000000001,
+      0.01,
+      0.011,
+      0.012,
+      0.013000000000000001,
+      0.014,
+      0.015000000000000001,
+      0.016,
+      0.017,
+      0.018000000000000002,
+      0.019000000000000003,
+      0.02,
+      0.020999999999999998,
+      0.022,
+      0.023,
+      0.024,
+      0.025,
+      0.026000000000000002,
+      0.027000000000000003,
+      0.027999999999999997,
+      0.028999999999999998,
+      0.03
+    ],
+    "candidate_unmatched_clock_count": 0,
+    "reference_unmatched_clock_count": 0,
+    "population_curves": {
+      "active": {
+        "candidate_minus_reference_counts": [
+          0,
+          1,
+          7,
+          22,
+          18,
+          15,
+          14,
+          19,
+          16,
+          20,
+          15,
+          11,
+          9,
+          2,
+          0,
+          3,
+          0,
+          -1,
+          3,
+          0,
+          1,
+          4,
+          3,
+          7,
+          7,
+          5,
+          4,
+          10,
+          8,
+          9,
+          11,
+          13,
+          13,
+          12,
+          12,
+          11,
+          14,
+          19,
+          16,
+          13,
+          12,
+          12,
+          14,
+          14,
+          14,
+          14,
+          14,
+          10,
+          11,
+          11,
+          11,
+          6,
+          3,
+          5,
+          3,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_abs_fraction_difference": 0.07665505226480836
+      },
+      "stuck": {
+        "candidate_minus_reference_counts": [
+          0,
+          -1,
+          -7,
+          -22,
+          -18,
+          -16,
+          -17,
+          -22,
+          -20,
+          -23,
+          -19,
+          -16,
+          -15,
+          -10,
+          -7,
+          -9,
+          -9,
+          -9,
+          -11,
+          -8,
+          -6,
+          -7,
+          -6,
+          -8,
+          -9,
+          -7,
+          -6,
+          -11,
+          -10,
+          -11,
+          -13,
+          -15,
+          -15,
+          -13,
+          -12,
+          -12,
+          -15,
+          -20,
+          -18,
+          -15,
+          -12,
+          -12,
+          -14,
+          -14,
+          -14,
+          -13,
+          -13,
+          -10,
+          -11,
+          -11,
+          -11,
+          -9,
+          -5,
+          -6,
+          -5,
+          -3,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2,
+          -2
+        ],
+        "maximum_abs_fraction_difference": 0.08013937282229965
+      }
+    },
+    "initial_state": {
+      "meaning": "states at common window start; release times are compared separately",
+      "paired_finite_rows": 287,
+      "maximum_abs_component_difference": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "components": [
+        "r_m",
+        "z_m",
+        "vr_m_s",
+        "vz_m_s",
+        "charge_number"
+      ],
+      "paired_finite_release_times": 287,
+      "maximum_abs_release_time_difference_s": 0.0
+    },
+    "same_ID_difference_weighting": "equal finite-active ID/time rows; not time-weighted on the nonuniform clock",
+    "same_ID_finite_active_differences_descriptive_only": {
+      "position_m": {
+        "rows": 3090,
+        "rms": 0.06369271932153553,
+        "maximum": 0.24713476947180776
+      },
+      "velocity_m_s": {
+        "rows": 3090,
+        "rms": 1225.6198861949476,
+        "maximum": 4586.825612848089
+      },
+      "charge_number": {
+        "rows": 3090,
+        "rms": 4.426798458292803,
+        "maximum": 16.785838815189717
+      }
+    }
+  }
+}

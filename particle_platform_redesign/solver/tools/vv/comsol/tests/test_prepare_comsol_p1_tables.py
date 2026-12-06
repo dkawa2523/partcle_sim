@@ -11,7 +11,7 @@ from tests.verification.microcases import build_microcase
 from tools.vv.comsol.prepare_comsol_p1_tables import prepare, write_sectionwise_p1
 
 from chamber_particles.case_format import FieldData, P1TriLayout, RealizedTableSource, read, write
-from chamber_particles.fields import FieldLocationError
+from chamber_particles.fields.conditioning import FieldLocationError
 
 
 def test_sectionwise_writer_preserves_exact_p1_connectivity(tmp_path: Path) -> None:

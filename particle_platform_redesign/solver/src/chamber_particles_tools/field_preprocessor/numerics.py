@@ -14,19 +14,17 @@ import numpy as np
 from numpy.typing import NDArray
 
 from chamber_particles.case_format import (
+    CoordinateSystem,
     FieldData,
     Layout,
     P1TriLayout,
     Q1QuadLayout,
     RegularLayout,
-    field_sha256,
+    field_identity,
     layout_sha256,
 )
-from chamber_particles.fields import (
-    FIELD_SPATIAL_GRADIENT_REVISION,
-    FieldWorkspace,
-    PreparedFieldSet,
-)
+from chamber_particles.fields.runtime import FieldWorkspace, PreparedFieldSet
+from chamber_particles.fields.spatial import FIELD_SPATIAL_GRADIENT_REVISION
 
 type FloatArray = NDArray[np.float64]
 type Int64Array = NDArray[np.int64]
@@ -263,10 +261,10 @@ def resample_field(
     output_name: str,
     *,
     axis_accessible: bool,
-    coordinate_system: str,
+    coordinate_system: CoordinateSystem,
     limits: tuple[float, float, float],
 ) -> tuple[FieldData, dict[str, object]]:
-    """Keep production node sampling and replace the old fixed-point gate."""
+    """Sample the cache and bind its source field to the actual layout and coordinates."""
     nodes = _layout_nodes(partition.target)
     snapshot_count = 1 if field.time_s is None else int(field.time_s.size)
     values = np.empty((snapshot_count, nodes.shape[0], len(field.components)), dtype="<f8")
@@ -303,7 +301,7 @@ def resample_field(
         "output_field": output_name,
         "source_layout": partition.source.name,
         "target_layout": partition.target.name,
-        "source_field_sha256": field_sha256(field),
+        "source_field_identity": field_identity(field, partition.source, coordinate_system),
         "snapshot_count": snapshot_count,
         "inactive_target_node_placeholders": 0,
         "validation_revision": VALIDATION_REVISION,

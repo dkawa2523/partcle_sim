@@ -78,6 +78,26 @@ def test_skill_uses_strict_yaml_and_directory_identity(tmp_path: Path) -> None:
     assert "duplicate" in check_skill(path)[0]
 
 
+def test_document_scope_does_not_publish_or_require_a_report(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(check_documentation, "_AUTHORITIES", ())
+    monkeypatch.setattr(check_documentation, "_SKILLS", ())
+    calls = []
+    monkeypatch.setattr(
+        check_documentation,
+        "check_report",
+        lambda *args, **kwargs: calls.append((args, kwargs)) or ["report hash drift"],
+    )
+    assert (
+        check_documentation.validate_documentation(tmp_path, scope="documents")["status"] == "valid"
+    )
+    assert calls == []
+    for scope in ("report", "all"):
+        report = check_documentation.validate_documentation(tmp_path, scope=scope)
+        assert report["status"] == "invalid"
+        assert report["errors"] == ["report hash drift"]
+    assert len(calls) == 2
+
+
 def test_report_rejects_missing_query_and_unavailable_zero(tmp_path: Path) -> None:
     source = tmp_path / "src/content/report"
     source.mkdir(parents=True)

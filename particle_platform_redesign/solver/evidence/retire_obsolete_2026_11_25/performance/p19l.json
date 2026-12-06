@@ -1,0 +1,179 @@
+{
+  "benchmark_role": "machine_local_non_gating_public_api_global_fast_vs_local_fallback",
+  "case_pair": {
+    "global_fast_expected_path": "global applicability proof; no local cell ranges",
+    "local_fallback_expected_path": "global proof inconclusive; bounded left-cell applicability proof",
+    "only_input_difference": "unused far-right gas-velocity x component is 0 m/s for global_fast and 100 m/s for local_fallback",
+    "shared": "safe left-cell Stokes-Cunningham XY cohort; dt=5e-6 s; end=1e-4 s; fixed-step general RK4; no trajectory output"
+  },
+  "environment": {
+    "chamber_particles": "0.5.0",
+    "driver_sha256": "sha256:df1dc5a412fe62be07342d9257c1222b881b2456712b5b0ff9f740e586071d51",
+    "h5py": "3.16.0",
+    "logical_cpu_count": 20,
+    "machine": "AMD64",
+    "numpy": "2.5.3",
+    "peak_rss_source": "Windows GetProcessMemoryInfo",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+    "python": "3.12.13",
+    "uv_lock_sha256": "sha256:98e11cd5d326044f3a85d85e254ba92ffc558b9a67eaf0d57bff175394cc63b5"
+  },
+  "execution_order": [
+    "global_fast",
+    "local_fallback"
+  ],
+  "macro_steps": 20,
+  "memory_accounting": {
+    "checks": {
+      "certificate_component_matches_slab": true,
+      "components_sum_to_run_peak": true,
+      "dense_path_component_matches_slab": true,
+      "planned_peak_covers_all_phases": true,
+      "planned_peak_within_configured_limit": true,
+      "stage_scratch_component_matches_slab": true
+    },
+    "interpretation": "Reported plan/component consistency for this reached cohort. Concrete allocation roots, including nonempty local-field range workspace, are checked independently by the existing workspace-ownership verification; this benchmark does not define a second copy of private buffer shapes or byte formulas.",
+    "manifest": {
+      "certificate_work_bytes_per_particle": 616,
+      "components": {
+        "active_index": 256,
+        "canonical_data": 3842,
+        "field_runtime": 48,
+        "geometry_query_scratch": 16,
+        "output_buffer": 288,
+        "particle_schedule": 4096,
+        "physics_runtime": 789,
+        "prepared_geometry": 96,
+        "probe_index": 0,
+        "replay_work": 0,
+        "resident_state": 3232,
+        "result_context_validation": 100,
+        "safety_margin": 410480,
+        "slab_certificate_work": 19712,
+        "slab_dense_path": 27232,
+        "slab_event_staging": 0,
+        "slab_event_work": 0,
+        "slab_failure_staging": 1664,
+        "slab_proposal_replay_work": 0,
+        "slab_proposal_scratch": 65536,
+        "slab_release_work": 0,
+        "slab_stage_composition_work": 11200,
+        "slab_stochastic_tree_work": 0,
+        "writer_reserve": 3145728
+      },
+      "dense_path_bytes_per_particle": 851,
+      "event_candidate_capacity": 0,
+      "event_staging_bytes_per_row": 0,
+      "event_staging_capacity": 0,
+      "event_staging_fixed_bytes": 0,
+      "event_work_bytes_per_particle": 0,
+      "failure_staging_bytes_per_particle": 52,
+      "field_preparation_transient_bytes": 0,
+      "geometry_preparation_transient_bytes": 1024,
+      "limit_bytes": 134217728,
+      "phase_peaks": {
+        "load_case": 69378,
+        "prepare": 79527,
+        "run": 3694315
+      },
+      "planned_bytes": 3694315,
+      "proposal_replay_work_bytes_per_particle": 0,
+      "release_work_bytes_per_particle": 0,
+      "replay_work_bytes": 0,
+      "revision": "solver_owned_memory_plan_v26",
+      "runtime_layout_revision": "resident_soa_process_slab_v14",
+      "scratch_bytes_per_particle": 2048,
+      "semantics": "predicted peak of solver-owned arrays; not process RSS",
+      "slab_particles": 32,
+      "stage_composition_work_bytes_per_particle": 350,
+      "stochastic_tree_work_bytes_per_particle": 0,
+      "worker_count": 1
+    },
+    "particle_count_matches_single_slab": true,
+    "same_plan_for_both_modes": true
+  },
+  "particle_count": 32,
+  "payload_digest_revision": "public_result_record_stream_v1",
+  "repeats_per_mode": 1,
+  "revisions": {
+    "compiled_cpu_tile_revision": "compiled_cpu_tile_v31",
+    "engine_algorithm_revision": "particle_engine_v64",
+    "event_algorithm_revision": "line_quadratic_curved_capsule_periodic_first_hit_v23",
+    "field_location_revision": "field_location_v5",
+    "memory_plan_revision": "solver_owned_memory_plan_v26",
+    "physics_catalog_revision": "declared_primitive_physics_catalog_v25",
+    "physics_runtime_revision": "record_bound_physics_runtime_v26",
+    "rk4_dense_path_revision": "rk4_position_hermite_state_extension_v3",
+    "rk4_enclosure_revision": "rk4_global_abs_enclosure_v2",
+    "step_proposal_revision": "coupled_fixed_step_proposal_v10"
+  },
+  "scientific_payload_identity": {
+    "active_final_rows": 32,
+    "bitwise_identical": true,
+    "boundary_event_rows": 0,
+    "failure_event_rows": 0,
+    "included": [
+      "final particles",
+      "release events",
+      "boundary events",
+      "failure events",
+      "lifecycle series"
+    ],
+    "manifest_excluded_because_input_content_hashes_intentionally_differ": true,
+    "sha256_by_mode": {
+      "global_fast": "sha256:2da7285514de6c2ba7a4095cc8c26524b411bc57c7d9fdae7c6048d96a6ca442",
+      "local_fallback": "sha256:2da7285514de6c2ba7a4095cc8c26524b411bc57c7d9fdae7c6048d96a6ca442"
+    }
+  },
+  "scope_limit": "Current-tree fast-versus-local observation only; not a pre-P19 comparison, portable speed threshold, RSS measurement, or COMSOL/physics validation.",
+  "separate_cprofile_observation": {
+    "global_fast": {
+      "global_continuous_applicability_batch_calls": 20,
+      "interpretation": "separate untimed observational profile; no monkeypatch or mock",
+      "local_component_bounds_calls": 0,
+      "local_continuous_applicability_batch_calls": 0,
+      "rk4_dense_interval_range_certificate_calls": 20
+    },
+    "local_fallback": {
+      "global_continuous_applicability_batch_calls": 20,
+      "interpretation": "separate untimed observational profile; no monkeypatch or mock",
+      "local_component_bounds_calls": 0,
+      "local_continuous_applicability_batch_calls": 20,
+      "rk4_dense_interval_range_certificate_calls": 20
+    }
+  },
+  "separate_tracemalloc_observation": {
+    "global_fast": {
+      "additional_peak_over_baseline_bytes": 1397186,
+      "baseline_traced_bytes": 0,
+      "current_traced_bytes_after_simulate": 136552,
+      "peak_traced_bytes": 1397186,
+      "semantics": "Python tracemalloc scope around public simulate; includes visible NumPy/Python allocations and result writing; not process RSS or solver-owned-plan replacement"
+    },
+    "local_fallback": {
+      "additional_peak_over_baseline_bytes": 1414818,
+      "baseline_traced_bytes": 0,
+      "current_traced_bytes_after_simulate": 152359,
+      "peak_traced_bytes": 1414818,
+      "semantics": "Python tracemalloc scope around public simulate; includes visible NumPy/Python allocations and result writing; not process RSS or solver-owned-plan replacement"
+    }
+  },
+  "timing": {
+    "global_fast": {
+      "median_seconds": 0.10962939984165132,
+      "particle_steps_per_second": 5837.850074199219,
+      "repeat_seconds": [
+        0.10962939984165132
+      ]
+    },
+    "local_fallback": {
+      "median_seconds": 0.10707750008441508,
+      "particle_steps_per_second": 5976.979285988679,
+      "repeat_seconds": [
+        0.10707750008441508
+      ]
+    },
+    "local_fallback_to_global_fast_median_ratio": 0.9767224872076085
+  }
+}

@@ -204,10 +204,11 @@ class PhysicsStageBindings(NamedTuple):
     lift_inputs: _LiftStageBindings
     gravity_enabled: bool
     gravity_density: int
-    gravity_vector: tuple[float, float]
+    gravity_vector: tuple[float, float, float]
     primitive_rules: NDArray[np.int8]
     prescribed: PrescribedPhysicsBindings
     electric_maximum_abs_charge: float
+    lift_vector: int
 
 
 NOISE_NONE = 0
@@ -264,8 +265,13 @@ def _primitive_scalar(values: FloatArray, offset: int) -> FloatArray:
 
 
 @njit(cache=True, fastmath=False, nogil=True, error_model="numpy")
-def _primitive_vector(values: FloatArray, offset: int) -> FloatArray:
-    return values[:0, :2] if offset < 0 else values[:, offset : offset + 2]
+def _primitive_vector(values: FloatArray, offset: int, dimension: int = 2) -> FloatArray:
+    return values[:0, :dimension] if offset < 0 else values[:, offset : offset + dimension]
+
+
+@njit(inline="always", fastmath=False, error_model="numpy")
+def _vector_z(values: FloatArray, row: int) -> float:
+    return values[row, 2] if values.shape[1] == 3 else 0.0
 
 
 @njit(cache=True, fastmath=False, parallel=False, nogil=True, error_model="numpy")
@@ -280,6 +286,7 @@ def evaluate_physics_tile_into(
 ) -> None:
     """Evaluate the fixed record into disjoint row buffers in the existing contribution order."""
     bindings = context.bindings
+    dimension = velocity_m_s.shape[1]
     mass_kg = context.mass_kg
     drag_diameter_m = context.drag_diameter_m
     electrostatic_radius_m = context.electrostatic_radius_m
@@ -298,7 +305,7 @@ def evaluate_physics_tile_into(
         sampled_values, bindings.charge_inputs.positive_ion_temperature_K
     )
     positive_ion_velocity_m_s = _primitive_vector(
-        sampled_values, bindings.charge_inputs.positive_ion_velocity_m_s
+        sampled_values, bindings.charge_inputs.positive_ion_velocity_m_s, dimension
     )
     positive_ion_mass_kg = bindings.charge_inputs.positive_ion_mass_kg
     maximum_ion_drift_ratio = bindings.charge_inputs.maximum_ion_drift_ratio
@@ -318,7 +325,7 @@ def evaluate_physics_tile_into(
         sampled_values, bindings.charge_inputs.aggregate_negative_ion_thermal_voltage_V
     )
     aggregate_negative_ion_velocity_m_s = _primitive_vector(
-        sampled_values, bindings.charge_inputs.aggregate_negative_ion_velocity_m_s
+        sampled_values, bindings.charge_inputs.aggregate_negative_ion_velocity_m_s, dimension
     )
     aggregate_effective_negative_ion_mass_kg = _primitive_scalar(
         sampled_values, bindings.charge_inputs.aggregate_effective_negative_ion_mass_kg
@@ -332,7 +339,7 @@ def evaluate_physics_tile_into(
     charge_number_lower = bindings.charge_inputs.charge_number_lower
     charge_number_upper = bindings.charge_inputs.charge_number_upper
     drag_code = bindings.drag_code
-    gas_velocity_m_s = _primitive_vector(sampled_values, bindings.gas_velocity)
+    gas_velocity_m_s = _primitive_vector(sampled_values, bindings.gas_velocity, dimension)
     gas_density_kg_m3 = _primitive_scalar(sampled_values, bindings.gas_density)
     gas_temperature_K = _primitive_scalar(sampled_values, bindings.gas_temperature)
     gas_dynamic_viscosity_Pa_s = _primitive_scalar(sampled_values, bindings.gas_viscosity)
@@ -343,13 +350,13 @@ def evaluate_physics_tile_into(
     epstein_maximum_speed_ratio = bindings.epstein_maximum_speed_ratio
     thermophoresis_code = bindings.thermophoresis_inputs.code
     thermophoresis_gas_velocity_m_s = _primitive_vector(
-        sampled_values, bindings.thermophoresis_inputs.gas_velocity_m_s
+        sampled_values, bindings.thermophoresis_inputs.gas_velocity_m_s, dimension
     )
     thermophoresis_gas_temperature_K = _primitive_scalar(
         sampled_values, bindings.thermophoresis_inputs.gas_temperature_K
     )
     thermophoresis_gas_translational_heat_flux_W_m2 = _primitive_vector(
-        sampled_values, bindings.thermophoresis_inputs.gas_translational_heat_flux_W_m2
+        sampled_values, bindings.thermophoresis_inputs.gas_translational_heat_flux_W_m2, dimension
     )
     thermophoresis_gas_mean_free_path_m = _primitive_scalar(
         sampled_values, bindings.thermophoresis_inputs.gas_mean_free_path_m
@@ -357,7 +364,7 @@ def evaluate_physics_tile_into(
     thermophoresis_gas_molecular_mass_kg = bindings.thermophoresis_inputs.gas_molecular_mass_kg
     thermophoresis_maximum_speed_ratio = bindings.thermophoresis_inputs.maximum_speed_ratio
     thermophoresis_gas_temperature_gradient_K_m = _primitive_vector(
-        sampled_values, bindings.thermophoresis_inputs.gas_temperature_gradient_K_m
+        sampled_values, bindings.thermophoresis_inputs.gas_temperature_gradient_K_m, dimension
     )
     thermophoresis_gas_density_kg_m3 = _primitive_scalar(
         sampled_values, bindings.thermophoresis_inputs.gas_density_kg_m3
@@ -394,7 +401,7 @@ def evaluate_physics_tile_into(
         sampled_values, bindings.ion_drag_inputs.positive_ion_temperature_K
     )
     ion_drag_positive_ion_velocity_m_s = _primitive_vector(
-        sampled_values, bindings.ion_drag_inputs.positive_ion_velocity_m_s
+        sampled_values, bindings.ion_drag_inputs.positive_ion_velocity_m_s, dimension
     )
     ion_neutral_mean_free_path_m = _primitive_scalar(
         sampled_values, bindings.ion_drag_inputs.ion_neutral_mean_free_path_m
@@ -414,19 +421,21 @@ def evaluate_physics_tile_into(
         sampled_values, bindings.ion_drag_inputs.screening_length_m
     )
     ion_drag_electric_field_V_m = _primitive_vector(
-        sampled_values, bindings.ion_drag_inputs.electric_field_V_m
+        sampled_values, bindings.ion_drag_inputs.electric_field_V_m, dimension
     )
     ion_drag_maximum_relative_ion_speed_m_s = (
         bindings.ion_drag_inputs.maximum_relative_ion_speed_m_s
     )
     dielectrophoresis_enabled = bindings.dep_enabled
     gradient_mean_e_squared_V2_m3 = _primitive_vector(
-        sampled_values, bindings.dep_gradient_mean_e_squared
+        sampled_values, bindings.dep_gradient_mean_e_squared, dimension
     )
     dep_medium_relative_permittivity = bindings.dep_medium_relative_permittivity
     dep_real_clausius_mossotti_factor = bindings.dep_real_clausius_mossotti_factor
     lift_code = bindings.lift_inputs.code
-    lift_gas_velocity_m_s = _primitive_vector(sampled_values, bindings.lift_inputs.gas_velocity_m_s)
+    lift_gas_velocity_m_s = _primitive_vector(
+        sampled_values, bindings.lift_inputs.gas_velocity_m_s, dimension
+    )
     lift_gas_density_kg_m3 = _primitive_scalar(
         sampled_values, bindings.lift_inputs.gas_density_kg_m3
     )
@@ -441,7 +450,7 @@ def evaluate_physics_tile_into(
     )
     lift_coefficient = bindings.lift_inputs.lift_coefficient
     electric_enabled = bindings.electric_enabled
-    electric_field_V_m = _primitive_vector(sampled_values, bindings.electric_field)
+    electric_field_V_m = _primitive_vector(sampled_values, bindings.electric_field, dimension)
     gravity_enabled = bindings.gravity_enabled
     gravity_density_kg_m3 = _primitive_scalar(sampled_values, bindings.gravity_density)
     gravity_x_m_s2 = bindings.gravity_vector[0]
@@ -464,16 +473,15 @@ def evaluate_physics_tile_into(
         diameter = drag_diameter_m[resident]
         velocity_x = velocity_m_s[row, 0]
         velocity_y = velocity_m_s[row, 1]
-        acceleration[row, 0] = 0.0
-        acceleration[row, 1] = 0.0
+        velocity_z = _vector_z(velocity_m_s, row)
         charge_rate[row] = 0.0
         charge_rate_derivative[row] = 0.0
         applicable[row] = True
         linear_drag_rate[row] = 0.0
-        target_velocity[row, 0] = 0.0
-        target_velocity[row, 1] = 0.0
-        additive_acceleration[row, 0] = 0.0
-        additive_acceleration[row, 1] = 0.0
+        for component in range(dimension):
+            acceleration[row, component] = 0.0
+            target_velocity[row, component] = 0.0
+            additive_acceleration[row, component] = 0.0
         if prior_error != ERROR_NONE:
             continue
 
@@ -509,6 +517,7 @@ def evaluate_physics_tile_into(
             row,
             prescribed,
             prescribed_values,
+            velocity_z,
         )
         charge_rate[row] = row_charge_rate
         charge_rate_derivative[row] = row_charge_rate_derivative
@@ -517,7 +526,7 @@ def evaluate_physics_tile_into(
         if charge_error != ERROR_NONE:
             continue
 
-        drag_x, drag_y, rate, row_applicable, row_error = _drag_row(
+        _, _, rate, row_applicable, row_error = _drag_row(
             drag_code,
             mass,
             diameter,
@@ -535,19 +544,21 @@ def evaluate_physics_tile_into(
             row,
             prescribed_values,
             prescribed.friction,
+            velocity_z,
         )
-        acceleration[row, 0] = drag_x
-        acceleration[row, 1] = drag_y
         linear_drag_rate[row] = rate
         applicable[row] = applicable[row] and row_applicable
         error_code[row] = row_error
         if row_error != ERROR_NONE:
             continue
         if drag_code != DRAG_NONE:
-            target_velocity[row, 0] = gas_velocity_m_s[row, 0]
-            target_velocity[row, 1] = gas_velocity_m_s[row, 1]
+            for component in range(dimension):
+                target_velocity[row, component] = gas_velocity_m_s[row, component]
+                acceleration[row, component] = (
+                    gas_velocity_m_s[row, component] - velocity_m_s[row, component]
+                ) * rate
 
-        thermophoresis_x, thermophoresis_y, row_applicable = _thermophoresis_row(
+        thermophoresis_x, thermophoresis_y, thermophoresis_z, row_applicable = _thermophoresis_row(
             thermophoresis_code,
             mass,
             diameter,
@@ -568,12 +579,10 @@ def evaluate_physics_tile_into(
             thermophoresis_momentum_exchange_coefficient,
             thermophoresis_thermal_exchange_coefficient,
             row,
+            velocity_z,
         )
         applicable[row] = applicable[row] and row_applicable
-        additive_acceleration[row, 0] += thermophoresis_x
-        additive_acceleration[row, 1] += thermophoresis_y
-        acceleration[row, 0] += thermophoresis_x
-        acceleration[row, 1] += thermophoresis_y
+        _accumulate_force_row(outputs, row, thermophoresis_x, thermophoresis_y, thermophoresis_z)
 
         ion_drag_x, ion_drag_y, row_applicable, row_error = _ion_drag_row(
             ion_drag_code,
@@ -602,12 +611,12 @@ def evaluate_physics_tile_into(
         )
         applicable[row] = applicable[row] and row_applicable
         error_code[row] = row_error
-        additive_acceleration[row, 0] += ion_drag_x
-        additive_acceleration[row, 1] += ion_drag_y
-        acceleration[row, 0] += ion_drag_x
-        acceleration[row, 1] += ion_drag_y
+        ion_drag_z = _ion_drag_z_row(
+            ion_drag_code, dimension, prescribed, prescribed_values, charge_number[row], mass, row
+        )
+        _accumulate_force_row(outputs, row, ion_drag_x, ion_drag_y, ion_drag_z)
 
-        dep_x, dep_y = _dielectrophoresis_row(
+        dep_x, dep_y, dep_z = _dielectrophoresis_row(
             dielectrophoresis_enabled,
             mass,
             electrostatic_radius_m[resident],
@@ -616,34 +625,40 @@ def evaluate_physics_tile_into(
             dep_real_clausius_mossotti_factor,
             row,
         )
-        additive_acceleration[row, 0] += dep_x
-        additive_acceleration[row, 1] += dep_y
-        acceleration[row, 0] += dep_x
-        acceleration[row, 1] += dep_y
+        _accumulate_force_row(outputs, row, dep_x, dep_y, dep_z)
 
-        lift_x, lift_y, row_applicable = _lift_row(
-            lift_code,
-            mass,
-            diameter,
-            velocity_x,
-            velocity_y,
-            lift_gas_velocity_m_s,
-            lift_gas_density_kg_m3,
-            lift_gas_mean_free_path_m,
-            lift_gas_dynamic_viscosity_Pa_s,
-            lift_azimuthal_gas_vorticity_s_inv,
-            lift_coefficient,
-            row,
-            prescribed_values,
-            prescribed.rotation,
-        )
+        if dimension == 3:
+            lift_x, lift_y, lift_z, row_applicable = _axisymmetric_xyz_lift_row(
+                lift_code,
+                mass,
+                velocity_m_s,
+                lift_gas_velocity_m_s,
+                prescribed_values,
+                bindings.lift_vector,
+                row,
+            )
+        else:
+            lift_x, lift_y, row_applicable = _lift_row(
+                lift_code,
+                mass,
+                diameter,
+                velocity_x,
+                velocity_y,
+                lift_gas_velocity_m_s,
+                lift_gas_density_kg_m3,
+                lift_gas_mean_free_path_m,
+                lift_gas_dynamic_viscosity_Pa_s,
+                lift_azimuthal_gas_vorticity_s_inv,
+                lift_coefficient,
+                row,
+                prescribed_values,
+                prescribed.rotation,
+            )
+            lift_z = 0.0
         applicable[row] = applicable[row] and row_applicable
-        additive_acceleration[row, 0] += lift_x
-        additive_acceleration[row, 1] += lift_y
-        acceleration[row, 0] += lift_x
-        acceleration[row, 1] += lift_y
+        _accumulate_force_row(outputs, row, lift_x, lift_y, lift_z)
 
-        electric_x, electric_y = _electric_row(
+        electric_x, electric_y, electric_z = _electric_row(
             electric_enabled,
             charge_number[row],
             mass,
@@ -651,12 +666,9 @@ def evaluate_physics_tile_into(
             row,
             electric_maximum_abs_charge,
         )
-        additive_acceleration[row, 0] += electric_x
-        additive_acceleration[row, 1] += electric_y
-        acceleration[row, 0] += electric_x
-        acceleration[row, 1] += electric_y
+        _accumulate_force_row(outputs, row, electric_x, electric_y, electric_z)
 
-        gravity_x, gravity_y = _gravity_buoyancy_row(
+        gravity_x, gravity_y, gravity_z = _gravity_buoyancy_row(
             gravity_enabled,
             mass,
             displaced_volume_m3[resident],
@@ -664,23 +676,54 @@ def evaluate_physics_tile_into(
             gravity_x_m_s2,
             gravity_y_m_s2,
             row,
+            bindings.gravity_vector[2],
         )
-        additive_acceleration[row, 0] += gravity_x
-        additive_acceleration[row, 1] += gravity_y
-        acceleration[row, 0] += gravity_x
-        acceleration[row, 1] += gravity_y
+        _accumulate_force_row(outputs, row, gravity_x, gravity_y, gravity_z)
+        _finish_physics_row(outputs, row, error_code)
 
-        if not (
-            math.isfinite(acceleration[row, 0])
-            and math.isfinite(acceleration[row, 1])
-            and math.isfinite(additive_acceleration[row, 0])
-            and math.isfinite(additive_acceleration[row, 1])
-        ):
-            error_code[row] = ERROR_ACCELERATION
-            acceleration[row, 0] = 0.0
-            acceleration[row, 1] = 0.0
-            additive_acceleration[row, 0] = 0.0
-            additive_acceleration[row, 1] = 0.0
+
+@njit(inline="always", fastmath=False, parallel=False, error_model="numpy")
+def _accumulate_force_row(
+    outputs: PhysicsNumericOutputs, row: int, x: float, y: float, z: float
+) -> None:
+    """Append one contribution in catalog order in every physical component."""
+    vector = (x, y, z)
+    for component in range(outputs.acceleration_m_s2.shape[1]):
+        outputs.additive_acceleration_m_s2[row, component] += vector[component]
+        outputs.acceleration_m_s2[row, component] += vector[component]
+
+
+@njit(inline="always", fastmath=False, error_model="numpy")
+def _finish_physics_row(outputs: PhysicsNumericOutputs, row: int, errors: UInt8Array) -> None:
+    valid = True
+    for component in range(outputs.acceleration_m_s2.shape[1]):
+        valid = (
+            valid
+            and math.isfinite(outputs.acceleration_m_s2[row, component])
+            and math.isfinite(outputs.additive_acceleration_m_s2[row, component])
+        )
+    if not valid:
+        errors[row] = ERROR_ACCELERATION
+        for component in range(outputs.acceleration_m_s2.shape[1]):
+            outputs.acceleration_m_s2[row, component] = 0.0
+            outputs.additive_acceleration_m_s2[row, component] = 0.0
+
+
+@njit(inline="always", fastmath=False, error_model="numpy")
+def _ion_drag_z_row(
+    code: int,
+    dimension: int,
+    model: PrescribedPhysicsBindings,
+    values: FloatArray,
+    charge: float,
+    mass: float,
+    row: int,
+) -> float:
+    if dimension == 2 or code == ION_DRAG_NONE:
+        return 0.0
+    if code == ION_DRAG_PRESCRIBED_POLYNOMIAL:
+        return _prescribed_ion_component(model, values, charge, mass, row, 2)
+    return math.nan  # A missing XYZ model cannot silently become a zero contribution.
 
 
 @njit(inline="always", fastmath=False, parallel=False, error_model="numpy")
@@ -711,6 +754,7 @@ def _charge_row(
     row: int,
     prescribed: PrescribedPhysicsBindings,
     prescribed_values: FloatArray,
+    velocity_z_m_s: float = 0.0,
 ) -> tuple[float, float, bool, int]:
     """Dispatch the selected continuous-charge revision for one row."""
 
@@ -733,6 +777,7 @@ def _charge_row(
             ion_velocity_m_s[row, 0],
             ion_velocity_m_s[row, 1],
             ion_mass_kg,
+            _vector_z(ion_velocity_m_s, row) - velocity_z_m_s,
         )
     if charge_code == CHARGE_OML_SHIFTED_MAXWELLIAN_SINGLE_ION_NEGATIVE_DEBYE_HUCKEL:
         return _oml_shifted_charge_row(
@@ -748,6 +793,7 @@ def _charge_row(
             ion_velocity_m_s[row, 1],
             ion_mass_kg,
             maximum_ion_drift_ratio,
+            _vector_z(ion_velocity_m_s, row) - velocity_z_m_s,
         )
     if charge_code == CHARGE_AGGREGATE_RELATIVE_DRIFT_REGULARIZED_TWO_CURRENT:
         return _aggregate_relative_drift_charge_row(
@@ -764,6 +810,7 @@ def _charge_row(
             aggregate_effective_ion_mass_kg[row],
             aggregate_screening_length_m[row],
             aggregate_maximum_relative_ion_speed_m_s,
+            _vector_z(ion_velocity_m_s, row) - velocity_z_m_s,
         )
     if charge_code == CHARGE_AGGREGATE_RELATIVE_DRIFT_REGULARIZED_THREE_CURRENT:
         return _aggregate_relative_drift_three_current_charge_row(
@@ -785,6 +832,8 @@ def _charge_row(
             aggregate_effective_negative_ion_mass_kg[row],
             aggregate_screening_length_m[row],
             aggregate_maximum_relative_ion_speed_m_s,
+            _vector_z(ion_velocity_m_s, row) - velocity_z_m_s,
+            _vector_z(aggregate_negative_ion_velocity_m_s, row) - velocity_z_m_s,
         )
     return 0.0, 0.0, True, ERROR_DERIVED_VALUE
 
@@ -828,6 +877,7 @@ def _drag_row(
     row: int,
     prescribed_values: FloatArray,
     friction_offset: int,
+    velocity_z_m_s: float = 0.0,
 ) -> tuple[float, float, float, bool, int]:
     """Dispatch the selected drag law for one row."""
 
@@ -855,6 +905,8 @@ def _drag_row(
             gas_molecular_mass_kg,
             epstein_delta,
             epstein_maximum_speed_ratio,
+            velocity_z_m_s,
+            gas_velocity_m_s[row, 2] if gas_velocity_m_s.shape[1] == 3 else 0.0,
         )
     if drag_code == DRAG_STOKES_CUNNINGHAM:
         return _stokes_cunningham_drag_row(
@@ -867,6 +919,8 @@ def _drag_row(
             gas_density_kg_m3[row],
             gas_dynamic_viscosity_Pa_s[row],
             gas_mean_free_path_m[row],
+            velocity_z_m_s,
+            gas_velocity_m_s[row, 2] if gas_velocity_m_s.shape[1] == 3 else 0.0,
         )
     if drag_code == DRAG_EPSTEIN_FINITE_SPEED:
         return _epstein_finite_speed_drag_row(
@@ -882,6 +936,8 @@ def _drag_row(
             gas_molecular_mass_kg,
             epstein_diffuse_reflection_fraction,
             epstein_maximum_speed_ratio,
+            velocity_z_m_s,
+            gas_velocity_m_s[row, 2] if gas_velocity_m_s.shape[1] == 3 else 0.0,
         )
     if drag_code == DRAG_NONE:
         return 0.0, 0.0, 0.0, True, ERROR_NONE
@@ -910,11 +966,12 @@ def _thermophoresis_row(
     momentum_exchange_coefficient: float,
     thermal_exchange_coefficient: float,
     row: int,
-) -> tuple[float, float, bool]:
+    velocity_z_m_s: float = 0.0,
+) -> tuple[float, float, float, bool]:
     """Evaluate the selected thermophoresis revision for one stage row."""
 
     if thermophoresis_code == THERMOPHORESIS_NONE:
-        return 0.0, 0.0, True
+        return 0.0, 0.0, 0.0, True
     if thermophoresis_code == THERMOPHORESIS_TALBOT:
         return _talbot_thermophoresis_row(
             particle_mass_kg,
@@ -930,9 +987,10 @@ def _thermophoresis_row(
             thermal_slip_coefficient,
             momentum_exchange_coefficient,
             thermal_exchange_coefficient,
+            _vector_z(gas_temperature_gradient_K_m, row),
         )
     if thermophoresis_code != THERMOPHORESIS_WALDMANN_GALLIS:
-        return math.nan, math.nan, False
+        return math.nan, math.nan, math.nan, False
     factor, mean_thermal_speed, mean_free_path_over_radius, relative_speed_ratio, radius_m = (
         waldmann_factors_row(
             particle_mass_kg,
@@ -944,27 +1002,30 @@ def _thermophoresis_row(
             gas_velocity_m_s[row, 1],
             velocity_x_m_s,
             velocity_y_m_s,
+            _vector_z(gas_velocity_m_s, row) - velocity_z_m_s,
         )
     )
     acceleration_x = factor * gas_translational_heat_flux_W_m2[row, 0]
     acceleration_y = factor * gas_translational_heat_flux_W_m2[row, 1]
+    acceleration_z = factor * _vector_z(gas_translational_heat_flux_W_m2, row)
     derived = (
         radius_m,
         mean_thermal_speed,
         factor,
         acceleration_x,
         acceleration_y,
+        acceleration_z,
         relative_speed_ratio,
         mean_free_path_over_radius,
     )
     for value in derived:
         if not math.isfinite(value):
-            return math.nan, math.nan, False
+            return math.nan, math.nan, math.nan, False
     applicable = (
         mean_free_path_over_radius >= WALDMANN_GALLIS_MIN_MEAN_FREE_PATH_OVER_RADIUS
         and relative_speed_ratio <= maximum_speed_ratio
     )
-    return acceleration_x, acceleration_y, applicable
+    return acceleration_x, acceleration_y, acceleration_z, applicable
 
 
 @njit(inline="always", fastmath=False, parallel=False, error_model="numpy")
@@ -982,7 +1043,8 @@ def _talbot_thermophoresis_row(
     thermal_slip_coefficient: float,
     momentum_exchange_coefficient: float,
     thermal_exchange_coefficient: float,
-) -> tuple[float, float, bool]:
+    temperature_gradient_z_K_m: float = 0.0,
+) -> tuple[float, float, float, bool]:
     """Evaluate the radius-Knudsen Talbot revision for one row."""
 
     factor, knudsen_radius, conductivity_ratio, correction = talbot_factor_row(
@@ -1000,6 +1062,7 @@ def _talbot_thermophoresis_row(
     )
     acceleration_x = factor * temperature_gradient_x_K_m
     acceleration_y = factor * temperature_gradient_y_K_m
+    acceleration_z = factor * temperature_gradient_z_K_m
     derived = (
         knudsen_radius,
         conductivity_ratio,
@@ -1007,11 +1070,12 @@ def _talbot_thermophoresis_row(
         factor,
         acceleration_x,
         acceleration_y,
+        acceleration_z,
     )
     for value in derived:
         if not math.isfinite(value):
-            return math.nan, math.nan, False
-    return acceleration_x, acceleration_y, True
+            return math.nan, math.nan, math.nan, False
+    return acceleration_x, acceleration_y, acceleration_z, True
 
 
 @njit(inline="always", fastmath=False, parallel=False, error_model="numpy")
@@ -1023,11 +1087,11 @@ def _dielectrophoresis_row(
     medium_relative_permittivity: float,
     real_clausius_mossotti_factor: float,
     row: int,
-) -> tuple[float, float]:
+) -> tuple[float, float, float]:
     """Evaluate the selected quasistatic spherical DEP contribution."""
 
     if not enabled:
-        return 0.0, 0.0
+        return 0.0, 0.0, 0.0
     factor = quasistatic_spherical_dep_factor(
         particle_mass_kg,
         particle_radius_m,
@@ -1037,7 +1101,49 @@ def _dielectrophoresis_row(
     return (
         factor * gradient_mean_e_squared_V2_m3[row, 0],
         factor * gradient_mean_e_squared_V2_m3[row, 1],
+        factor * _vector_z(gradient_mean_e_squared_V2_m3, row),
     )
+
+
+@njit(inline="always", fastmath=False, error_model="numpy")
+def _axisymmetric_xyz_lift_row(
+    code: int,
+    mass: float,
+    velocity: FloatArray,
+    gas_velocity: FloatArray,
+    values: FloatArray,
+    rotation_vector_offset: int,
+    row: int,
+) -> tuple[float, float, float, bool]:
+    """The explicit axisymmetric revision is (c e_theta) cross (u-v), divided by m."""
+    if code == LIFT_NONE:
+        return 0.0, 0.0, 0.0, True
+    if code != LIFT_PRESCRIBED_ROTATIONAL or rotation_vector_offset < 0:
+        return math.nan, math.nan, math.nan, False
+    cx = values[row, rotation_vector_offset] / mass
+    cy = values[row, rotation_vector_offset + 1] / mass
+    cz = values[row, rotation_vector_offset + 2] / mass
+    wx = gas_velocity[row, 0] - velocity[row, 0]
+    wy = gas_velocity[row, 1] - velocity[row, 1]
+    wz = gas_velocity[row, 2] - velocity[row, 2]
+    ax, ay, az = cy * wz - cz * wy, cz * wx - cx * wz, cx * wy - cy * wx
+    return ax, ay, az, math.isfinite(ax) and math.isfinite(ay) and math.isfinite(az)
+
+
+@njit(inline="always", fastmath=False, error_model="numpy")
+def _prescribed_ion_component(
+    model: PrescribedPhysicsBindings,
+    values: FloatArray,
+    charge: float,
+    mass: float,
+    row: int,
+    component: int,
+) -> float:
+    return (
+        values[row, model.ion_constant + component]
+        + charge * values[row, model.ion_linear + component]
+        + charge * charge * values[row, model.ion_quadratic + component]
+    ) / mass
 
 
 @njit(inline="always", fastmath=False, parallel=False, error_model="numpy")
@@ -1179,11 +1285,11 @@ def _electric_row(
     electric_field_V_m: FloatArray,
     row: int,
     maximum_abs_charge: float,
-) -> tuple[float, float]:
+) -> tuple[float, float, float]:
     """Evaluate the optional Coulomb contribution for one row."""
 
     if not enabled:
-        return 0.0, 0.0
+        return 0.0, 0.0, 0.0
     capped_charge = min(max(charge_number, -maximum_abs_charge), maximum_abs_charge)
     return (
         electric_coulomb_acceleration_component(
@@ -1191,6 +1297,9 @@ def _electric_row(
         ),
         electric_coulomb_acceleration_component(
             capped_charge, particle_mass_kg, electric_field_V_m[row, 1]
+        ),
+        electric_coulomb_acceleration_component(
+            capped_charge, particle_mass_kg, _vector_z(electric_field_V_m, row)
         ),
     )
 
@@ -1204,15 +1313,20 @@ def _gravity_buoyancy_row(
     gravity_x_m_s2: float,
     gravity_y_m_s2: float,
     row: int,
-) -> tuple[float, float]:
+    gravity_z_m_s2: float = 0.0,
+) -> tuple[float, float, float]:
     """Evaluate the optional gravity/buoyancy contribution for one row."""
 
     if not enabled:
-        return 0.0, 0.0
+        return 0.0, 0.0, 0.0
     buoyancy_factor = gravity_buoyancy_factor(
         particle_mass_kg, displaced_volume_m3, gas_density_kg_m3[row]
     )
-    return buoyancy_factor * gravity_x_m_s2, buoyancy_factor * gravity_y_m_s2
+    return (
+        buoyancy_factor * gravity_x_m_s2,
+        buoyancy_factor * gravity_y_m_s2,
+        buoyancy_factor * gravity_z_m_s2,
+    )
 
 
 @njit(inline="always", fastmath=False, parallel=False, error_model="numpy")
@@ -1246,16 +1360,12 @@ def _ion_drag_row(
     if ion_drag_code == ION_DRAG_NONE:
         return 0.0, 0.0, True, ERROR_NONE
     if ion_drag_code == ION_DRAG_PRESCRIBED_POLYNOMIAL:
-        ax = (
-            prescribed_values[row, prescribed.ion_constant]
-            + charge_number * prescribed_values[row, prescribed.ion_linear]
-            + charge_number * charge_number * prescribed_values[row, prescribed.ion_quadratic]
-        ) / particle_mass_kg
-        ay = (
-            prescribed_values[row, prescribed.ion_constant + 1]
-            + charge_number * prescribed_values[row, prescribed.ion_linear + 1]
-            + charge_number * charge_number * prescribed_values[row, prescribed.ion_quadratic + 1]
-        ) / particle_mass_kg
+        ax = _prescribed_ion_component(
+            prescribed, prescribed_values, charge_number, particle_mass_kg, row, 0
+        )
+        ay = _prescribed_ion_component(
+            prescribed, prescribed_values, charge_number, particle_mass_kg, row, 1
+        )
         error = ERROR_NONE if math.isfinite(ax) and math.isfinite(ay) else ERROR_ACCELERATION
         return ax, ay, True, error
     if ion_drag_code == ION_DRAG_RELATIVE_FLOW_SCREENED:
@@ -1526,6 +1636,7 @@ def _oml_charge_row(
     ion_velocity_x_m_s: float,
     ion_velocity_y_m_s: float,
     ion_mass_kg: float,
+    relative_z_m_s: float = 0.0,
 ) -> tuple[float, float, bool, int]:
     """Evaluate the revision-1 OML rate and its local applicability gates."""
 
@@ -1560,6 +1671,8 @@ def _oml_charge_row(
     relative_x = ion_velocity_x_m_s - velocity_x_m_s
     relative_y = ion_velocity_y_m_s - velocity_y_m_s
     ion_relative_speed = math.hypot(relative_x, relative_y)
+    if relative_z_m_s != 0.0:
+        ion_relative_speed = math.hypot(ion_relative_speed, relative_z_m_s)
     ion_mean_thermal_speed = math.sqrt(
         8.0 * BOLTZMANN_J_K * ion_temperature_K / (math.pi * ion_mass_kg)
     )
@@ -1602,6 +1715,7 @@ def _oml_shifted_charge_row(
     ion_velocity_y_m_s: float,
     ion_mass_kg: float,
     maximum_ion_drift_ratio: float,
+    relative_z_m_s: float = 0.0,
 ) -> tuple[float, float, bool, int]:
     """Evaluate negative-grain OML for one shifted-Maxwellian ion species."""
 
@@ -1625,6 +1739,8 @@ def _oml_shifted_charge_row(
     relative_x = ion_velocity_x_m_s - velocity_x_m_s
     relative_y = ion_velocity_y_m_s - velocity_y_m_s
     ion_relative_speed = math.hypot(relative_x, relative_y)
+    if relative_z_m_s != 0.0:
+        ion_relative_speed = math.hypot(ion_relative_speed, relative_z_m_s)
     ion_mean_thermal_speed = math.sqrt(
         8.0 * BOLTZMANN_J_K * ion_temperature_K / (math.pi * ion_mass_kg)
     )
@@ -1681,6 +1797,7 @@ def _aggregate_relative_drift_charge_row(
     effective_ion_mass_kg: float,
     screening_length_m: float,
     maximum_relative_ion_speed_m_s: float,
+    relative_z_m_s: float = 0.0,
 ) -> tuple[float, float, bool, int]:
     """Evaluate the regularized aggregate two-current charge revision."""
 
@@ -1718,6 +1835,7 @@ def _aggregate_relative_drift_charge_row(
         ion_velocity_y_m_s,
         effective_ion_mass_kg,
         screening_length_m,
+        relative_z_m_s,
     )
     ion_collection, electron_collection, charge_rate, rate_derivative = aggregate_collection_row(
         surface_potential,
@@ -1769,6 +1887,8 @@ def _aggregate_relative_drift_three_current_charge_row(
     effective_negative_ion_mass_kg: float,
     screening_length_m: float,
     maximum_relative_ion_speed_m_s: float,
+    positive_relative_z_m_s: float = 0.0,
+    negative_relative_z_m_s: float = 0.0,
 ) -> tuple[float, float, bool, int]:
     """Extend two-current charge by one aggregate negative-ion collection term."""
 
@@ -1786,6 +1906,7 @@ def _aggregate_relative_drift_three_current_charge_row(
         effective_positive_ion_mass_kg,
         screening_length_m,
         maximum_relative_ion_speed_m_s,
+        positive_relative_z_m_s,
     )
     if error != ERROR_NONE:
         return 0.0, 0.0, True, error
@@ -1809,6 +1930,7 @@ def _aggregate_relative_drift_three_current_charge_row(
             negative_ion_velocity_y_m_s,
             effective_negative_ion_mass_kg,
             screening_length_m,
+            negative_relative_z_m_s,
         )
     )
     if not valid:

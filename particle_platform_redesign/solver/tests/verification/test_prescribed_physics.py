@@ -169,6 +169,61 @@ def test_prescribed_models_couple_same_stage_charge_velocity_and_full_bounds() -
     assert not status.any()
 
 
+def test_axisymmetric_xyz_prescribed_coupling_retains_azimuthal_velocity_and_rotation():
+    models = _models()
+    models["noise"]["revision"] = "prescribed_force_diffusion_midpoint_3d_v1"
+    models["lift"]["revision"] = "prescribed_rotational_lift_axisymmetric_xyz_v1"
+    sampled = _sampled()
+    ranges = {
+        name: PrimitiveRange(value.min(axis=0), value.max(axis=0), value[0])
+        for name, value in sampled.items()
+    }
+    z = np.array([-3.0, -1.0, 0.0, 3.0])
+    runtime = prepare_physics_runtime(
+        plan=resolve_physics_plan(models, "axisymmetric_rz", motion_mode="axisymmetric_rz_xyz"),
+        coordinate_system="axisymmetric_rz",
+        mass_kg=np.full(4, 2.0),
+        drag_diameter_m=np.ones(4),
+        electrostatic_radius_m=np.full(4, 0.5),
+        displaced_volume_m3=np.zeros(4),
+        charge_number=z,
+        primitive_ranges=ranges,
+    )
+    radial = np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0]])
+    azimuthal = np.column_stack((-radial[:, 1], radial[:, 0], np.zeros(4)))
+    axial = np.array([0.0, 0.0, 1.0])
+    position = radial + 2.0 * axial
+    velocity = 4.0 * radial + 7.0 * azimuthal - 4.0 * axial
+    indices = np.arange(4, dtype=np.int64)
+    actual = runtime.evaluate(indices, velocity, z, sampled, position_m=position)
+    expected_additive = (6.5 - 1.5 * z + 2.5 * z * z)[:, None] * radial + (
+        10.0 + 2 * z - 3 * z * z
+    )[:, None] * axial
+    expected_drag = -9.0 * radial - 21.0 * azimuthal + 6.0 * axial
+    np.testing.assert_allclose(
+        actual.additive_acceleration_m_s2, expected_additive, rtol=2e-15, atol=1e-14
+    )
+    np.testing.assert_allclose(
+        actual.acceleration_m_s2, expected_additive + expected_drag, rtol=2e-15, atol=1e-14
+    )
+    np.testing.assert_allclose(actual.charge_rate_number_s, 1 - 2 * z - 2 * np.exp(-1 + 0.5 * z))
+    np.testing.assert_allclose(actual.charge_rate_derivative_s_inv, -2 - np.exp(-1 + 0.5 * z))
+    np.testing.assert_array_equal(
+        runtime.brownian_thermal_velocity_variance(indices, sampled), np.full(4, 0.5)
+    )
+    assert actual.applicable.all()
+    bound = runtime.acceleration_abs_upper(indices, np.abs(velocity))
+    assert (bound >= np.abs(actual.acceleration_m_s2)).all()
+    assert runtime.continuous_applicability(indices, np.abs(velocity)).all()
+    local = {
+        name: LocalPrimitiveRange(value.copy(), value.copy()) for name, value in sampled.items()
+    }
+    verdict, status = runtime.local_continuous_applicability_batch(
+        indices, velocity, velocity, z, z, local
+    )
+    assert verdict.all() and not status.any()
+
+
 @pytest.mark.parametrize(
     "property_name", ["mass_kg", "drag_diameter_m", "electrostatic_radius_m", "displaced_volume_m3"]
 )
