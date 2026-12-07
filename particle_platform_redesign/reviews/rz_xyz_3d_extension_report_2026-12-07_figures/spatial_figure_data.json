@@ -1,0 +1,57 @@
+{
+ "mesh": {
+  "nodes": 7752,
+  "triangles": 15116,
+  "boundary_segments": 320,
+  "boundary_segments_by_group": {
+   "wall": 272,
+   "outlet": 18,
+   "inlet_adhesion": 30
+  },
+  "cell_size_mm": {
+   "min": 0.03625515321152911,
+   "median": 0.8797645674025867,
+   "max": 2.7951439922688834
+  },
+  "extent_mm": {
+   "r": 250.0,
+   "z": 130.0
+  }
+ },
+ "surface_mesh": {
+  "angular_sectors": 24,
+  "vertices": 7658,
+  "triangles": 15312,
+  "max_chord_deviation_mm": 2.138784656547397
+ },
+ "source_spot_mm": {
+  "r": 159.99892173515133,
+  "z": 24.50023776158745,
+  "r_span": 0.9946068714522198,
+  "z_span": 0.9929585301814932
+ },
+ "stuck": {
+  "rz": 44086,
+  "xyz": 43055
+ },
+ "xyz_theta_deg": {
+  "within_30": 0.7041226338404366,
+  "within_90": 0.9091626988735338,
+  "p05": -84.04527990140392,
+  "p95": 83.79981976132989
+ },
+ "stuck_radius_mm_median": {
+  "rz": 160.339032201224,
+  "xyz": 164.3802798748605
+ },
+ "field_range": {
+  "E_V_m": [
+   0.000564338474646015,
+   38265.07996192954
+  ],
+  "electron_density_m3": [
+   1000000.0,
+   1000016359112034.8
+  ]
+ }
+}

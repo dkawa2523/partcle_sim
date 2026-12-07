@@ -8,6 +8,7 @@
   - **planner外挿**：solver自身のメモリ計画関数 `plan_cpu_memory` に、実測runの入力を粒子数だけ変えて渡した値。プロセスRSSの実測ではありません。
   - **概算**：未実装の直接3D meshについて、本書で置いた単純な仮定からの見積り。
 - 図と数値は [make_figures.py](rz_xyz_3d_extension_report_2026-12-07_figures/make_figures.py) で生成し、値は [figure_data.json](rz_xyz_3d_extension_report_2026-12-07_figures/figure_data.json) に保存しています。
+- 9節の空間メッシュ・空間分布の図は [make_spatial_figures.py](rz_xyz_3d_extension_report_2026-12-07_figures/make_spatial_figures.py) で保存済みの入力・結果から描画し、値は [spatial_figure_data.json](rz_xyz_3d_extension_report_2026-12-07_figures/spatial_figure_data.json) に保存しています。
 
 ## 1. 要点
 
@@ -237,3 +238,58 @@ RZの境界線分（`line2`）を全周回転した面を解析的に扱いま�
 | 3D nativeとの確率比較 | 同じ3自由度・noise・壁lawのCOMSOL参照 | solver側のコストではなく外部計算 |
 
 精度面の未認定事項（統計的等価性、Brownian・壁衝突後のnative対応、実験妥当性）は[実装記録](../solver/evidence/rz_xyz_2026_11_26/README.md)の「完成範囲」を参照してください。
+
+## 9. 空間メッシュと空間分布の図
+
+50,000粒子のケースAについて、保存済みの入力（case）と結果（final）をそのまま描画した図です。solverでの再計算はしていません。
+粒子源は r = 160 mm、z = 24.5 mm にある約1 mm角のspot（方位角 θ = 0）で、チャンバーは r ≤ 250 mm、z ≤ 130 mm です。
+
+### 9.1 計算メッシュ（RZ断面）
+
+![図8](rz_xyz_3d_extension_report_2026-12-07_figures/fig8_rz_mesh.png)
+
+![図9](rz_xyz_3d_extension_report_2026-12-07_figures/fig9_mesh_cell_size.png)
+
+| 項目 | 値 |
+|---|---|
+| 節点／三角形（tri3） | 7,752／15,116 |
+| 境界線分（line2） | 320本（壁272、流出口18、inlet／付着面30） |
+| cell寸法 √(面積) | 最小 0.04 mm、中央値 0.88 mm、最大 2.80 mm |
+| 細かい領域 | 下部電極の表面付近、r = 150 mm の溝、段差の角、inlet付近 |
+
+3D計算でもこのメッシュをそのまま使います。粒子の位置 (x, y, z) から r = hypot(x, y) を求めて、この断面上で場を補間します。
+
+### 9.2 回転surface mesh（表示・交換用）
+
+![図10](rz_xyz_3d_extension_report_2026-12-07_figures/fig10_revolved_surface_mesh.png)
+
+境界線分を方位24分割で回転した三角形meshで、7,658頂点・15,312三角形です。弦による半径方向の最大ずれは 2.14 mm です。
+図は方位の区切りと断面の角を通る輪だけを線で描いています。分割数は表示の粗さを決めるだけで、計算のhitは解析的な回転面で判定します。
+
+### 9.3 背景場の空間分布
+
+![図11](rz_xyz_3d_extension_report_2026-12-07_figures/fig11_field_distribution.png)
+
+電場は電極・壁の近く（sheath）に集中し、bulkでは1 V/m未満です。電子密度はbulkでほぼ一様（約10¹⁵ 1/m³）、壁際で低下します。
+粒子源は下部電極のsheath内にあります。27 fieldすべてがこの断面の節点値で、3Dでも同じ配列を参照します。
+
+### 9.4 粒子の停止位置：2Dと3Dの比較
+
+![図12](rz_xyz_3d_extension_report_2026-12-07_figures/fig12_stop_positions_rz.png)
+
+![図13](rz_xyz_3d_extension_report_2026-12-07_figures/fig13_stop_positions_xy.png)
+
+![図14](rz_xyz_3d_extension_report_2026-12-07_figures/fig14_stop_radius_2d_vs_3d.png)
+
+| 項目 | 2D（RZ） | 3D（XYZ） |
+|---|---:|---:|
+| 停止粒子数（50,000中） | 44,086 | 43,055 |
+| 停止位置の半径の中央値 | 160.3 mm | 164.4 mm |
+| 方位角 ±30度以内で停止 | （方位なし） | 70.4% |
+| 方位角 ±90度以内で停止 | （方位なし） | 90.9% |
+
+- RZ断面で見ると、2Dと3Dの停止位置はどちらも粒子源の近くと外周に集中し、大局的な傾向は近いです（図12）。
+- 3Dでは方位方向の広がりが得られます。約7割が粒子源から±30度以内に停止し、残りはチャンバー全周へ広がります（図13）。2Dの結果を回転表示しても、この分布は得られません。
+- 半径分布は中心軸の近くで大きく異なります（図14）。2Dは r < 50 mm でほぼ一定の停止数ですが、3Dは軸に近いほど少なくなります。3Dでは同じ幅の半径binの面積が r に比例して小さくなるためと整合しますが、原因を分離した実験ではありません。
+- 図13の上面図は全z・全面の射影で、一枚の平面（例えばウェハ面）への付着密度ではありません。数値stickは物理的な付着の認定ではありません。
+
